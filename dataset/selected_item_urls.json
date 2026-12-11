@@ -1,0 +1,802 @@
+[
+  {
+    "item_id": "hom_acc_body/00196",
+    "name_ja": "黒いキューピッド像の羽",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_body/00196.html"
+  },
+  {
+    "item_id": "hom_acc_body/00280",
+    "name_ja": "バッドばつ丸ポシェット",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_body/00280.html"
+  },
+  {
+    "item_id": "hom_acc_body/00281",
+    "name_ja": "ポチャッコポシェット",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_body/00281.html"
+  },
+  {
+    "item_id": "hom_acc_head/00095",
+    "name_ja": "怪しい頭蓋骨",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_head/00095.html"
+  },
+  {
+    "item_id": "hom_acc_head/01369",
+    "name_ja": "大きな開年記念パーティーハット",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_head/01369.html"
+  },
+  {
+    "item_id": "hom_acc_head/01583",
+    "name_ja": "まるごとキンパ",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_head/01583.html"
+  },
+  {
+    "item_id": "hom_acc_head/01603",
+    "name_ja": "英語版4周年記念ニット帽",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_head/01603.html"
+  },
+  {
+    "item_id": "hom_acc_lefthand/00147",
+    "name_ja": "2周年記念コルヌレプスバルーン",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_lefthand/00147.html"
+  },
+  {
+    "item_id": "hom_acc_lefthand/00151",
+    "name_ja": "手持ちSRガチャチケットレプリカ",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_lefthand/00151.html"
+  },
+  {
+    "item_id": "hom_acc_righthand/00254",
+    "name_ja": "ミセスコラボチケットレプリカ",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/hom_acc_righthand/00254.html"
+  },
+  {
+    "item_id": "hom_bottoms/00021",
+    "name_ja": "ブカブカのチェックパンツ",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_bottoms/00021.html"
+  },
+  {
+    "item_id": "hom_hair_ext/00030",
+    "name_ja": "超あほ毛",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_ext/00030.html"
+  },
+  {
+    "item_id": "hom_hair_ext/00113",
+    "name_ja": "発光物質に反応したエクステ",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_ext/00113.html"
+  },
+  {
+    "item_id": "hom_hair_set/00243",
+    "name_ja": "押入れに眠る雛人形の髪",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00243.html"
+  },
+  {
+    "item_id": "hom_hair_set/00343",
+    "name_ja": "ピグミークローンヘア",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00343.html"
+  },
+  {
+    "item_id": "hom_hair_set/00469",
+    "name_ja": "コーンモヒカンヘア",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00469.html"
+  },
+  {
+    "item_id": "hom_hair_set/00745",
+    "name_ja": "どろりカールヘア",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00745.html"
+  },
+  {
+    "item_id": "hom_hair_set/00757",
+    "name_ja": "ルミナスプリズムヘア",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00757.html"
+  },
+  {
+    "item_id": "hom_hair_set/00849",
+    "name_ja": "グリーンメッシュボブヘア",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00849.html"
+  },
+  {
+    "item_id": "hom_hair_set/00853",
+    "name_ja": "風になびく旅人のショートヘア",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00853.html"
+  },
+  {
+    "item_id": "hom_hair_set/00903",
+    "name_ja": "カラフル絵の具ツイン",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 헤어",
+    "detail_url": "https://orca-games.net/livly/item/hom_hair_set/00903.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00226",
+    "name_ja": "アンニュイクォーツアイ",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00226.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00247",
+    "name_ja": "ピグミークローンアイ",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00247.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00275",
+    "name_ja": "ネオピグミークローンアイ",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00275.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00404",
+    "name_ja": "ツノリムルクローンアイ",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00404.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00450",
+    "name_ja": "気品漂うパープルアイ",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00450.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00578",
+    "name_ja": "静かな夜を纏った目",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00578.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00667",
+    "name_ja": "澄んだライトグリーンアイ",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00667.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00679",
+    "name_ja": "ウェディングルーレットアイ",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00679.html"
+  },
+  {
+    "item_id": "hom_makeup_eye/00736",
+    "name_ja": "不屈の主人公の瞳",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eye/00736.html"
+  },
+  {
+    "item_id": "hom_makeup_eyebrow/00008",
+    "name_ja": "ほがらかな眉毛",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 얼굴",
+    "detail_url": "https://orca-games.net/livly/item/hom_makeup_eyebrow/00008.html"
+  },
+  {
+    "item_id": "hom_onepiece/00443",
+    "name_ja": "ピグミークローンボディ",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/00443.html"
+  },
+  {
+    "item_id": "hom_onepiece/00773",
+    "name_ja": "イワシの着ぐるみ",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/00773.html"
+  },
+  {
+    "item_id": "hom_onepiece/00871",
+    "name_ja": "苺なモダン着物",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/00871.html"
+  },
+  {
+    "item_id": "hom_onepiece/00943",
+    "name_ja": "アカデミックワンピース",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/00943.html"
+  },
+  {
+    "item_id": "hom_onepiece/01006",
+    "name_ja": "ハロウィンモンスターワンピ",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/01006.html"
+  },
+  {
+    "item_id": "hom_onepiece/01039",
+    "name_ja": "マリオネットのショートワンピ",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/01039.html"
+  },
+  {
+    "item_id": "hom_onepiece/01043",
+    "name_ja": "雷鬼の装い",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_onepiece/01043.html"
+  },
+  {
+    "item_id": "hom_outer/00409",
+    "name_ja": "お菓子の魔女のフリルマント",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_outer/00409.html"
+  },
+  {
+    "item_id": "hom_outer/00466",
+    "name_ja": "謎めいたフード付きのマント",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_outer/00466.html"
+  },
+  {
+    "item_id": "hom_outer/00493",
+    "name_ja": "アンジュの冒険の執跡アウター",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_outer/00493.html"
+  },
+  {
+    "item_id": "hom_tops/00047",
+    "name_ja": "マキラTシャツ・ローズ",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_tops/00047.html"
+  },
+  {
+    "item_id": "hom_tops/00091",
+    "name_ja": "POPUPストア限定Tシャツ",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_tops/00091.html"
+  },
+  {
+    "item_id": "hom_tops/00228",
+    "name_ja": "シナモロールパーカー",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_tops/00228.html"
+  },
+  {
+    "item_id": "hom_tops/00361",
+    "name_ja": "ツァンカラTシャツ・青",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Hom - 의상",
+    "detail_url": "https://orca-games.net/livly/item/hom_tops/00361.html"
+  },
+  {
+    "item_id": "island_ambient/00047",
+    "name_ja": "♪冬クリスタルの響き",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_ambient/00047.html"
+  },
+  {
+    "item_id": "island_background/00045",
+    "name_ja": "迷い込んだキノコの森の草原",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00045.html"
+  },
+  {
+    "item_id": "island_background/00203",
+    "name_ja": "スタジオの床・金",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00203.html"
+  },
+  {
+    "item_id": "island_background/00245",
+    "name_ja": "モチーフウォールステッカー・7",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00245.html"
+  },
+  {
+    "item_id": "island_background/00363",
+    "name_ja": "冬の満月と星空",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00363.html"
+  },
+  {
+    "item_id": "island_background/00882",
+    "name_ja": "満月の輝く夜空",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00882.html"
+  },
+  {
+    "item_id": "island_background/00915",
+    "name_ja": "流れ落ちる滝のある森",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00915.html"
+  },
+  {
+    "item_id": "island_background/00918",
+    "name_ja": "海の底が見えるジオラマ",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00918.html"
+  },
+  {
+    "item_id": "island_background/00930",
+    "name_ja": "入道雲の青空",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00930.html"
+  },
+  {
+    "item_id": "island_background/00932",
+    "name_ja": "妖精研究の書物",
+    "rarity": "R",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00932.html"
+  },
+  {
+    "item_id": "island_background/00937",
+    "name_ja": "鳥の群れが通る昼の空",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 배경",
+    "detail_url": "https://orca-games.net/livly/item/island_background/00937.html"
+  },
+  {
+    "item_id": "island_bgm/00006",
+    "name_ja": "♪メインテーマ誕生20周年10.",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_bgm/00006.html"
+  },
+  {
+    "item_id": "island_ceiling_deco/00486",
+    "name_ja": "ストライプの垂れ幕・赤",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_ceiling_deco/00486.html"
+  },
+  {
+    "item_id": "island_deco_left_back/00227",
+    "name_ja": "ネオンカラータコ",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_left_back/00227.html"
+  },
+  {
+    "item_id": "island_deco_left_back/00401",
+    "name_ja": "ひっそり生える水草",
+    "rarity": "N",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_left_back/00401.html"
+  },
+  {
+    "item_id": "island_deco_left_front/00066",
+    "name_ja": "どんぐりの森の小さな木の枝",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_left_front/00066.html"
+  },
+  {
+    "item_id": "island_deco_left_front/00082",
+    "name_ja": "手作りダンボールヴィネット",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_left_front/00082.html"
+  },
+  {
+    "item_id": "island_deco_right_back/00062",
+    "name_ja": "コルヌレプスフィギュア",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_back/00062.html"
+  },
+  {
+    "item_id": "island_deco_right_back/00237",
+    "name_ja": "ましゅもっち・ファードット",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_back/00237.html"
+  },
+  {
+    "item_id": "island_deco_right_back/00301",
+    "name_ja": "ルシアフィギュア",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_back/00301.html"
+  },
+  {
+    "item_id": "island_deco_right_front/00048",
+    "name_ja": "新ヤミぐるみ2",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_front/00048.html"
+  },
+  {
+    "item_id": "island_deco_right_front/00059",
+    "name_ja": "ワタメフィギュア",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_front/00059.html"
+  },
+  {
+    "item_id": "island_deco_right_front/00215",
+    "name_ja": "ヤミ園芸のピンク活性剤",
+    "rarity": "R",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_front/00215.html"
+  },
+  {
+    "item_id": "island_deco_right_front/00593",
+    "name_ja": "黒いサイドカー",
+    "rarity": "N",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_deco_right_front/00593.html"
+  },
+  {
+    "item_id": "island_front_deco_left/00582",
+    "name_ja": "ぬいぐるみ・カガミ",
+    "rarity": "R",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_front_deco_left/00582.html"
+  },
+  {
+    "item_id": "island_rug/00039",
+    "name_ja": "積もった雪",
+    "rarity": "N",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_rug/00039.html"
+  },
+  {
+    "item_id": "island_rumble/00036",
+    "name_ja": "ヤミモチハム",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_rumble/00036.html"
+  },
+  {
+    "item_id": "island_rumble/00044",
+    "name_ja": "ヤミヨヨタマ",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_rumble/00044.html"
+  },
+  {
+    "item_id": "island_rumble/00047",
+    "name_ja": "ヤミプカポン",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_rumble/00047.html"
+  },
+  {
+    "item_id": "island_rumble/00064",
+    "name_ja": "ヤミモフワン",
+    "rarity": "SR",
+    "acquisition_channel": "yami_shop",
+    "normalized_category": "Island - 기타 장식",
+    "detail_url": "https://orca-games.net/livly/item/island_rumble/00064.html"
+  },
+  {
+    "item_id": "island_tree/00123",
+    "name_ja": "ハンギョドンのももの木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00123.html"
+  },
+  {
+    "item_id": "island_tree/00209",
+    "name_ja": "きらめく金桜の木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00209.html"
+  },
+  {
+    "item_id": "island_tree/00229",
+    "name_ja": "フワフワな花の雲の木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00229.html"
+  },
+  {
+    "item_id": "island_tree/00256",
+    "name_ja": "フロストツリー",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00256.html"
+  },
+  {
+    "item_id": "island_tree/00276",
+    "name_ja": "透き通った桜の木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00276.html"
+  },
+  {
+    "item_id": "island_tree/00291",
+    "name_ja": "山積みの洗濯物の木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00291.html"
+  },
+  {
+    "item_id": "island_tree/00293",
+    "name_ja": "ガラスの小鳥と雨雫の木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00293.html"
+  },
+  {
+    "item_id": "island_tree/00294",
+    "name_ja": "愛をはかる天秤の木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00294.html"
+  },
+  {
+    "item_id": "island_tree/00295",
+    "name_ja": "召喚ダイカガミの木",
+    "rarity": "SR",
+    "acquisition_channel": "limited_bazaar_nuts",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00295.html"
+  },
+  {
+    "item_id": "island_tree/00296",
+    "name_ja": "ライブストリームマイクの木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00296.html"
+  },
+  {
+    "item_id": "island_tree/00299",
+    "name_ja": "ボタニカルゼリーの木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00299.html"
+  },
+  {
+    "item_id": "island_tree/00304",
+    "name_ja": "アーチに咲く夜顔の木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00304.html"
+  },
+  {
+    "item_id": "island_tree/00311",
+    "name_ja": "積み上がったティーカップの木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00311.html"
+  },
+  {
+    "item_id": "island_tree/00313",
+    "name_ja": "持ち上げたナポリタンの木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00313.html"
+  },
+  {
+    "item_id": "island_tree/00316",
+    "name_ja": "ヒスイカズラの木",
+    "rarity": "SR",
+    "acquisition_channel": "regular_gacha",
+    "normalized_category": "Island - 나무",
+    "detail_url": "https://orca-games.net/livly/item/island_tree/00316.html"
+  },
+  {
+    "item_id": "livly_all/00152",
+    "name_ja": "くつろぐボフ・シャンパンゴールド",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00152.html"
+  },
+  {
+    "item_id": "livly_all/00175",
+    "name_ja": "公式ガイドブックの豆本",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00175.html"
+  },
+  {
+    "item_id": "livly_all/00268",
+    "name_ja": "ミニサイズのスターローズクォーツ",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00268.html"
+  },
+  {
+    "item_id": "livly_all/00332",
+    "name_ja": "小さなひとひらのもみじ",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00332.html"
+  },
+  {
+    "item_id": "livly_all/00416",
+    "name_ja": "スノーキャンプのポンポン",
+    "rarity": "N",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00416.html"
+  },
+  {
+    "item_id": "livly_all/00605",
+    "name_ja": "春文字の飾り帽子",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00605.html"
+  },
+  {
+    "item_id": "livly_all/00609",
+    "name_ja": "ddをあしらった銀細工の葉冠",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00609.html"
+  },
+  {
+    "item_id": "livly_all/00647",
+    "name_ja": "ddサークレット",
+    "rarity": "R",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00647.html"
+  },
+  {
+    "item_id": "livly_all/00935",
+    "name_ja": "石ころの内緒話クラウン",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/00935.html"
+  },
+  {
+    "item_id": "livly_all/01005",
+    "name_ja": "ミスティ・ラベンダークラウン",
+    "rarity": "SR",
+    "acquisition_channel": "free_promo",
+    "normalized_category": "Livly - 액세서리",
+    "detail_url": "https://orca-games.net/livly/item/livly_all/01005.html"
+  }
+]

@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orca-games.net/livly/schemas/livly-island-items-v1.schema.json",
+  "title": "Livly Island Balanced Item Dataset Schema",
+  "description": "리블리 아일랜드 Multi-Agent 교환 시뮬레이션용 아이템 메타데이터 공통 스키마 (v1.0). Orca Games 단일 출처의 원본 데이터(raw)와 파생 계산 데이터(derived)를 명확히 구분한다.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "name_ja",
+      "name_ko",
+      "name_ko_source",
+      "image_url",
+      "thumbnail_url",
+      "description_ja",
+      "rarity",
+      "rarity_raw",
+      "major_category",
+      "sub_category_ja",
+      "category_key",
+      "normalized_category",
+      "wish_count_current",
+      "wish_count_previous",
+      "wish_count_delta",
+      "wish_count_change_rate",
+      "wish_count_trend",
+      "wish_count_history",
+      "overall_rank",
+      "overall_total_items",
+      "previous_overall_rank",
+      "overall_rank_delta",
+      "category_rank",
+      "category_total_items",
+      "wish_percentile_in_rarity",
+      "wish_tier_in_rarity",
+      "wish_observed_date",
+      "wish_previous_date",
+      "acquisition_channel",
+      "acquisition_channel_ko",
+      "acquisition_subchannel",
+      "acquisition_evidence",
+      "gacha_or_source_name",
+      "gacha_page_url",
+      "sale_start_date",
+      "sale_end_date",
+      "sale_status",
+      "days_since_release",
+      "days_since_sale_end",
+      "sale_duration_days",
+      "is_limited",
+      "is_free_distribution",
+      "initial_cost",
+      "currency_type",
+      "purchase_limit",
+      "revival_possible",
+      "revival_history",
+      "tradeable",
+      "tradeable_status",
+      "detail_url",
+      "data_source",
+      "source_observed_date",
+      "reference_date_for_calculations",
+      "crawled_at",
+      "field_provenance",
+      "missing_fields",
+      "notes"
+    ],
+    "properties": {
+      "item_id": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+/\\d{5}$",
+        "description": "[derived] 아이템 고유 식별자 ({category_key}/{index:05d})"
+      },
+      "name_ja": {
+        "type": "string",
+        "minLength": 1,
+        "description": "[raw] 일본어 원본 아이템명"
+      },
+      "name_ko": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[derived] 한국어 아이템명 (번역명 또는 공식명)"
+      },
+      "name_ko_source": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "official",
+          "translated",
+          null
+        ],
+        "description": "[derived] 한국어 명칭 출처 구분 (official: 공식명, translated: 일본어 원본 번역명)"
+      },
+      "image_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "[raw] 원본 상세 이미지 URL (img/400/*.webp, 파일 재배포 미수행)"
+      },
+      "thumbnail_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "[raw] 목록 썸네일 이미지 URL (img/160/*.webp)"
+      },
+      "description_ja": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[raw] 일본어 아이템 설명문"
+      },
+      "rarity": {
+        "type": "string",
+        "enum": [
+          "SR",
+          "R",
+          "N"
+        ],
+        "description": "[derived] 정규화된 희귀도 (원본 'なし'를 'N'으로 매핑)"
+      },
+      "rarity_raw": {
+        "type": "string",
+        "enum": [
+          "SR",
+          "R",
+          "なし"
+        ],
+        "description": "[raw] Orca Games 원본 희귀도 표기"
+      },
+      "major_category": {
+        "type": "string",
+        "enum": [
+          "Island",
+          "Hom",
+          "Livly"
+        ],
+        "description": "[raw] 아이템 대분류 (Fruit 제외)"
+      },
+      "sub_category_ja": {
+        "type": "string",
+        "description": "[raw] 원본 일본어 세부 카테고리 경로"
+      },
+      "category_key": {
+        "type": "string",
+        "description": "[raw] Orca Games 내부 카테고리 키"
+      },
+      "normalized_category": {
+        "type": "string",
+        "enum": [
+          "Island - 나무",
+          "Island - 배경",
+          "Island - 기타 장식",
+          "Hom - 헤어",
+          "Hom - 얼굴",
+          "Hom - 의상",
+          "Hom - 액세서리",
+          "Livly - 액세서리"
+        ],
+        "description": "[derived] 표본 설계용 8개 표준 카테고리"
+      },
+      "wish_count_current": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "[raw] 최근 관측일 기준 위시 카운트"
+      },
+      "wish_count_previous": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "[raw] 직전 관측일 기준 위시 카운트"
+      },
+      "wish_count_delta": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[raw] 직전 관측일 대비 위시 카운트 증감량"
+      },
+      "wish_count_change_rate": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "[derived] 직전 관측일 대비 위시 카운트 증감률(%, 소수 둘째 자리)"
+      },
+      "wish_count_trend": {
+        "type": "string",
+        "enum": [
+          "rising",
+          "stable",
+          "falling",
+          "unknown"
+        ],
+        "description": "[derived] 위시 카운트 변동 방향 (delta>0: rising, ==0: stable, <0: falling)"
+      },
+      "wish_count_history": {
+        "type": "array",
+        "description": "[raw] 상세 페이지 추이 그래프에서 추출한 날짜별 위시 카운트 전체 이력",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "wish_count"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "wish_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "overall_rank": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "[raw] 전체 아이템 중 인기 순위"
+      },
+      "overall_total_items": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "[raw] 전체 순위 산출 대상 아이템 수"
+      },
+      "previous_overall_rank": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "[raw] 직전 관측일 전체 인기 순위"
+      },
+      "overall_rank_delta": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[raw] 전체 순위 변동폭 (양수=상승 ▲, 음수=하락 ▼, 0=변동 없음)"
+      },
+      "category_rank": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "[raw] 세부 카테고리 내 인기 순위"
+      },
+      "category_total_items": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1,
+        "description": "[raw] 세부 카테고리 내 전체 아이템 수"
+      },
+      "wish_percentile_in_rarity": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100,
+        "description": "[derived] 동일 희귀도 후보군 전체 내 위시 카운트 백분위 (0~100)"
+      },
+      "wish_tier_in_rarity": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "low",
+          "mid",
+          "high",
+          null
+        ],
+        "description": "[derived] 동일 희귀도 내 위시 카운트 구간 (low: 0~33.3, mid: 33.3~66.7, high: 66.7~100)"
+      },
+      "wish_observed_date": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[raw] 최근 위시 카운트 관측일 (YYYY-MM-DD)"
+      },
+      "wish_previous_date": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[raw] 직전 위시 카운트 관측일 (YYYY-MM-DD)"
+      },
+      "acquisition_channel": {
+        "type": "string",
+        "enum": [
+          "regular_gacha",
+          "limited_bazaar_nuts",
+          "yami_shop",
+          "free_promo"
+        ],
+        "description": "[derived] 4대 획득 경로 분류 코드"
+      },
+      "acquisition_channel_ko": {
+        "type": "string",
+        "enum": [
+          "일반 가챠",
+          "한정 판매·바자·너츠",
+          "야미 상점",
+          "무료 배포·구매 특전"
+        ],
+        "description": "[derived] 4대 획득 경로 한국어 명칭"
+      },
+      "acquisition_subchannel": {
+        "type": "string",
+        "description": "[derived] 세부 획득처 분류 (mahara_bazaar, gredery_shop, livly_creators_shop, lucky_jumbo_lotto 등)"
+      },
+      "gacha_or_source_name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[raw] 원본 가챠 또는 획득처 명칭 (入手方法)"
+      },
+      "gacha_page_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[raw] Orca Games 내 가챠/상점 페이지 URL"
+      },
+      "sale_start_date": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[raw] 판매 시작일 (YYYY-MM-DD)"
+      },
+      "sale_end_date": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[raw] 판매 종료일 (YYYY-MM-DD)"
+      },
+      "sale_status": {
+        "type": "string",
+        "enum": [
+          "on_sale",
+          "ended_under_1y",
+          "ended_over_1y",
+          "non_standard_period"
+        ],
+        "description": "[derived] 공통 기준일 기준 판매 상태"
+      },
+      "days_since_release": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[derived] 공통 기준일 대비 출시 후 경과 일수"
+      },
+      "days_since_sale_end": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[derived] 공통 기준일 대비 판매 종료 후 경과 일수 (종료 아이템 한정)"
+      },
+      "sale_duration_days": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[derived] 판매 기간 일수 (sale_end_date - sale_start_date)"
+      },
+      "is_limited": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "[derived] 한정 판매 여부 (한정·바자·너츠 true, 일반 가챠 false, 미확인 null)"
+      },
+      "is_free_distribution": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "[derived] 무료 배포 여부 (설명문에서 명시적으로 확인 가능한 경우만 true/false, 미확인 null)"
+      },
+      "initial_cost": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "[raw] 최초 획득 비용 (Orca Games 미제공 -> null)"
+      },
+      "currency_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[raw] 획득 재화 종류 (Orca Games 미제공 -> null)"
+      },
+      "purchase_limit": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "[raw] 구매 수량 제한 (Orca Games 미제공 -> null)"
+      },
+      "revival_possible": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "[raw] 복각 가능 여부 (Orca Games 미제공 -> null)"
+      },
+      "revival_history": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "description": "[raw] 과거 복각 및 재판매 기록 (Orca Games 미제공 -> null)"
+      },
+      "tradeable": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "[raw] 교환 가능 여부 (Orca Games 미명시 -> null)"
+      },
+      "tradeable_status": {
+        "type": "string",
+        "enum": [
+          "confirmed_tradeable",
+          "confirmed_non_tradeable",
+          "unknown"
+        ],
+        "description": "[derived] 교환 가능 여부 확인 상태"
+      },
+      "detail_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "[raw] Orca Games 원본 상세 페이지 URL"
+      },
+      "data_source": {
+        "type": "string",
+        "description": "[derived] 데이터 출처 식별자"
+      },
+      "source_observed_date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[raw] 원본 사이트 데이터 관측 기준일"
+      },
+      "reference_date_for_calculations": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "[derived] 판매 상태 및 경과 일수 산출에 사용한 공통 기준일"
+      },
+      "crawled_at": {
+        "type": "string",
+        "description": "[derived] 상세 페이지 크롤링 수행 시각 (ISO-8601, KST)"
+      },
+      "field_provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "raw_fields",
+          "derived_fields"
+        ],
+        "properties": {
+          "raw_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "derived_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "[derived] 원본 필드와 파생 필드의 명시적 구분"
+      },
+      "missing_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "[derived] 값이 null인 필드 목록"
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "[derived] 원본 OCR 오타 등 특이사항 및 결측 사유 메모"
+      },
+      "acquisition_evidence": {
+        "type": "string",
+        "minLength": 1,
+        "description": "[derived] 획득 경로 및 세부분류 판정에 사용된 Orca Games 원본 근거 문구"
+      }
+    }
+  }
+}

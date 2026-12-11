@@ -1,0 +1,52 @@
+{
+  "dataset_kind": "synthetic",
+  "base": {
+    "proposal": {
+      "give": [{"item_id": "synthetic/sr-high", "quantity": 1}],
+      "receive": [{"item_id": "synthetic/sr-close", "quantity": 1}]
+    },
+    "profile_origin": "synthetic",
+    "evaluated_at": "2026-12-11T02:00:00+09:00",
+    "are_friends": true,
+    "user": {"hom_level": 12, "gp_balance": 270, "transfer_id_registered": true,
+             "inventory": {"synthetic/sr-high": 10}},
+    "counterparty": {"hom_level": 20, "gp_balance": 270, "transfer_id_registered": true,
+                     "inventory": {"synthetic/sr-close": 10, "synthetic/sr-low": 10,
+                                   "synthetic/n-old": 10, "synthetic/r-unknown": 2},
+                     "rules": [{"id": "default", "kind": "same_rarity", "strength": "required"}]}
+  },
+  "cases": [
+    {"id": "matching", "expected": ["passed_on_inputs", "matched", "no_flag"], "checks": {"official.trade.quantity_limit": "pass"}},
+    {"id": "explicit_ban", "patch": {"counterparty": {"rules": [{"id": "ban", "kind": "forbid_received_item", "strength": "required", "value": "synthetic/sr-high"}]}},
+     "expected": ["passed_on_inputs", "required_mismatch", "no_flag"], "checks": {"personal.counterparty.forbid_received_item.ban": "fail"}},
+    {"id": "preference_not_ban", "patch": {"counterparty": {"rules": [{"id": "ban", "kind": "forbid_received_item", "strength": "preferred", "value": "synthetic/sr-high"}]}},
+     "expected": ["passed_on_inputs", "preference_mismatch", "no_flag"]},
+    {"id": "ambiguous_my_rule", "patch": {"counterparty": {"rules": [{"id": "ambiguous", "kind": "unparsed", "strength": "preferred", "profile_text": "조건 맞는 분 우선, 상황 따라 달라요"}]}},
+     "expected": ["passed_on_inputs", "unknown", "no_flag"]},
+    {"id": "insufficient_data", "patch": {"user": {"gp_balance": null,"inventory": null}, "counterparty": {"rules": null}, "proposal": {"receive": [{"item_id": "synthetic/r-unknown", "quantity": 1}]}},
+     "expected": ["unknown", "unknown", "review"], "signals": ["give_higher_rarity", "wish_unverified", "sale_unverified"]},
+    {"id": "worrying_wish_gap", "patch": {"proposal": {"receive": [{"item_id": "synthetic/sr-low", "quantity": 1}]}},
+     "expected": ["passed_on_inputs", "matched", "review"], "signals": ["give_higher_wish"], "disagreements": ["wish_weight"]},
+    {"id": "wish_gap_reverse", "patch": {"proposal": {"give": [{"item_id": "synthetic/sr-low", "quantity": 1}]}, "user": {"inventory": {"synthetic/sr-low": 2}}},
+     "expected": ["passed_on_inputs", "matched", "no_flag"]},
+    {"id": "rarity_and_sale_gap", "patch": {"proposal": {"receive": [{"item_id": "synthetic/n-old", "quantity": 1}]}},
+     "expected": ["passed_on_inputs", "required_mismatch", "review"], "signals": ["give_higher_rarity", "sale_status_differs"],
+     "disagreements": ["rarity_rate", "ended_rate"]},
+    {"id": "insufficient_gp", "patch": {"user": {"gp_balance": 29}},
+     "expected": ["blocked", "matched", "no_flag"], "checks": {"official.user.postage": "fail"}},
+    {"id": "duplicate_rows_combine", "patch": {"proposal": {"give": [{"item_id": "synthetic/sr-high", "quantity": 1}, {"item_id": "synthetic/sr-high", "quantity": 1}]}, "user": {"inventory": {"synthetic/sr-high": 2}}},
+     "expected": ["blocked", "required_mismatch", "no_flag"], "checks": {"official.user.duplicate_inventory.1": "fail"}},
+    {"id": "more_than_eight_combined", "patch": {"proposal": {"give": [{"item_id": "synthetic/sr-high", "quantity": 5}], "receive": [{"item_id": "synthetic/sr-close", "quantity": 4}]}},
+     "expected": ["unknown", "required_mismatch", "no_flag"], "checks": {"official.trade.quantity_limit": "unknown"}},
+    {"id": "more_than_eight_one_side", "patch": {"proposal": {"give": [{"item_id": "synthetic/sr-high", "quantity": 9}]}},
+     "expected": ["blocked", "required_mismatch", "no_flag"], "checks": {"official.trade.quantity_limit": "fail"}},
+    {"id": "expires_at_24h", "patch": {"request_state": "awaiting_recipient", "requested_at": "2026-12-10T02:00:00+09:00"},
+     "expected": ["blocked", "matched", "no_flag"], "checks": {"official.trade.request_expiry": "fail"}},
+    {"id": "draft_never_expires", "patch": {"request_state": "draft", "requested_at": "2026-12-09T02:00:00+09:00"},
+     "expected": ["passed_on_inputs", "matched", "no_flag"], "checks": {"official.trade.request_expiry": "not_applicable"}},
+    {"id": "unknown_title", "patch": {"proposal": {"give": [{"item_id": "synthetic/missing", "quantity": 1}]}},
+     "expected": ["unknown", "unknown", "limited_data"], "signals": ["missing_item_metadata"]},
+    {"id": "sale_snapshot_date_mismatch", "patch": {"evaluated_at": "2026-12-12T02:00:00+09:00", "counterparty": {"rules": [{"id": "sale", "kind": "received_sale_status", "strength": "required", "value": "on_sale"}]}},
+     "expected": ["passed_on_inputs", "unknown", "limited_data"], "signals": ["sale_unverified"]}
+  ]
+}

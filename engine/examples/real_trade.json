@@ -1,0 +1,27 @@
+{
+  "proposal": {
+    "give": [{"item_id": "island_tree/00229", "quantity": 1}],
+    "receive": [{"item_id": "island_background/00932", "quantity": 1}]
+  },
+  "profile_origin": "synthetic",
+  "user": {
+    "hom_level": 12,
+    "transfer_id_registered": true,
+    "gp_balance": 150,
+    "inventory": {"island_tree/00229": 2}
+  },
+  "counterparty": {
+    "hom_level": 32,
+    "transfer_id_registered": true,
+    "gp_balance": 240,
+    "inventory": {"island_background/00932": 2},
+    "rules": [
+      {"id": "rarity-pref", "kind": "same_rarity", "strength": "preferred", "profile_text": "같은 레어도 우선"}
+    ]
+  },
+  "are_friends": true,
+  "evaluated_at": "2026-12-11T02:00:00+09:00",
+  "request_state": "draft",
+  "context_query": "폐반 가챠 위시",
+  "explanation_mode": "template"
+}

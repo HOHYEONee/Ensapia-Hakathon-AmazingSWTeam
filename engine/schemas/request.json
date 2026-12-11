@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Livly exchange request v1",
+  "type": "object",
+  "properties": {
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "give": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trade_line"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "receive": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trade_line"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        }
+      },
+      "required": [
+        "give",
+        "receive"
+      ],
+      "additionalProperties": false
+    },
+    "user": {
+      "$ref": "#/$defs/profile"
+    },
+    "counterparty": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "hom_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "transfer_id_registered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "gp_balance": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "inventory": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "maxProperties": 400,
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "tradeability": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "maxProperties": 400,
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "wishlist": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 400,
+          "uniqueItems": true
+        },
+        "rules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/personal_rule"
+          },
+          "minItems": 0,
+          "maxItems": 30
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "profile_origin": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "user_reported",
+        "unknown"
+      ]
+    },
+    "are_friends": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "requested_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "request_state": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "awaiting_recipient",
+        "responded",
+        "unknown"
+      ]
+    },
+    "explanation_mode": {
+      "type": "string",
+      "enum": [
+        "template",
+        "ai"
+      ]
+    },
+    "context_query": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "proposal",
+    "evaluated_at"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "profile": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "hom_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "transfer_id_registered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "gp_balance": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "inventory": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "maxProperties": 400,
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "tradeability": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "maxProperties": 400,
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "wishlist": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 400,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "personal_rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "same_rarity",
+            "same_quantity",
+            "wishlist_only",
+            "max_wish_gap",
+            "received_sale_status",
+            "received_acquisition_route",
+            "forbid_received_item",
+            "unparsed"
+          ]
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "required",
+            "preferred"
+          ]
+        },
+        "value": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "maximum": 1000000000,
+          "maxLength": 160
+        },
+        "profile_text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "strength"
+      ],
+      "additionalProperties": false
+    },
+    "trade_line": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "item"
+          ]
+        }
+      },
+      "required": [
+        "item_id",
+        "quantity"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

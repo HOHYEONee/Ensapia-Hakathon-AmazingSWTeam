@@ -1,0 +1,31 @@
+[
+  {
+    "origin": "synthetic", "item_id": "synthetic/sr-high", "name_ja": "合成例・高ウィッシュの木",
+    "rarity": "SR", "wish_count": 10000, "wish_observed_on": "2026-12-10", "acquisition_route": "gacha",
+    "acquisition_subtype": "standard_run", "category_key": "island_tree", "sale_status": "on_sale",
+    "reference_date": "2026-12-11", "tradeable": true
+  },
+  {
+    "origin": "synthetic", "item_id": "synthetic/sr-low", "name_ja": "合成例・低ウィッシュの木",
+    "rarity": "SR", "wish_count": 4000, "wish_observed_on": "2026-12-10", "acquisition_route": "gacha",
+    "acquisition_subtype": "standard_run", "category_key": "island_tree", "sale_status": "on_sale",
+    "reference_date": "2026-12-11", "tradeable": true
+  },
+  {
+    "origin": "synthetic", "item_id": "synthetic/sr-close", "name_ja": "合成例・近いウィッシュの木",
+    "rarity": "SR", "wish_count": 9500, "wish_observed_on": "2026-12-10", "acquisition_route": "gacha",
+    "acquisition_subtype": "standard_run", "category_key": "island_tree", "sale_status": "on_sale",
+    "reference_date": "2026-12-11", "tradeable": true
+  },
+  {
+    "origin": "synthetic", "item_id": "synthetic/n-old", "name_ja": "合成例・販売終了の床",
+    "rarity": "N", "wish_count": 1200, "wish_observed_on": "2026-12-10", "acquisition_route": "gacha",
+    "acquisition_subtype": "standard_run", "category_key": "island_floor", "sale_status": "ended",
+    "reference_date": "2026-12-11", "tradeable": true
+  },
+  {
+    "origin": "synthetic", "item_id": "synthetic/r-unknown", "name_ja": "合成例・情報不明の背景",
+    "rarity": "R", "acquisition_route": "limited", "acquisition_subtype": "bazaar",
+    "category_key": "island_background", "reference_date": "2026-12-11", "tradeable": null
+  }
+]

@@ -1,0 +1,377 @@
+{
+  "overall_validation_passed": true,
+  "counts_and_uniqueness": {
+    "total_items": 100,
+    "target_items": 100,
+    "sample_items_count": 8,
+    "duplicate_item_ids": [],
+    "duplicate_names_ja": [],
+    "duplicate_urls": []
+  },
+  "schema_and_format_checks": {
+    "items_json_schema_valid": true,
+    "items_json_schema_errors": [],
+    "sample_items_json_schema_valid": true,
+    "sample_items_json_schema_errors": [],
+    "date_format_errors_count": 0,
+    "date_format_errors": []
+  },
+  "source_page_consistency": {
+    "checked_items": 100,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "distributions": {
+    "rarity": {
+      "R": 33,
+      "SR": 34,
+      "N": 33
+    },
+    "wish_tier_in_rarity": {
+      "high": 34,
+      "mid": 33,
+      "low": 33
+    },
+    "acquisition_channel": {
+      "yami_shop": 25,
+      "free_promo": 25,
+      "limited_bazaar_nuts": 25,
+      "regular_gacha": 25
+    },
+    "acquisition_subchannel": {
+      "yami_shop": 25,
+      "air_lottery": 5,
+      "event_anniversary_gift": 13,
+      "livly_creators_shop": 5,
+      "gredery_shop": 5,
+      "mahara_bazaar": 8,
+      "mahara_regular_gacha": 25,
+      "purchase_bonus": 3,
+      "collab_shop": 3,
+      "new_mahara_sample": 4,
+      "limited_event_gacha": 1,
+      "collab_limited_gacha": 3
+    },
+    "rarity_x_wish_tier": {
+      "N x high": 11,
+      "N x low": 11,
+      "N x mid": 11,
+      "R x high": 11,
+      "R x low": 11,
+      "R x mid": 11,
+      "SR x high": 12,
+      "SR x low": 11,
+      "SR x mid": 11
+    },
+    "rarity_x_acquisition_channel": {
+      "N x free_promo": 9,
+      "N x limited_bazaar_nuts": 8,
+      "N x regular_gacha": 8,
+      "N x yami_shop": 8,
+      "R x free_promo": 8,
+      "R x limited_bazaar_nuts": 8,
+      "R x regular_gacha": 8,
+      "R x yami_shop": 9,
+      "SR x free_promo": 8,
+      "SR x limited_bazaar_nuts": 9,
+      "SR x regular_gacha": 9,
+      "SR x yami_shop": 8
+    },
+    "wish_tier_x_acquisition_channel": {
+      "high x free_promo": 9,
+      "high x limited_bazaar_nuts": 8,
+      "high x regular_gacha": 9,
+      "high x yami_shop": 8,
+      "low x free_promo": 8,
+      "low x limited_bazaar_nuts": 8,
+      "low x regular_gacha": 8,
+      "low x yami_shop": 9,
+      "mid x free_promo": 8,
+      "mid x limited_bazaar_nuts": 9,
+      "mid x regular_gacha": 8,
+      "mid x yami_shop": 8
+    },
+    "sale_status": {
+      "non_standard_period": 50,
+      "ended_over_1y": 16,
+      "ended_under_1y": 17,
+      "on_sale": 17
+    },
+    "days_since_sale_end_buckets": {
+      "non_standard_period": 50,
+      "ended_1y_to_2y (365-729d)": 8,
+      "ended_2y_to_3y (730-1094d)": 4,
+      "ended_6m_to_1y (180-364d)": 8,
+      "ended_0_to_6m (<180d)": 9,
+      "on_sale (0 days ended)": 17,
+      "ended_3y_plus (>=1095d)": 4
+    },
+    "normalized_category": {
+      "Hom - 액세서리": 10,
+      "Hom - 의상": 15,
+      "Hom - 헤어": 10,
+      "Hom - 얼굴": 10,
+      "Island - 기타 장식": 20,
+      "Island - 배경": 10,
+      "Island - 나무": 15,
+      "Livly - 액세서리": 10
+    },
+    "wish_count_trend": {
+      "falling": 37,
+      "stable": 29,
+      "rising": 34
+    },
+    "gacha_and_theme_diversity": {
+      "unique_named_gachas": 42,
+      "max_items_per_named_gacha": 1,
+      "top_sources_including_aggregate": {
+        "ヤミショップ": 25,
+        "(none / free_promo)": 25,
+        "グレデリーショップ": 5,
+        "COLLABSHOP": 2,
+        "第4回リヴクリ_けいショップ": 1,
+        "第5回リヴクリ_シトロンショップ": 1,
+        "Luminous Prism Island": 1,
+        "クジラが見た夢の島": 1,
+        "スターローズクォーツの島": 1,
+        "毒林檎と鏡の物語": 1,
+        "第5回リヴクリ_mocoショップ": 1,
+        "Wedding Board Game Party": 1
+      }
+    }
+  },
+  "missing_value_analysis": {
+    "item_id": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "name_ja": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "name_ko": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "name_ko_source": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "image_url": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "thumbnail_url": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "description_ja": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "rarity": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "rarity_raw": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "major_category": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "sub_category_ja": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "category_key": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "normalized_category": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_current": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_previous": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_delta": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_change_rate": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_trend": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_count_history": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "overall_rank": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "overall_total_items": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "previous_overall_rank": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "overall_rank_delta": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "category_rank": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "category_total_items": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_percentile_in_rarity": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_tier_in_rarity": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_observed_date": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "wish_previous_date": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "acquisition_channel": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "acquisition_channel_ko": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "acquisition_subchannel": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "acquisition_evidence": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "gacha_or_source_name": {
+      "missing_count": 25,
+      "missing_rate_pct": 25.0
+    },
+    "gacha_page_url": {
+      "missing_count": 25,
+      "missing_rate_pct": 25.0
+    },
+    "sale_start_date": {
+      "missing_count": 50,
+      "missing_rate_pct": 50.0
+    },
+    "sale_end_date": {
+      "missing_count": 50,
+      "missing_rate_pct": 50.0
+    },
+    "sale_status": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "days_since_release": {
+      "missing_count": 50,
+      "missing_rate_pct": 50.0
+    },
+    "days_since_sale_end": {
+      "missing_count": 67,
+      "missing_rate_pct": 67.0
+    },
+    "sale_duration_days": {
+      "missing_count": 50,
+      "missing_rate_pct": 50.0
+    },
+    "is_limited": {
+      "missing_count": 50,
+      "missing_rate_pct": 50.0
+    },
+    "is_free_distribution": {
+      "missing_count": 4,
+      "missing_rate_pct": 4.0
+    },
+    "initial_cost": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "currency_type": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "purchase_limit": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "revival_possible": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "revival_history": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "tradeable": {
+      "missing_count": 100,
+      "missing_rate_pct": 100.0
+    },
+    "tradeable_status": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "detail_url": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "data_source": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "source_observed_date": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "reference_date_for_calculations": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "crawled_at": {
+      "missing_count": 0,
+      "missing_rate_pct": 0.0
+    },
+    "notes": {
+      "missing_count": 49,
+      "missing_rate_pct": 49.0
+    }
+  },
+  "uncollectible_fields_explanation": {
+    "initial_cost": "Orca Games 도감은 가챠/상점 아이템의 GP·dd 가격을 제공하지 않으므로 전수 null 처리.",
+    "currency_type": "Orca Games에 재화 가격 정보가 명시되지 않아 임의 추정을 배제하고 전수 null 처리.",
+    "purchase_limit": "Orca Games에 구매 수량 제한 정보가 없어 전수 null 처리.",
+    "revival_possible": "Orca Games에 복각 가능 여부 속성이 없어 전수 null 처리.",
+    "revival_history": "Orca Games는 단일 販売期間만 표시하며 과거 복각 이력을 제공하지 않아 전수 null 처리.",
+    "tradeable": "Orca Games에 교환 가능 여부가 명시되지 않아 전수 null(tradeable_status='unknown') 처리."
+  }
+}

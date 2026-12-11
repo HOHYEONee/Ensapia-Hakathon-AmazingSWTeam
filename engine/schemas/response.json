@@ -1,0 +1,881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Livly exchange response v1",
+  "type": "object",
+  "properties": {
+    "validation": {
+      "type": "object",
+      "properties": {
+        "official_status": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "unknown",
+            "passed_on_inputs"
+          ]
+        },
+        "preference_status": {
+          "type": "string",
+          "enum": [
+            "required_mismatch",
+            "unknown",
+            "preference_mismatch",
+            "matched",
+            "none_provided"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "group": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "personal"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown",
+                  "preference_mismatch",
+                  "not_applicable"
+                ]
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "trade",
+                  "user",
+                  "counterparty"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 220,
+                  "pattern": "\\S"
+                },
+                "minItems": 0,
+                "maxItems": 60
+              },
+              "details": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "code",
+              "group",
+              "status",
+              "scope",
+              "message",
+              "source_ids",
+              "details"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 180
+        }
+      },
+      "required": [
+        "official_status",
+        "preference_status",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "give": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "\\S"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24000
+              },
+              "item": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "\\S"
+                  },
+                  "name_ja": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250,
+                    "pattern": "\\S"
+                  },
+                  "name_ko": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rarity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "N",
+                      "R",
+                      "SR",
+                      null
+                    ]
+                  },
+                  "wish_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "wish_observed_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "acquisition_route": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "gacha",
+                      "limited",
+                      "yami",
+                      "gift",
+                      null
+                    ]
+                  },
+                  "acquisition_subtype": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "category_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_start_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_end_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "on_sale",
+                      "ended",
+                      "not_applicable",
+                      "upcoming",
+                      null
+                    ]
+                  },
+                  "reference_date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_observed_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retrieved_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "origin": {
+                    "type": "string",
+                    "enum": [
+                      "orca_games",
+                      "synthetic"
+                    ]
+                  },
+                  "tradeable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "name_ja",
+                  "name_ko",
+                  "rarity",
+                  "wish_count",
+                  "wish_observed_on",
+                  "acquisition_route",
+                  "acquisition_subtype",
+                  "category_key",
+                  "sale_start_on",
+                  "sale_end_on",
+                  "sale_status",
+                  "reference_date",
+                  "source_url",
+                  "source_observed_on",
+                  "retrieved_at",
+                  "origin",
+                  "tradeable"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "item_id",
+              "quantity",
+              "item"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "receive": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "\\S"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24000
+              },
+              "item": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "\\S"
+                  },
+                  "name_ja": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250,
+                    "pattern": "\\S"
+                  },
+                  "name_ko": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rarity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "N",
+                      "R",
+                      "SR",
+                      null
+                    ]
+                  },
+                  "wish_count": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "wish_observed_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "acquisition_route": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "gacha",
+                      "limited",
+                      "yami",
+                      "gift",
+                      null
+                    ]
+                  },
+                  "acquisition_subtype": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "category_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_start_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_end_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sale_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "on_sale",
+                      "ended",
+                      "not_applicable",
+                      "upcoming",
+                      null
+                    ]
+                  },
+                  "reference_date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_observed_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retrieved_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "origin": {
+                    "type": "string",
+                    "enum": [
+                      "orca_games",
+                      "synthetic"
+                    ]
+                  },
+                  "tradeable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "name_ja",
+                  "name_ko",
+                  "rarity",
+                  "wish_count",
+                  "wish_observed_on",
+                  "acquisition_route",
+                  "acquisition_subtype",
+                  "category_key",
+                  "sale_start_on",
+                  "sale_end_on",
+                  "sale_status",
+                  "reference_date",
+                  "source_url",
+                  "source_observed_on",
+                  "retrieved_at",
+                  "origin",
+                  "tradeable"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "item_id",
+              "quantity",
+              "item"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "give_quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24000
+        },
+        "receive_quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24000
+        },
+        "wish_delta_user_minus_counterparty": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        "review_status": {
+          "type": "string",
+          "enum": [
+            "review",
+            "limited_data",
+            "no_flag"
+          ]
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 220,
+                  "pattern": "\\S"
+                },
+                "minItems": 0,
+                "maxItems": 60
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "caution",
+                  "context",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "code",
+              "message",
+              "source_ids",
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 24
+        }
+      },
+      "required": [
+        "give",
+        "receive",
+        "give_quantity",
+        "receive_quantity",
+        "wish_delta_user_minus_counterparty",
+        "review_status",
+        "signals"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "pattern": "\\S"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "community_practice",
+                  "personal_opinion",
+                  "item_catalog",
+                  "synthetic",
+                  "input",
+                  "engine_policy"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 450,
+                "pattern": "\\S"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verified_on": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "access": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "url",
+              "verified_on",
+              "summary",
+              "locator",
+              "access"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "retrieved_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 220,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "disagreements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 220,
+                  "pattern": "\\S"
+                },
+                "minItems": 0,
+                "maxItems": 24
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "topic",
+              "source_ids",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "sources",
+        "retrieved_ids",
+        "disagreements"
+      ],
+      "additionalProperties": false
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "template",
+            "ai",
+            "template_fallback"
+          ]
+        },
+        "fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "model_not_configured",
+            "model_unavailable",
+            "model_output_rejected",
+            null
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "\\S"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "pattern": "\\S"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 220,
+                  "pattern": "\\S"
+                },
+                "minItems": 0,
+                "maxItems": 60
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "next_action": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "\\S"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "id",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "mode",
+        "fallback_reason",
+        "sections",
+        "next_action",
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "rules_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        },
+        "catalog_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "\\S"
+        },
+        "corpus_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "\\S"
+        },
+        "profile_origin": {
+          "type": "string",
+          "enum": [
+            "synthetic",
+            "user_reported",
+            "unknown"
+          ]
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "api_version",
+        "rules_version",
+        "catalog_sha256",
+        "corpus_sha256",
+        "profile_origin",
+        "evaluated_at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "validation",
+    "comparison",
+    "evidence",
+    "explanation",
+    "meta"
+  ],
+  "additionalProperties": false
+}

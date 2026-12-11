@@ -1,0 +1,419 @@
+{
+  "metadata": {
+    "solver": "OR-Tools CP-SAT",
+    "version": "2.0.0-strict-evidence",
+    "status": "OPTIMAL",
+    "objective_value": 50.0,
+    "best_objective_bound": 50.0,
+    "solve_time_seconds": 12.936,
+    "random_seed": 42,
+    "num_search_workers": 1,
+    "reference_date": "2026-11-08",
+    "total_candidates_in_catalog": 21015,
+    "strictly_eligible_candidates_evaluated": 19087,
+    "excluded_ambiguous_or_ocr_broken": 1928,
+    "selected_count": 100,
+    "weights": {
+      "rarity_x_wish": 10,
+      "rarity_x_channel": 10,
+      "wish_x_channel": 8,
+      "sale_status": 5,
+      "category": 5,
+      "wish_trend": 3,
+      "gacha_diversity": 2,
+      "subchannel_diversity": 2,
+      "release_year_diversity": 1
+    }
+  },
+  "rarity_x_wish": {
+    "details": {
+      "SR x low": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "SR x mid": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "SR x high": {
+        "target": 12,
+        "actual": 12,
+        "diff": 0
+      },
+      "R x low": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "R x mid": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "R x high": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "N x low": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "N x mid": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      },
+      "N x high": {
+        "target": 11,
+        "actual": 11,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "rarity_x_channel": {
+    "details": {
+      "SR x regular_gacha": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "SR x limited_bazaar_nuts": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "SR x yami_shop": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "SR x free_promo": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "R x regular_gacha": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "R x limited_bazaar_nuts": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "R x yami_shop": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "R x free_promo": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "N x regular_gacha": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "N x limited_bazaar_nuts": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "N x yami_shop": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "N x free_promo": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "wish_x_channel": {
+    "details": {
+      "low x regular_gacha": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "low x limited_bazaar_nuts": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "low x yami_shop": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "low x free_promo": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "mid x regular_gacha": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "mid x limited_bazaar_nuts": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "mid x yami_shop": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "mid x free_promo": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "high x regular_gacha": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      },
+      "high x limited_bazaar_nuts": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "high x yami_shop": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "high x free_promo": {
+        "target": 9,
+        "actual": 9,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "sale_status_dated_items": {
+    "details": {
+      "on_sale": {
+        "target": 17,
+        "actual": 17,
+        "diff": 0
+      },
+      "ended_under_1y": {
+        "target": 17,
+        "actual": 17,
+        "diff": 0
+      },
+      "ended_over_1y": {
+        "target": 16,
+        "actual": 16,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "sale_status_all_counts": {
+    "non_standard_period": 50,
+    "ended_over_1y": 16,
+    "ended_under_1y": 17,
+    "on_sale": 17
+  },
+  "category": {
+    "details": {
+      "Island - 나무": {
+        "target": 15,
+        "actual": 15,
+        "diff": 0
+      },
+      "Island - 배경": {
+        "target": 10,
+        "actual": 10,
+        "diff": 0
+      },
+      "Island - 기타 장식": {
+        "target": 20,
+        "actual": 20,
+        "diff": 0
+      },
+      "Hom - 헤어": {
+        "target": 10,
+        "actual": 10,
+        "diff": 0
+      },
+      "Hom - 얼굴": {
+        "target": 10,
+        "actual": 10,
+        "diff": 0
+      },
+      "Hom - 의상": {
+        "target": 15,
+        "actual": 15,
+        "diff": 0
+      },
+      "Hom - 액세서리": {
+        "target": 10,
+        "actual": 10,
+        "diff": 0
+      },
+      "Livly - 액세서리": {
+        "target": 10,
+        "actual": 10,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "wish_trend": {
+    "details": {
+      "rising": {
+        "target": 34,
+        "actual": 34,
+        "diff": 0
+      },
+      "stable": {
+        "target": 33,
+        "actual": 29,
+        "diff": -4
+      },
+      "falling": {
+        "target": 33,
+        "actual": 37,
+        "diff": 4
+      }
+    },
+    "total_l1_deviation": 8
+  },
+  "wish_trend_all_counts": {
+    "falling": 37,
+    "stable": 29,
+    "rising": 34
+  },
+  "limited_subchannels": {
+    "details": {
+      "mahara_bazaar": {
+        "target": 8,
+        "actual": 8,
+        "diff": 0
+      },
+      "gredery_shop": {
+        "target": 5,
+        "actual": 5,
+        "diff": 0
+      },
+      "livly_creators_shop": {
+        "target": 5,
+        "actual": 5,
+        "diff": 0
+      },
+      "collab_shop": {
+        "target": 3,
+        "actual": 3,
+        "diff": 0
+      },
+      "collab_limited_gacha": {
+        "target": 3,
+        "actual": 3,
+        "diff": 0
+      },
+      "limited_event_gacha": {
+        "target": 1,
+        "actual": 1,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 0
+  },
+  "free_subchannels": {
+    "details": {
+      "event_anniversary_gift": {
+        "target": 11,
+        "actual": 13,
+        "diff": 2
+      },
+      "air_lottery": {
+        "target": 6,
+        "actual": 5,
+        "diff": -1
+      },
+      "purchase_bonus": {
+        "target": 4,
+        "actual": 3,
+        "diff": -1
+      },
+      "new_mahara_sample": {
+        "target": 4,
+        "actual": 4,
+        "diff": 0
+      }
+    },
+    "total_l1_deviation": 4
+  },
+  "all_subchannel_counts": {
+    "yami_shop": 25,
+    "air_lottery": 5,
+    "event_anniversary_gift": 13,
+    "livly_creators_shop": 5,
+    "gredery_shop": 5,
+    "mahara_bazaar": 8,
+    "mahara_regular_gacha": 25,
+    "purchase_bonus": 3,
+    "collab_shop": 3,
+    "new_mahara_sample": 4,
+    "limited_event_gacha": 1,
+    "collab_limited_gacha": 3
+  },
+  "release_years_dated_items": {
+    "details": {
+      "2021": {
+        "target": 4,
+        "actual": 1,
+        "diff": -3
+      },
+      "2022": {
+        "target": 4,
+        "actual": 2,
+        "diff": -2
+      },
+      "2023": {
+        "target": 4,
+        "actual": 4,
+        "diff": 0
+      },
+      "2024": {
+        "target": 4,
+        "actual": 2,
+        "diff": -2
+      },
+      "2025": {
+        "target": 17,
+        "actual": 15,
+        "diff": -2
+      },
+      "2026": {
+        "target": 17,
+        "actual": 26,
+        "diff": 9
+      }
+    },
+    "total_l1_deviation": 18
+  },
+  "gacha_diversity": {
+    "unique_named_gachas": 42,
+    "total_items_in_named_gachas": 42,
+    "max_items_from_single_named_gacha": 1,
+    "gachas_with_gt1_item": {}
+  }
+}
