@@ -14,6 +14,8 @@ ENSAPIA 가천대학교 해커톤 · 위대한숲웨팟
 | [agents/](agents/) | 단일 Persona 평가기, 공통 도메인 지식, 8종 설정 |
 | [mocks/](mocks/) | 합성 입력·출력 예제 |
 | [tests/](tests/) | 계약·평가기 테스트 |
+| [backend/](backend/) | Q6 웹 백엔드: 계약 검증, 공식 조건·마이룰 확인, ML 호출 경계, 결과 기록 |
+| [frontend/](frontend/) | Q3·Q6 웹 화면과 도우미 캐릭터 |
 
 Q1 생성기 및 데이터 통합 완료. Q5 모델은 개발 예정. 기존 Baseline 실행 엔진은 제거했으며, 필요한 공식 조건·도메인 지식·요청 Schema만 이전했다.
 
@@ -27,6 +29,8 @@ python -m contracts item dataset/items.json
 python -m contracts trade_scenario mocks/scenarios.jsonl
 python -m unittest discover -s tests -v
 ```
+
+웹 서비스 실행·ML 모델 연결·배포는 [backend/README.md](backend/README.md) 참고.
 
 Claude Code CLI 구독 계정 기반 Pilot 실행은 [agents/README.md](agents/README.md) 참고. Q1의 정상 시나리오만 평가한다.
 

@@ -1,0 +1,354 @@
+{
+  "version": 2,
+  "frameWidth": 512,
+  "frameHeight": 680,
+  "anchor": {
+    "x": 256,
+    "y": 654
+  },
+  "directionZero": "back (screen up)",
+  "directionRotation": "clockwise",
+  "directions": [
+    {
+      "name": "back",
+      "degrees": 0,
+      "file": "assets/frames/pose-back.png",
+      "mirror": false
+    },
+    {
+      "name": "back-right",
+      "degrees": 45,
+      "file": "assets/frames/pose-backthreequarter.png",
+      "mirror": false
+    },
+    {
+      "name": "right",
+      "degrees": 90,
+      "file": "assets/frames/pose-right.png",
+      "mirror": false
+    },
+    {
+      "name": "front-right",
+      "degrees": 135,
+      "file": "assets/frames/front-quarter.png",
+      "mirror": false
+    },
+    {
+      "name": "front",
+      "degrees": 180,
+      "file": "assets/frames/pose-front.png",
+      "mirror": false
+    },
+    {
+      "name": "front-left",
+      "degrees": 225,
+      "file": "assets/frames/front-quarter.png",
+      "mirror": true
+    },
+    {
+      "name": "left",
+      "degrees": 270,
+      "file": "assets/frames/pose-left.png",
+      "mirror": false
+    },
+    {
+      "name": "back-left",
+      "degrees": 315,
+      "file": "assets/frames/pose-backthreequarter.png",
+      "mirror": true
+    }
+  ],
+  "animations": {
+    "idle": {
+      "label": "대기",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/neutral.png",
+      "frames": [
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 2360
+        },
+        {
+          "file": "assets/frames/blink.png",
+          "ms": 170
+        },
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 1550
+        },
+        {
+          "file": "assets/frames/smile.png",
+          "ms": 310
+        }
+      ]
+    },
+    "greet": {
+      "label": "인사",
+      "loop": false,
+      "reducedMotionFrame": "assets/frames/excited.png",
+      "frames": [
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 100
+        },
+        {
+          "file": "assets/frames/hello.png",
+          "ms": 180
+        },
+        {
+          "file": "assets/frames/excited.png",
+          "ms": 280
+        },
+        {
+          "file": "assets/frames/smile.png",
+          "ms": 210
+        }
+      ]
+    },
+    "jump": {
+      "label": "점프",
+      "loop": false,
+      "reducedMotionFrame": "assets/frames/surprised.png",
+      "frames": [
+        {
+          "file": "assets/frames/surprised.png",
+          "ms": 145
+        },
+        {
+          "file": "assets/frames/excited.png",
+          "ms": 280
+        },
+        {
+          "file": "assets/frames/smile.png",
+          "ms": 295
+        }
+      ]
+    },
+    "surprise": {
+      "label": "놀람",
+      "loop": false,
+      "reducedMotionFrame": "assets/frames/surprised.png",
+      "frames": [
+        {
+          "file": "assets/frames/surprised.png",
+          "ms": 430
+        },
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 180
+        }
+      ]
+    },
+    "waiting": {
+      "label": "입력 대기",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/thinking.png",
+      "frames": [
+        {
+          "file": "assets/frames/thinking.png",
+          "ms": 1280
+        },
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 550
+        },
+        {
+          "file": "assets/frames/blink.png",
+          "ms": 140
+        }
+      ]
+    },
+    "thinking": {
+      "label": "생각 중",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/thinking.png",
+      "frames": [
+        {
+          "file": "assets/frames/thinking.png",
+          "ms": 1250
+        },
+        {
+          "file": "assets/frames/blink.png",
+          "ms": 170
+        },
+        {
+          "file": "assets/frames/thinking.png",
+          "ms": 840
+        }
+      ]
+    },
+    "working": {
+      "label": "처리 중",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/thinking.png",
+      "frames": [
+        {
+          "file": "assets/frames/thinking.png",
+          "ms": 850
+        },
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 240
+        },
+        {
+          "file": "assets/frames/hello.png",
+          "ms": 250
+        },
+        {
+          "file": "assets/frames/neutral.png",
+          "ms": 280
+        }
+      ]
+    },
+    "success": {
+      "label": "완료",
+      "loop": false,
+      "reducedMotionFrame": "assets/frames/sparkle.png",
+      "frames": [
+        {
+          "file": "assets/frames/sparkle.png",
+          "ms": 520
+        },
+        {
+          "file": "assets/frames/excited.png",
+          "ms": 280
+        },
+        {
+          "file": "assets/frames/smile.png",
+          "ms": 390
+        }
+      ]
+    },
+    "error": {
+      "label": "오류",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/sad.png",
+      "frames": [
+        {
+          "file": "assets/frames/sad.png",
+          "ms": 1500
+        },
+        {
+          "file": "assets/frames/blink.png",
+          "ms": 170
+        },
+        {
+          "file": "assets/frames/sad.png",
+          "ms": 1000
+        }
+      ]
+    },
+    "sleep": {
+      "label": "잠들기",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/sleep.png",
+      "frames": [
+        {
+          "file": "assets/frames/sleep.png",
+          "ms": 1730
+        },
+        {
+          "file": "assets/frames/blink.png",
+          "ms": 240
+        }
+      ]
+    },
+    "walk-left": {
+      "label": "왼쪽으로 이동",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/pose-left.png",
+      "frames": [
+        {
+          "file": "assets/frames/walk-left-1.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-left-2.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-left-3.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-left-4.png",
+          "ms": 115
+        }
+      ]
+    },
+    "walk-right": {
+      "label": "오른쪽으로 이동",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/pose-right.png",
+      "frames": [
+        {
+          "file": "assets/frames/walk-right-1.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-right-2.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-right-3.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-right-4.png",
+          "ms": 115
+        }
+      ]
+    },
+    "walk-front": {
+      "label": "앞으로 이동",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/pose-front.png",
+      "frames": [
+        {
+          "file": "assets/frames/walk-front-1.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-front-2.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-front-3.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-front-4.png",
+          "ms": 115
+        }
+      ]
+    },
+    "walk-back": {
+      "label": "뒤로 이동",
+      "loop": true,
+      "reducedMotionFrame": "assets/frames/pose-back.png",
+      "frames": [
+        {
+          "file": "assets/frames/walk-back-1.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-back-2.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-back-3.png",
+          "ms": 115
+        },
+        {
+          "file": "assets/frames/walk-back-4.png",
+          "ms": 115
+        }
+      ]
+    }
+  },
+  "source": {
+    "poseOriginals": "assets/poses/",
+    "highResolutionFrameSet": "32 restored frames",
+    "notes": "Original concept and pose references retained. The updated runtime frames were restored with ImageGen and extracted with transparent backgrounds."
+  }
+}

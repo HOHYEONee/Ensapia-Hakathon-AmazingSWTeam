@@ -1,0 +1,4 @@
+{
+  "name": "도우미",
+  "note": "팀의 기존 캐릭터 이름으로 바꾸려면 name만 수정한다. 말투 템플릿은 backend/character.py."
+}

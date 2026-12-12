@@ -1,0 +1,11 @@
+.git
+.venv
+runs
+**/__pycache__
+backend/tests
+tests
+scenarios
+mocks
+dataset/items_raw.json
+dataset/items.csv
+dataset/src
