@@ -114,7 +114,16 @@ def evaluate_cv(name, x, y, folds, seed, *, quick=False, selection="full", perso
     return {"oof":metrics(y,oof),"folds":details}
 
 
-def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",)):
+AUTO_RULE = "highest pooled OOF macro F1, then lowest OOF log loss (development folds only)"
+
+
+def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",), model_name=None, feature_mode=None):
+    """model_name/feature_mode pin a choice that was made on development data elsewhere
+    (see ml/persona_experiment.py). The holdout is scored once, after the choice."""
+    if model_name is not None and model_name not in CANDIDATES:
+        raise ValueError(f"unknown model: {model_name}")
+    if feature_mode is not None and feature_mode not in selection_modes:
+        raise ValueError("pinned feature mode must be one of the evaluated modes")
     xs = [r["x"] for r in rows]
     y = np.array([r["y"] for r in rows])
     groups = np.array([r["group_id"] for r in rows])
@@ -128,7 +137,8 @@ def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",)):
     # Same grouped folds for every combination; selectors fit on fold training data only.
     experiments = {mode:{name:evaluate_cv(name,x[dev],y[dev],folds,seed,quick=quick,selection=mode)
                          for name in CANDIDATES} for mode in selection_modes}
-    mode,winner = min(((mode,name) for mode in selection_modes for name in CANDIDATES),
+    mode,winner = min(((mode,name) for mode in selection_modes for name in CANDIDATES
+                       if model_name in (None,name) and feature_mode in (None,mode)),
                      key=lambda pair:(-experiments[pair[0]][pair[1]]["oof"]["macro_f1"],
                                       experiments[pair[0]][pair[1]]["oof"]["log_loss"]))
     scores=experiments[mode]
@@ -149,6 +159,12 @@ def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",)):
                        "cv_groups":[{"train":sorted(set(groups[dev][tr])),
                                      "validation":sorted(set(groups[dev][va]))} for tr,va in folds]},
               "cv":scores,"feature_selection_experiments":experiments,"selected_model":winner,
+              "selection":{"policy":"automatic" if model_name is None and feature_mode is None else "pinned",
+                           "automatic_rule":AUTO_RULE,"pinned_model":model_name,"pinned_feature_mode":feature_mode,
+                           "note":("Chosen by the automatic rule." if model_name is None and feature_mode is None else
+                                   "Pinned from the development-only comparison in ml/persona_experiment.py; "
+                                   "the holdout below was scored once after that choice and is a re-used test set, "
+                                   "not a new independent validation.")},
               "selected_feature_mode":mode,"selected_feature_columns":selected_columns,"holdout":test_metrics,
               "persona_ablation":{"model":winner,"without_persona_cv":no_cv,"without_persona_holdout":no_test,
                                    "holdout_macro_f1_delta":test_metrics["macro_f1"]-no_test["macro_f1"]},
@@ -158,8 +174,10 @@ def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",)):
                              "Macro F1 and balanced accuracy average only classes present in evaluation truth; inspect support.",
                              "Class distributions are uncalibrated model outputs, not actual acceptance probabilities.",
                              "The saved estimator uses development groups only; held-out labels never fit it.",
-                             "Persona ablation measures predictive contribution on these synthetic labels only."]}
+                             "Persona ablation measures predictive contribution on these synthetic labels only.",
+                             "For logistic_interaction the ablation removes persona intercepts and persona slopes together."]}
     artifact = {"model":model,"model_name":winner,"columns":names,"feature_selection":mode,
+                "selection_policy":report["selection"]["policy"],
                 "feature_version":FEATURE_VERSION,"model_version":MODEL_VERSION,
                 "classes":list(CLASSES),"trained_classes":[str(c) for c in model.classes_],
                 "sklearn_version":sklearn.__version__}
@@ -184,6 +202,8 @@ def main(argv=None):
     p.add_argument("--pilot",action="store_true",help="permit a complete 8-persona subset; not a final model")
     p.add_argument("--seed",type=int,default=SEED)
     p.add_argument("--feature-selection",action="store_true",help="compare all four fold-local feature sets")
+    p.add_argument("--model",choices=CANDIDATES,help="pin the estimator chosen on development data (default: automatic rule)")
+    p.add_argument("--feature-mode",choices=MODES,help="pin the fold-local feature mode (default: automatic rule)")
     args = p.parse_args(argv)
     args.out.mkdir(parents=True,exist_ok=True)
     if any((args.out/name).exists() for name in ("model.joblib","report.json")):
@@ -192,7 +212,8 @@ def main(argv=None):
     rows = load_rows(args.scenarios,args.labels,allow_partial=args.pilot,extractor=ex)
     if not args.pilot and len(rows)!=2400:
         p.error("final mode requires 300 scenarios and 2400 labels; use --pilot for subsets")
-    artifact,report = train_rows(rows,args.seed,selection_modes=MODES if args.feature_selection else ("full",))
+    modes = MODES if args.feature_selection else (args.feature_mode or "full",)
+    artifact,report = train_rows(rows,args.seed,selection_modes=modes,model_name=args.model,feature_mode=args.feature_mode)
     import catboost
     provenance = {"mode":"pilot" if args.pilot else "full",
                   "scenario_sha256":digest(args.scenarios),"labels_sha256":digest(args.labels),

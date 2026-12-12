@@ -1,5 +1,6 @@
 """Shared numeric encoding, deterministic estimators and aligned class distributions."""
 import numpy as np
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -11,8 +12,13 @@ from .features import PERSONAS
 from .selection import ColumnSelector
 
 CLASSES = ("accept", "reject", "abstain")
-CANDIDATES = ("logistic", "random_forest", "catboost")
-MODEL_VERSION = "1.0.0"
+CANDIDATES = ("logistic", "logistic_interaction", "random_forest", "catboost")
+# 2.0.0 adds the persona-interaction estimator. 1.0.0 artifacts (additive persona
+# intercepts) stay loadable so the previous release model can be restored.
+MODEL_VERSION = "2.0.0"
+COMPATIBLE_MODEL_VERSIONS = ("1.0.0", "2.0.0")
+# Fixed by the development-only comparison in ml/persona_experiment.py; never tuned on the holdout.
+INTERACTION_C = 0.1
 
 
 def feature_names(x, include_persona=True):
@@ -40,8 +46,60 @@ def matrix(rows, names):
     return arr
 
 
-def estimator(name, seed, *, quick=False):
+class PersonaInteraction(BaseEstimator, TransformerMixin):
+    """Shared slopes plus persona-specific slope deviations.
+
+    Input: numeric columns followed by a one-hot persona block (the layout of
+    matrix() and ColumnSelector). The base block is exactly the additive
+    model's preprocessing (median imputation with indicators, then scaling of
+    every column), so the additive model is the special case v = 0 of
+
+        z(k, p) = (w_k + v_{k,p})^T x + b_{k,p}.
+
+    Products use the raw 0/1 persona indicator and stay unscaled (variance
+    about 1/8), so L2 shrinks every v_{k,p} toward the shared slope w_k.
+    Imputer and scaler are fitted on training rows only.
+    """
+    def __init__(self, persona_count=8):
+        self.persona_count = persona_count
+
+    def fit(self, X, y=None):
+        X = np.asarray(X, dtype=float)
+        n = X.shape[1] - self.persona_count
+        if self.persona_count < 2 or n < 1:
+            raise ValueError("persona interaction needs numeric columns and a persona block")
+        self._check_persona(X[:, n:])
+        self.n_features_in_ = X.shape[1]
+        self.imputer_ = SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True).fit(X)
+        self.scaler_ = StandardScaler().fit(self.imputer_.transform(X))
+        return self
+
+    @staticmethod
+    def _check_persona(block):
+        if not (np.isin(block, (0.0, 1.0)).all() and (block.sum(axis=1) == 1).all()):
+            raise ValueError("persona block must be one-hot")
+
+    def transform(self, X):
+        X = np.asarray(X, dtype=float)
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError("feature width mismatch")
+        n = self.n_features_in_ - self.persona_count
+        persona = X[:, n:]
+        self._check_persona(persona)
+        base = self.scaler_.transform(self.imputer_.transform(X))
+        numeric = np.delete(base, np.s_[n:n + self.persona_count], axis=1)   # scaled numeric + missing indicators
+        return np.hstack([base] + [numeric * persona[:, [j]] for j in range(self.persona_count)])
+
+
+def estimator(name, seed, *, quick=False, persona_count=8):
     # Fixed modest capacities; no holdout-driven hyperparameter tuning.
+    if name == "logistic_interaction" and persona_count:
+        return make_pipeline(PersonaInteraction(persona_count),
+                             LogisticRegression(C=INTERACTION_C, max_iter=5000, random_state=seed))
+    if name == "logistic_interaction":
+        # Without a persona block there is nothing to interact with: same penalty, shared slopes only.
+        return make_pipeline(SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True),
+                             StandardScaler(), LogisticRegression(C=INTERACTION_C, max_iter=5000, random_state=seed))
     if name == "logistic":
         return make_pipeline(SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True),
                              StandardScaler(), LogisticRegression(C=0.5, max_iter=2000, random_state=seed))
@@ -79,7 +137,7 @@ def fit(name, x, y, seed, *, quick=False, selection="full", persona_count=8):
         model = DummyClassifier(strategy="prior")
         model.fit(np.nan_to_num(x, nan=0.0), y)
         return model
-    model = estimator(name, seed, quick=quick)
+    model = estimator(name, seed, quick=quick, persona_count=persona_count)
     if selection != "full":
         model = SelectedModel(ColumnSelector(selection,persona_count,seed),model)
     model.fit(x, y)
