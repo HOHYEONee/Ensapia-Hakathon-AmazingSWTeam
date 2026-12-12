@@ -18,6 +18,8 @@ py -m venv .venv                      # py가 없으면 python -m venv .venv
 
 가상환경 없이 실행하려면 `py -m pip install -r backend/requirements.txt` 후 `py -m uvicorn backend.app:app --port 8000`. `python` 명령만 있는 환경에서는 `py`를 `python`으로 바꾼다. Python 3.11 이상.
 
+위 명령은 모델 없이 화면을 개발하는 Mock 모드다. 학습된 모델(v2)로 실행하는 최종 서비스는 `backend.release:app`을 사용하며, 설치와 실행 방법은 [루트 README](../README.md#실행-방법)에 있다.
+
 ## 구성
 
 | 경로 | 역할 |
@@ -39,11 +41,13 @@ py -m venv .venv                      # py가 없으면 python -m venv .venv
 
 | 메서드 | 경로 | 내용 |
 | --- | --- | --- |
-| GET | `/api/meta` | 분석 모드(mock/model), 캐릭터 기본 대사 |
+| GET | `/api/health` | 상태와 분석 모드 (`{"status":"ok","mode":"model"}`) |
+| GET | `/api/meta` | 분석 모드(mock/model), 응답 중인 모델 이름·버전, 캐릭터 기본 대사 |
 | GET | `/api/items` | 실제 아이템 100종 표시용 필드 |
 | GET | `/api/presets` | 프리셋별 완성된 TradeRequest |
 | POST | `/api/analyze` | 본문: TradeRequest v1.1 → TradeAnalysis v1.1 + 화면용 정보 |
-| POST | `/api/results` | 본문: `{trade_result, trade_analysis, trade_request?}` → 기록·캐릭터 반응 |
+| POST | `/api/preferences` | 본문: `{token, decision}` (`accept` / `reject` / `reset`) → 본인 선호 피드백으로 세션의 성향 가중치 갱신. 모델 모드에서만 동작 |
+| POST | `/api/results` | 본문: `{trade_result, trade_analysis, trade_request?}` → 기록·캐릭터 반응. 이력은 브라우저 세션별로 분리 |
 
 화면 전용 정보(확인 목록, 근거, 캐릭터 대사 등)는 `/api/analyze` 응답의 별도 키에 담고 계약 객체(`trade_request`, `analysis`)는 원형 그대로 둔다. 계약 위반 입력은 422, 분석기 실패·계약 밖 출력은 502로 응답하며 결과를 지어내지 않는다.
 
@@ -72,8 +76,8 @@ $env:LIVLY_ANALYZER = "패키지.모듈:analyze"     # 함수, 또는 .analyze()
 
 ```powershell
 .venv\Scripts\python -m pip install -r backend/requirements-dev.txt
-.venv\Scripts\python -m unittest discover -s tests -v                  # 기존 54개
-.venv\Scripts\python -m unittest discover -s backend/tests -t . -v     # 웹 서비스 27개
+.venv\Scripts\python -m unittest discover -s tests -v                  # 계약·ML 88개 (ML 의존성이 없으면 일부 건너뜀)
+.venv\Scripts\python -m unittest discover -s backend/tests -t . -v     # 웹 서비스 40개
 ```
 
 ## 배포
