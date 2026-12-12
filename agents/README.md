@@ -32,15 +32,22 @@ labels = evaluator.evaluate(read_json("mocks/trade_scenario.json"))
 
 Python이 native claude.exe를 직접 실행하므로 PowerShell 5.1의 빈 문자열 인자 문제가 발생하지 않는다. 시나리오마다 새 세션과 임시 작업 폴더를 사용하고 프롬프트를 UTF-8로 전달한다. 내장 도구, MCP, Chrome을 사용하지 않도록 요청하며, 반환된 모델과 서버 도구 사용량·turn 수를 확인한다. 세션은 이어받지 않는다. 관리자 정책상 호출이 거부되면 중단한다.
 
-모델은 Opus 5.5, Sonnet 5.5, Fable 5.2, Haiku 5.5를 명시적으로 선택할 수 있다. 기본은 Opus 5.5 + medium, 기본 실행은 1건이다. 모델 ID를 고정하고 응답 모델이 다르면 실패 처리한다. 같은 시나리오로 Opus와 Sonnet을 비교한 뒤 최종 Teacher를 정한다. 성향의 자연스러운 유연성, 근거 사실성, 필수 마이룰 준수, 사용량을 검토한다. 다수결이나 Opus 일치를 정답으로 간주하지 않는다.
+모델은 Opus 5.5, Sonnet 5.5, Fable 5.2, Haiku 5.5를 명시적으로 선택할 수 있다. 기본은 Opus 5.5 + medium, 기본 실행은 1건이다. 모델 ID를 고정하고 응답 모델이 다르면 실패 처리한다. 제출 일정 및 실제 이용자 평가 데이터 부재를 고려해 Teacher는 Opus 5.5 + medium으로 확정했다. 성향의 자연스러운 유연성, 근거 사실성, 필수 마이룰 준수, 사용량을 검토한다. 다수결이나 Opus 일치를 정답으로 간주하지 않는다.
 
 ```powershell
 python -m pip install -r contracts/requirements.txt
 python -m agents.run_pilot --model opus --effort medium --out runs/opus1
-python -m agents.run_pilot --model opus --effort medium --limit 5 --out runs/opus5
-python -m agents.run_pilot --model sonnet --effort medium --limit 5 --out runs/sonnet5
-# 모델 선택 후, 별도 경로에서 최대 20건
 python -m agents.run_pilot --model opus --effort medium --limit 20 --out runs/opus20
 ```
 
 최대 20건 정상 Pilot만 허용한다. 성공 호출마다 8개 레이블 전체를 기록한다. 실패하면 중지하며 임의 abstain으로 대체하거나 자동 재호출하지 않는다. 출력은 synthetic_labels.jsonl, run.json(모델·effort·입력/정책 해시·사용량·CLI 보고 환산 비용·실패 상태), pilot_report.json(분포·일치/불일치)이다. 기존 디렉터리를 덮어쓰지 않는다. CLI가 보고한 환산 비용은 실제 청구 금액과 동일하지 않다. 실제 구독 사용량은 /usage에서 확인한다. Mock 테스트는 실제 계정 접근이나 모델 판단 품질을 입증하지 않는다.
+
+## Q4 전체 합성 레이블 생성
+
+실제 Opus Pilot 20건(160 레이블) 완료 후, 같은 모델·effort·데이터·판단 정책 해시 및 동일 20건 prefix를 확인하여 재사용한다. 기본 경로는 기존 `runs/opus20`이다. 총 300건 중 나머지 280건만 순차 호출한다. 계정의 자동화 허용 범위와 사용량을 준수하며, 제한 또는 실패 시 중지하고 자동 재시도하지 않는다.
+
+```powershell
+py -m agents.run_full --pilot runs/opus20 --out runs/full
+```
+
+중단 후에는 원인을 해결하고 동일 명령으로 재개한다. `--max-new 30`처럼 한 번에 호출할 신규 건수를 제한할 수도 있다. `checkpoint.json`이 원자적으로 저장되는 기준 데이터이며 이미 저장한 시나리오는 호출하지 않는다. 동시에 같은 출력 디렉터리에서 여러 프로세스를 실행하지 않는다. 강제 종료 후 `.running`이 남으면 실행 중인 생성기가 없는 것을 확인한 뒤에만 해당 잠금 파일을 제거한다. 기존 Pilot 파일은 수정하지 않는다. 체크포인트의 해시/스키마/8개 완결 레이블을 재검증한다. 완료 시 `synthetic_labels.jsonl`, `run.json`, `label_report.json`을 출력한다. 중간 종료 시에도 저장된 그룹을 내보낸다. 최종 300건·2,400개 레이블의 완결성 및 중복을 검증한다. 실제 이용자 수락 확률로 해석하지 않는다.
