@@ -1,0 +1,19 @@
+name: Q5 Q6 personalization integration
+on:
+  push:
+    branches: ['test/q5-ui']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r ml/requirements.txt -r backend/requirements-dev.txt
+      - run: node --check frontend/app.js
+      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s backend/tests -t . -v
