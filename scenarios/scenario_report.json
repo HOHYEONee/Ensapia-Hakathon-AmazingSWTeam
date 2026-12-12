@@ -1,0 +1,397 @@
+{
+  "source_commit": "3c05a238fb68e161313cd9f41402774827d38f0f",
+  "source_generator_version": "2.0.0",
+  "integration_version": "2.1.0",
+  "seed": 20261108,
+  "evaluated_at": "2026-11-08T12:00:00+09:00",
+  "item_dataset_sha256": "c86341f7229a07541afbd6330d81ce7291cfbd8db372d0fbc913246014fa7f13",
+  "files": {
+    "scenarios.jsonl": {
+      "records": 300,
+      "sha256": "217bd10f4068d47a8b5b02f0f706fdf47be9df087496eba3ee87734e574bbd1a"
+    },
+    "sample_scenarios.jsonl": {
+      "records": 20,
+      "sha256": "2470d57281f32597d3fdacd7afa7ec00dc0dbb54b9e3bdef21dbddd5a18e40ba"
+    },
+    "edge_scenarios.jsonl": {
+      "records": 60,
+      "sha256": "e165918a48ef6a6b51e9d0fdf8e165eaaa00e39413bd79965d219ce8d474bd8e"
+    }
+  },
+  "distribution_by_prefix": {
+    "shape": {
+      "20": {
+        "1:1": 5,
+        "1:N": 4,
+        "N:1": 5,
+        "N:M": 6
+      },
+      "100": {
+        "1:1": 25,
+        "1:N": 24,
+        "N:1": 25,
+        "N:M": 26
+      },
+      "300": {
+        "1:1": 76,
+        "1:N": 73,
+        "N:1": 75,
+        "N:M": 76
+      }
+    },
+    "wishlist_state": {
+      "20": {
+        "match": 5,
+        "none": 6,
+        "partial": 4,
+        "unknown": 5
+      },
+      "100": {
+        "match": 26,
+        "none": 26,
+        "partial": 23,
+        "unknown": 25
+      },
+      "300": {
+        "match": 77,
+        "none": 77,
+        "partial": 69,
+        "unknown": 77
+      }
+    },
+    "rule_status": {
+      "20": {
+        "none": 6,
+        "satisfied": 5,
+        "unknown": 5,
+        "violated": 4
+      },
+      "100": {
+        "none": 25,
+        "satisfied": 26,
+        "unknown": 24,
+        "violated": 25
+      },
+      "300": {
+        "none": 75,
+        "satisfied": 74,
+        "unknown": 75,
+        "violated": 76
+      }
+    },
+    "wish_relation": {
+      "20": {
+        "large_gap": 7,
+        "moderate_gap": 6,
+        "similar": 7
+      },
+      "100": {
+        "large_gap": 33,
+        "moderate_gap": 34,
+        "similar": 33
+      },
+      "300": {
+        "large_gap": 101,
+        "moderate_gap": 100,
+        "similar": 99
+      }
+    },
+    "wish_direction": {
+      "20": {
+        "even": 7,
+        "give_higher": 4,
+        "receive_higher": 9
+      },
+      "100": {
+        "even": 33,
+        "give_higher": 39,
+        "receive_higher": 28
+      },
+      "300": {
+        "even": 99,
+        "give_higher": 116,
+        "receive_higher": 85
+      }
+    },
+    "rarity_relation": {
+      "20": {
+        "different": 9,
+        "same_composition": 6,
+        "same_rarity_diff_quantity": 5
+      },
+      "100": {
+        "different": 35,
+        "same_composition": 32,
+        "same_rarity_diff_quantity": 33
+      },
+      "300": {
+        "different": 107,
+        "same_composition": 92,
+        "same_rarity_diff_quantity": 101
+      }
+    },
+    "route_relation": {
+      "20": {
+        "different": 7,
+        "mixed": 6,
+        "same": 7
+      },
+      "100": {
+        "different": 33,
+        "mixed": 34,
+        "same": 33
+      },
+      "300": {
+        "different": 100,
+        "mixed": 99,
+        "same": 101
+      }
+    },
+    "sale_relation": {
+      "20": {
+        "both_ended": 2,
+        "both_on_sale": 2,
+        "non_period_only": 4,
+        "on_sale_vs_ended": 5,
+        "with_non_period": 7
+      },
+      "100": {
+        "both_ended": 19,
+        "both_on_sale": 9,
+        "non_period_only": 19,
+        "on_sale_vs_ended": 24,
+        "with_non_period": 29
+      },
+      "300": {
+        "both_ended": 56,
+        "both_on_sale": 27,
+        "non_period_only": 59,
+        "on_sale_vs_ended": 72,
+        "with_non_period": 86
+      }
+    },
+    "tree_mix": {
+      "20": {
+        "general_only": 11,
+        "tree_and_general": 5,
+        "tree_only": 4
+      },
+      "100": {
+        "general_only": 51,
+        "tree_and_general": 29,
+        "tree_only": 20
+      },
+      "300": {
+        "general_only": 149,
+        "tree_and_general": 89,
+        "tree_only": 62
+      }
+    },
+    "bundle_pattern": {
+      "20": {
+        "low_bundle_vs_high_single": 3,
+        "none": 17
+      },
+      "100": {
+        "low_bundle_vs_high_single": 17,
+        "none": 83
+      },
+      "300": {
+        "low_bundle_vs_high_single": 52,
+        "none": 248
+      }
+    }
+  },
+  "cross_tabs_300": {
+    "shape x wishlist_state": {
+      "1:1 | match": 25,
+      "1:1 | none": 25,
+      "1:1 | unknown": 26,
+      "1:N | match": 25,
+      "1:N | none": 25,
+      "1:N | unknown": 23,
+      "N:1 | match": 13,
+      "N:1 | none": 14,
+      "N:1 | partial": 35,
+      "N:1 | unknown": 13,
+      "N:M | match": 14,
+      "N:M | none": 13,
+      "N:M | partial": 34,
+      "N:M | unknown": 15
+    },
+    "shape x rule_status": {
+      "1:1 | none": 18,
+      "1:1 | satisfied": 20,
+      "1:1 | unknown": 18,
+      "1:1 | violated": 20,
+      "1:N | none": 18,
+      "1:N | satisfied": 17,
+      "1:N | unknown": 19,
+      "1:N | violated": 19,
+      "N:1 | none": 19,
+      "N:1 | satisfied": 18,
+      "N:1 | unknown": 20,
+      "N:1 | violated": 18,
+      "N:M | none": 20,
+      "N:M | satisfied": 19,
+      "N:M | unknown": 18,
+      "N:M | violated": 19
+    },
+    "shape x wish_relation": {
+      "1:1 | large_gap": 29,
+      "1:1 | moderate_gap": 22,
+      "1:1 | similar": 25,
+      "1:N | large_gap": 24,
+      "1:N | moderate_gap": 25,
+      "1:N | similar": 24,
+      "N:1 | large_gap": 24,
+      "N:1 | moderate_gap": 26,
+      "N:1 | similar": 25,
+      "N:M | large_gap": 24,
+      "N:M | moderate_gap": 27,
+      "N:M | similar": 25
+    },
+    "wishlist_state x rule_status": {
+      "match | none": 19,
+      "match | satisfied": 20,
+      "match | unknown": 19,
+      "match | violated": 19,
+      "none | none": 18,
+      "none | satisfied": 19,
+      "none | unknown": 19,
+      "none | violated": 21,
+      "partial | none": 18,
+      "partial | satisfied": 16,
+      "partial | unknown": 18,
+      "partial | violated": 17,
+      "unknown | none": 20,
+      "unknown | satisfied": 19,
+      "unknown | unknown": 19,
+      "unknown | violated": 19
+    },
+    "wishlist_state x wish_relation": {
+      "match | large_gap": 26,
+      "match | moderate_gap": 27,
+      "match | similar": 24,
+      "none | large_gap": 27,
+      "none | moderate_gap": 24,
+      "none | similar": 26,
+      "partial | large_gap": 22,
+      "partial | moderate_gap": 24,
+      "partial | similar": 23,
+      "unknown | large_gap": 26,
+      "unknown | moderate_gap": 25,
+      "unknown | similar": 26
+    },
+    "rule_status x wish_relation": {
+      "none | large_gap": 26,
+      "none | moderate_gap": 24,
+      "none | similar": 25,
+      "satisfied | large_gap": 25,
+      "satisfied | moderate_gap": 25,
+      "satisfied | similar": 24,
+      "unknown | large_gap": 25,
+      "unknown | moderate_gap": 25,
+      "unknown | similar": 25,
+      "violated | large_gap": 25,
+      "violated | moderate_gap": 26,
+      "violated | similar": 25
+    },
+    "rarity_relation x wish_relation": {
+      "different | large_gap": 27,
+      "different | moderate_gap": 39,
+      "different | similar": 41,
+      "same_composition | large_gap": 41,
+      "same_composition | moderate_gap": 15,
+      "same_composition | similar": 36,
+      "same_rarity_diff_quantity | large_gap": 33,
+      "same_rarity_diff_quantity | moderate_gap": 46,
+      "same_rarity_diff_quantity | similar": 22
+    },
+    "route_relation x rule_status": {
+      "different | none": 21,
+      "different | satisfied": 28,
+      "different | unknown": 24,
+      "different | violated": 27,
+      "mixed | none": 27,
+      "mixed | satisfied": 21,
+      "mixed | unknown": 25,
+      "mixed | violated": 26,
+      "same | none": 27,
+      "same | satisfied": 25,
+      "same | unknown": 26,
+      "same | violated": 23
+    },
+    "tree_mix x shape": {
+      "general_only | 1:1": 49,
+      "general_only | 1:N": 33,
+      "general_only | N:1": 31,
+      "general_only | N:M": 36,
+      "tree_and_general | 1:1": 17,
+      "tree_and_general | 1:N": 24,
+      "tree_and_general | N:1": 27,
+      "tree_and_general | N:M": 21,
+      "tree_only | 1:1": 10,
+      "tree_only | 1:N": 16,
+      "tree_only | N:1": 17,
+      "tree_only | N:M": 19
+    }
+  },
+  "boundary_tags": {
+    "ended_vs_on_sale_with_wish_gap": 43,
+    "matched_except_route": 34,
+    "only_preference_rule_broken": 39,
+    "quantity_vs_popularity": 52,
+    "rarity_and_wish_point_opposite_ways": 28,
+    "same_rarity_large_wish_gap": 27,
+    "tree_local_rule_unparsed": 18,
+    "yami_on_one_side": 47
+  },
+  "rule_kinds": {
+    "forbid_received_item": 40,
+    "max_wish_gap": 30,
+    "received_acquisition_route": 39,
+    "received_sale_status": 40,
+    "same_quantity": 35,
+    "same_rarity": 33,
+    "unparsed": 43,
+    "wishlist_only": 36
+  },
+  "rule_strength_in_violations": {
+    "preferred": 41,
+    "required": 35
+  },
+  "items": {
+    "catalog": 100,
+    "used_in_300": 100,
+    "used_in_first_100": 100,
+    "max_use": 26,
+    "min_use": 1,
+    "unused": []
+  },
+  "duplicates": {
+    "exact_duplicate_proposals": 0,
+    "groups": 270,
+    "reversed_pairs": 30,
+    "pairs_share_group_id": true,
+    "edge_groups_also_in_normal": 2
+  },
+  "edge_track_detail": {
+    "official_unknown / combined_over_8": 5,
+    "official_unknown / friendship_missing": 5,
+    "official_unknown / gp_missing": 5,
+    "official_unknown / inventory_missing": 5,
+    "official_unknown / level_missing": 5,
+    "official_unknown / tradeability_missing": 5,
+    "official_violation / gp_insufficient": 5,
+    "official_violation / item_not_tradeable": 4,
+    "official_violation / level_below_10": 5,
+    "official_violation / no_duplicate_left": 4,
+    "official_violation / not_friends": 4,
+    "official_violation / over_8_one_side": 4,
+    "official_violation / transfer_not_registered": 4
+  },
+  "labels_included": false,
+  "notes": "Original proposals/profiles/order retained; envelope and canonical group IDs migrated. Upstream report distribution preserved; new validation is exercised in tests."
+}

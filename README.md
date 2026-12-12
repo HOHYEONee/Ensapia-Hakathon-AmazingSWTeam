@@ -10,11 +10,12 @@ ENSAPIA 가천대학교 해커톤 · 위대한숲웨팟
 | --- | --- |
 | [dataset/](dataset/) | 실제 아이템 100종과 재현 가능한 수집·검증 자료 |
 | [contracts/](contracts/) | 공통 계약 v1.1, 검증기, Q1 공식 조건 |
+| [scenarios/](scenarios/) | Q1 정상 300·Pilot 20·예외 60 및 독립 생성기 |
 | [agents/](agents/) | 단일 Persona 평가기, 공통 도메인 지식, 8종 설정 |
 | [mocks/](mocks/) | 합성 입력·출력 예제 |
 | [tests/](tests/) | 계약·평가기 테스트 |
 
-Q1 생성기 및 Q5 모델은 개발 예정. 기존 Baseline 실행 엔진은 제거했으며, 필요한 공식 조건·도메인 지식·요청 Schema만 이전했다.
+Q1 생성기 및 데이터 통합 완료. Q5 모델은 개발 예정. 기존 Baseline 실행 엔진은 제거했으며, 필요한 공식 조건·도메인 지식·요청 Schema만 이전했다.
 
 ## 실행
 

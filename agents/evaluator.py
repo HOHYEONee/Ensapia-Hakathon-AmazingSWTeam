@@ -84,6 +84,11 @@ class PersonaEvaluator:
     def build_context(self, scenario):
         # Structural and referential validation only; not an eligibility test.
         self.validator.validate("trade_scenario", scenario)
+        # Q1 has already checked eligibility. Route explicit edge tracks away
+        # from label generation; do not run official rules a second time.
+        tracks = [tag for tag in scenario["tags"] if tag.startswith("track=")]
+        if tracks and tracks != ["track=valid"]:
+            raise ContractError("Q2 accepts only the valid scenario track")
         request = scenario["engine_request"]
         day = datetime.fromisoformat(request["evaluated_at"].replace("Z", "+00:00")).astimezone(KST).date()
         profile = request.get("counterparty") or {}

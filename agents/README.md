@@ -19,3 +19,5 @@ labels = evaluator.evaluate(read_json("mocks/trade_scenario.json"))
 - 평가기와 자료 해시는 evaluator.versions에서 조회한다. 모델 ID, 비용, 재시도 및 실행 로그는 호출자 책임이다.
 - 정상군과 공식 규칙 위반·미확인 테스트군 분리는 Q1 책임. Q2에는 정상군만 전달한다. 상대 마이룰은 별개 판단 요소다.
 - Q5 학습 특징은 합성 판단 분석 이후 필요한 것만 설계한다.
+
+실제 Q1 입력은 `scenarios/scenarios.jsonl` (정상 300건), Pilot은 `scenarios/sample_scenarios.jsonl` (20건). 명시적인 예외 track은 호출 전에 제외한다.
