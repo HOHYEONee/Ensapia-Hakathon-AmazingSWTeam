@@ -15,7 +15,7 @@ from contracts import ContractError, ContractValidator
 ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 PERSONA_IDS = {f"P{i}" for i in range(1, 9)}
 # Only observed attributes relevant to judgment; no images or UI advice.
 ITEM_FIELDS = (
