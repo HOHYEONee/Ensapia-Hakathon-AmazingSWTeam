@@ -1,0 +1,14 @@
+{
+  "trade_id": "trade_001",
+  "suitability_score": 0,
+  "assessment": "unfavorable",
+  "confidence": "low",
+  "positive_factors": [],
+  "negative_factors": [],
+  "rule_conflicts": [
+    "보유 수량 부족"
+  ],
+  "risk_level": "high",
+  "suggestion": "보유 수량을 확인해 주세요.",
+  "missing_information": []
+}

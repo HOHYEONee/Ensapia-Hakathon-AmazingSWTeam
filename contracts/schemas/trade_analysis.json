@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:livly:contracts:v1.1:trade_analysis",
+  "title": "trade_analysis v1.1",
+  "type": "object",
+  "properties": {
+    "trade_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "suitability_score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "assessment": {
+      "enum": [
+        "favorable",
+        "neutral",
+        "unfavorable",
+        "unknown"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "positive_factors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "negative_factors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rule_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk_level": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ]
+    },
+    "suggestion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "agent_results": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "persona_id": {
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8"
+                ]
+              },
+              "decision": {
+                "enum": [
+                  "accept",
+                  "reject",
+                  "abstain"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "persona_id",
+              "decision",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "persona_id": {
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8"
+                ]
+              },
+              "probabilities": {
+                "type": "object",
+                "properties": {
+                  "accept": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "reject": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "abstain": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "accept",
+                  "reject",
+                  "abstain"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "persona_id",
+              "probabilities"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "maxItems": 8
+    }
+  },
+  "required": [
+    "trade_id",
+    "suitability_score",
+    "assessment",
+    "confidence",
+    "positive_factors",
+    "negative_factors",
+    "rule_conflicts",
+    "risk_level",
+    "suggestion",
+    "missing_information"
+  ],
+  "additionalProperties": false
+}

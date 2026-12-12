@@ -1,0 +1,15 @@
+{
+  "scenario_id": "S001",
+  "persona_id": "P2",
+  "decision": "accept",
+  "reason": "상대 관점에서 받는 아이템이 위시리스트에 있다. (Mock 판단)",
+  "positive_factors": [
+    "wishlist_match"
+  ],
+  "negative_factors": [],
+  "rule_conflicts": [],
+  "missing_information": [
+    "counterparty_history"
+  ],
+  "is_synthetic": true
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:livly:contracts:v1.1:persona",
+  "title": "persona v1.1",
+  "type": "object",
+  "properties": {
+    "persona_id": {
+      "enum": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "primary_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "secondary_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision_policy": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "persona_id",
+    "name",
+    "primary_criteria",
+    "secondary_criteria",
+    "decision_policy",
+    "exceptions"
+  ],
+  "additionalProperties": false
+}
