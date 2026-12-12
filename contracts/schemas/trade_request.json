@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:livly:contracts:v1.1:trade_request",
+  "title": "trade_request v1.1",
+  "type": "object",
+  "properties": {
+    "trade_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "engine_request": {
+      "$ref": "urn:livly:engine:request:v1"
+    },
+    "counterparty_rules_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "counterparty_history": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "offered_items": {
+                "type": "array",
+                "items": {
+                  "$ref": "urn:livly:engine:request:v1#/$defs/trade_line"
+                },
+                "minItems": 1,
+                "maxItems": 24
+              },
+              "received_items": {
+                "type": "array",
+                "items": {
+                  "$ref": "urn:livly:engine:request:v1#/$defs/trade_line"
+                },
+                "minItems": 1,
+                "maxItems": 24
+              },
+              "result": {
+                "enum": [
+                  "pending",
+                  "accepted",
+                  "completed",
+                  "rejected",
+                  "cancelled",
+                  "expired"
+                ]
+              },
+              "traded_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "is_simulated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "offered_items",
+              "received_items",
+              "result",
+              "traded_at",
+              "is_simulated"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "trade_id",
+    "engine_request",
+    "counterparty_rules_text",
+    "counterparty_history"
+  ],
+  "additionalProperties": false
+}

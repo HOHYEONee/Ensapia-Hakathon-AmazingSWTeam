@@ -1,0 +1,16 @@
+{
+  "trade_id": "trade_001",
+  "suitability_score": 75,
+  "assessment": "favorable",
+  "confidence": "low",
+  "positive_factors": [
+    "상대 위시리스트 일치"
+  ],
+  "negative_factors": [],
+  "rule_conflicts": [],
+  "risk_level": "medium",
+  "suggestion": "제안을 고려해 보세요.",
+  "missing_information": [
+    "counterparty_history"
+  ]
+}

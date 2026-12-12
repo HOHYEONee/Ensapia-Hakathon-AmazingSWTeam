@@ -1,0 +1,14 @@
+{
+  "trade_id": "trade_001",
+  "suitability_score": null,
+  "assessment": "unknown",
+  "confidence": "low",
+  "positive_factors": [],
+  "negative_factors": [],
+  "rule_conflicts": [],
+  "risk_level": "unknown",
+  "suggestion": "정보가 더 필요합니다.",
+  "missing_information": [
+    "counterparty_history"
+  ]
+}

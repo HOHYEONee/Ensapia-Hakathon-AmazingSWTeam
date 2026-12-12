@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:livly:contracts:v1.1:synthetic_label",
+  "title": "synthetic_label v1.1",
+  "type": "object",
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "persona_id": {
+      "enum": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "accept",
+        "reject",
+        "abstain"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "positive_factors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+    "negative_factors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+    "rule_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "is_synthetic": {
+      "const": true
+    }
+  },
+  "required": [
+    "scenario_id",
+    "persona_id",
+    "decision",
+    "reason",
+    "positive_factors",
+    "negative_factors",
+    "rule_conflicts",
+    "missing_information",
+    "is_synthetic"
+  ],
+  "additionalProperties": false
+}
