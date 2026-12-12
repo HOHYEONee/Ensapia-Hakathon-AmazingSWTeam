@@ -28,7 +28,7 @@ python -m contracts trade_scenario mocks/scenarios.jsonl
 python -m unittest discover -s tests -v
 ```
 
-실제 LLM 연결은 [agents/README.md](agents/README.md) 참고. Q1의 정상 시나리오만 평가한다.
+Claude Code CLI 구독 계정 기반 Pilot 실행은 [agents/README.md](agents/README.md) 참고. Q1의 정상 시나리오만 평가한다.
 
 ## 출처와 한계
 

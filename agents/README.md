@@ -26,11 +26,21 @@ labels = evaluator.evaluate(read_json("mocks/trade_scenario.json"))
 
 공통 지식 v1.1은 원자료의 출처와 상충 관점을 유지하면서 희귀도, 수요, 공급, 획득 경로, 마이룰의 적용 지침을 추가했다. 8종 정책은 고정 규칙이 아니라 유연한 판단 성향(soft preference)이다. primary/secondary는 참고 우선 성향이며 예외 목록은 비배타적 예시다. 명시된 필수 마이룰은 유지하되 페르소나 성향과 다른 수락·거절을 허용한다. 강제 레이블 반전, 예외 비율, 고정 가치 환산식을 적용하지 않는다. Pilot에서 성향 구분이 남는지와 경직성이 과도하지 않은지를 함께 검토한다.
 
-JSON mode를 지원하는 OpenAI 호환 chat-completions HTTPS API의 정확한 URL 및 모델 ID를 선택한다. API 키는 `LIVLY_LLM_API_KEY` 환경변수에만 설정한다(저장소에 기록 금지).
+### Claude Code CLI (구독 계정)
 
-```sh
-python -m agents.run_pilot --model MODEL_ID --endpoint HTTPS_CHAT_COMPLETIONS_URL --out runs/pilot1 --limit 1
-python -m agents.run_pilot --model MODEL_ID --endpoint HTTPS_CHAT_COMPLETIONS_URL --out runs/pilot20 --limit 20
+해커톤 제공 Claude Team 계정으로 Claude Code에 로그인한 상태에서 실행한다. 별도 API 키나 SDK는 사용하지 않는다. 해커톤 운영자 및 조직의 반복 호출 허용 범위와 사용량 한도를 준수한다. API 키 등 외부 인증/프로바이더 환경변수가 있으면 실행을 중단한다. 조직 설정은 변경하지 않는다.
+
+Python이 native claude.exe를 직접 실행하므로 PowerShell 5.1의 빈 문자열 인자 문제가 발생하지 않는다. 시나리오마다 새 세션과 임시 작업 폴더를 사용하고 프롬프트를 UTF-8로 전달한다. 내장 도구, MCP, Chrome을 사용하지 않도록 요청하며, 반환된 모델과 서버 도구 사용량·turn 수를 확인한다. 세션은 이어받지 않는다. 관리자 정책상 호출이 거부되면 중단한다.
+
+모델은 Opus 5.5, Sonnet 5.5, Fable 5.2, Haiku 5.5를 명시적으로 선택할 수 있다. 기본은 Opus 5.5 + medium, 기본 실행은 1건이다. 모델 ID를 고정하고 응답 모델이 다르면 실패 처리한다. 같은 시나리오로 Opus와 Sonnet을 비교한 뒤 최종 Teacher를 정한다. 성향의 자연스러운 유연성, 근거 사실성, 필수 마이룰 준수, 사용량을 검토한다. 다수결이나 Opus 일치를 정답으로 간주하지 않는다.
+
+```powershell
+python -m pip install -r contracts/requirements.txt
+python -m agents.run_pilot --model opus --effort medium --out runs/opus1
+python -m agents.run_pilot --model opus --effort medium --limit 5 --out runs/opus5
+python -m agents.run_pilot --model sonnet --effort medium --limit 5 --out runs/sonnet5
+# 모델 선택 후, 별도 경로에서 최대 20건
+python -m agents.run_pilot --model opus --effort medium --limit 20 --out runs/opus20
 ```
 
-최대 20건 정상 Pilot만 허용한다. 성공 호출마다 8개 레이블 전체를 기록한다. 실패하면 중지하며 임의 abstain으로 대체하거나 자동 재호출하지 않는다. 출력은 synthetic_labels.jsonl, run.json(모델·입력/정책 해시·사용량·실패 상태), pilot_report.json(분포·일치/불일치)이다. 기존 디렉터리를 덮어쓰지 않는다. 실제 API 접근, 비용 및 판단 품질은 별도 검증 필요. Mock 테스트는 모델 품질을 입증하지 않는다.
+최대 20건 정상 Pilot만 허용한다. 성공 호출마다 8개 레이블 전체를 기록한다. 실패하면 중지하며 임의 abstain으로 대체하거나 자동 재호출하지 않는다. 출력은 synthetic_labels.jsonl, run.json(모델·effort·입력/정책 해시·사용량·CLI 보고 환산 비용·실패 상태), pilot_report.json(분포·일치/불일치)이다. 기존 디렉터리를 덮어쓰지 않는다. CLI가 보고한 환산 비용은 실제 청구 금액과 동일하지 않다. 실제 구독 사용량은 /usage에서 확인한다. Mock 테스트는 실제 계정 접근이나 모델 판단 품질을 입증하지 않는다.

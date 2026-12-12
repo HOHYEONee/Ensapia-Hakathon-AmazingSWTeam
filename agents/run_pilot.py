@@ -1,4 +1,4 @@
-"""Run up to 20 Q1 normal pilot scenarios with an explicit JSON-capable chat API."""
+"""Evaluate Q1 pilot scenarios through a logged-in Claude Code CLI."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -6,45 +6,93 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError
+import shutil
+import subprocess
+import tempfile
 
 from contracts import read_jsonl
 from .evaluator import PersonaEvaluator, ROOT
 
 
-class ChatTransport:
-    """Minimal OpenAI-compatible chat-completions JSON mode transport."""
-    def __init__(self, endpoint, model, api_key, *, timeout=120):
-        parsed = urlsplit(endpoint)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-            raise ValueError("endpoint must be an explicit HTTPS URL")
-        if not model or not api_key:
-            raise ValueError("model and API key are required")
-        self.endpoint, self.model, self._key = endpoint, model, api_key
-        self.timeout, self.usage = timeout, []
+MODELS = {
+    "opus": "claude-opus-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "fable": "claude-fable-5-2",
+    "haiku": "claude-haiku-5-5",
+}
+AUTH_OVERRIDES = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+                  "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                  "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")
+
+
+class ClaudeCLITransport:
+    """One fresh, tool-free CLI invocation per scenario; no SDK or API key."""
+    def __init__(self, model="opus", *, effort="medium", executable="claude", timeout=300):
+        self.model = MODELS.get(model, model)
+        if self.model not in MODELS.values():
+            raise ValueError("choose one of the pinned Claude models")
+        if effort not in ("low", "medium", "high"):
+            raise ValueError("effort must be low, medium or high")
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+        self.effort, self.timeout, self.usage = effort, timeout, []
+        self.executable = shutil.which(executable)
+        if not self.executable:
+            raise RuntimeError("Claude Code executable not found; install and log in first")
+        if os.name == "nt" and Path(self.executable).suffix.lower() != ".exe":
+            raise RuntimeError("use the native claude.exe installation on Windows")
 
     def __call__(self, system, payload):
-        body = {"model": self.model, "messages": [
-            {"role": "system", "content": system}, {"role": "user", "content": payload}],
-            "response_format": {"type": "json_object"}}
-        request = Request(self.endpoint, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-                          headers={"Authorization": "Bearer " + self._key,
-                                   "Content-Type": "application/json"}, method="POST")
+        env = os.environ.copy()
+        conflicts = [name for name in AUTH_OVERRIDES if env.get(name)]
+        if conflicts:
+            raise RuntimeError("external authentication/provider overrides present: " + ", ".join(conflicts))
+        # Native executable + argument list avoids PowerShell 5.1's empty
+        # argument and quoting problems. Prompt data travels via UTF-8 stdin.
+        args = [self.executable, "-p", "--model", self.model, "--effort", self.effort,
+                "--output-format", "json", "--tools", "", "--strict-mcp-config",
+                "--disallowedTools", "*", "--no-chrome", "--disable-slash-commands",
+                "--no-session-persistence", "--max-turns", "1",
+                "--append-system-prompt", system]
         try:
-            with urlopen(request, timeout=self.timeout) as response:
-                data = json.load(response)
-        except HTTPError as exc:
-            raise RuntimeError(f"model endpoint returned HTTP {exc.code}") from None
-        self.usage.append({"model": data.get("model"), "usage": data.get("usage")})
-        choice = data["choices"][0]
-        if choice.get("finish_reason") != "stop":
-            raise RuntimeError("model output incomplete or filtered")
-        message = choice["message"]
-        if message.get("refusal") or not isinstance(message.get("content"), str):
-            raise RuntimeError("model refused or returned no text")
-        return message["content"]
+            with tempfile.TemporaryDirectory(prefix="livly-q2-") as work:
+                proc = subprocess.run(args, input=payload, encoding="utf-8",
+                                      capture_output=True, cwd=work, env=env,
+                                      timeout=self.timeout, check=False, shell=False)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("Claude CLI timed out; no automatic retry") from None
+        if proc.returncode != 0:
+            raise RuntimeError(f"Claude CLI exited with code {proc.returncode}; check login, limits and policy")
+        try:
+            result = json.loads(proc.stdout)
+        except (ValueError, TypeError):
+            raise RuntimeError("Claude CLI did not return a JSON result envelope") from None
+        if not isinstance(result, dict):
+            raise RuntimeError("invalid Claude CLI envelope")
+        usage = result.get("usage") or {}
+        models = result.get("modelUsage") or {}
+        self.usage.append({
+            "requested_model": self.model, "effort": self.effort,
+            "reported_models": sorted(models),
+            "usage": {key: usage.get(key) for key in ("input_tokens", "output_tokens",
+                        "cache_creation_input_tokens", "cache_read_input_tokens")},
+            "estimated_cost_usd": result.get("total_cost_usd"),
+            "duration_ms": result.get("duration_ms"),
+            "duration_api_ms": result.get("duration_api_ms"),
+        })
+        if (result.get("type") != "result" or result.get("subtype") != "success"
+                or result.get("is_error") is not False):
+            raise RuntimeError("Claude CLI reported failure; check account limits and policy")
+        if set(models) != {self.model}:
+            raise RuntimeError("Claude CLI did not report exactly the requested model")
+        if any((usage.get("server_tool_use") or {}).values()):
+            raise RuntimeError("unexpected server tool use; discard output")
+        if result.get("permission_denials") or result.get("num_turns") != 1:
+            raise RuntimeError("unexpected tool attempt or multiple turns; discard output")
+        answer = result.get("result")
+        if not isinstance(answer, str):
+            raise RuntimeError("Claude CLI returned no text judgment")
+        return answer
 
 
 def _write_json(path, data):
@@ -69,14 +117,16 @@ def run_pilot(complete, *, source, output_dir, model, limit=20):
             raise ValueError("pilot requires explicit valid track")
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=False)
-    manifest = {"model": model, "source_sha256": sha256(source.read_bytes()).hexdigest(),
+    manifest = {"model": model, "effort": getattr(complete, "effort", None) if isinstance(complete, ClaudeCLITransport) else None,
+                "transport": "claude_code_cli" if isinstance(complete, ClaudeCLITransport) else "injected",
+                "source_sha256": sha256(source.read_bytes()).hexdigest(),
                 "versions": evaluator.versions, "scenario_ids": [r["scenario_id"] for r in scenarios],
                 "started_at": datetime.now(timezone.utc).isoformat(), "status": "running",
                 "completed_scenarios": 0, "labels": 0}
     _write_json(out / "run.json", manifest)
     rows = []
     try:
-        for scenario in scenarios:
+        for index, scenario in enumerate(scenarios, 1):
             labels = evaluator.evaluate(scenario)
             updated = rows + labels
             target = out / "synthetic_labels.jsonl"
@@ -86,6 +136,7 @@ def run_pilot(complete, *, source, output_dir, model, limit=20):
             rows = updated
             manifest.update(completed_scenarios=len(rows)//8, labels=len(rows))
             _write_json(out / "run.json", manifest)
+            print(f"[{index}/{limit}] {scenario['scenario_id']}: 8 labels saved", flush=True)
         manifest["status"] = "completed"
     except Exception as exc:
         manifest.update(status="failed", error_type=type(exc).__name__,
@@ -108,17 +159,16 @@ def run_pilot(complete, *, source, output_dir, model, limit=20):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--endpoint", required=True, help="HTTPS chat/completions URL for selected provider")
+    parser.add_argument("--model", choices=tuple(MODELS), default="opus")
+    parser.add_argument("--effort", choices=("low", "medium", "high"), default="medium")
+    parser.add_argument("--claude", default="claude", help="native Claude Code executable")
     parser.add_argument("--source", type=Path, default=ROOT/"scenarios/sample_scenarios.jsonl")
     parser.add_argument("--out", type=Path, required=True, help="new local output directory")
-    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--limit", type=int, default=1, help="pilot size: 1 to 20")
     args = parser.parse_args()
-    key = os.environ.get("LIVLY_LLM_API_KEY")
-    if not key:
-        parser.error("set LIVLY_LLM_API_KEY in your local environment")
-    transport = ChatTransport(args.endpoint, args.model, key)
-    rows = run_pilot(transport, source=args.source, output_dir=args.out, model=args.model, limit=args.limit)
+    transport = ClaudeCLITransport(args.model, effort=args.effort, executable=args.claude)
+    rows = run_pilot(transport, source=args.source, output_dir=args.out,
+                     model=transport.model, limit=args.limit)
     print(f"Pilot completed: {len(rows)} synthetic labels -> {args.out}")
 
 
