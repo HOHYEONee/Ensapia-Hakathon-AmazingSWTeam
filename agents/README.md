@@ -21,3 +21,16 @@ labels = evaluator.evaluate(read_json("mocks/trade_scenario.json"))
 - Q5 학습 특징은 합성 판단 분석 이후 필요한 것만 설계한다.
 
 실제 Q1 입력은 `scenarios/scenarios.jsonl` (정상 300건), Pilot은 `scenarios/sample_scenarios.jsonl` (20건). 명시적인 예외 track은 호출 전에 제외한다.
+
+## Q2 Pilot 실행
+
+공통 지식 v1.1은 원자료의 출처와 상충 관점을 유지하면서 희귀도, 수요, 공급, 획득 경로, 마이룰의 적용 지침을 추가했다. 8종 정책은 받는/내주는 방향을 명확히 하고 필수 조건과 선호를 구분한다. 고정 가치 환산식을 강제하지 않는다.
+
+JSON mode를 지원하는 OpenAI 호환 chat-completions HTTPS API의 정확한 URL 및 모델 ID를 선택한다. API 키는 `LIVLY_LLM_API_KEY` 환경변수에만 설정한다(저장소에 기록 금지).
+
+```sh
+python -m agents.run_pilot --model MODEL_ID --endpoint HTTPS_CHAT_COMPLETIONS_URL --out runs/pilot1 --limit 1
+python -m agents.run_pilot --model MODEL_ID --endpoint HTTPS_CHAT_COMPLETIONS_URL --out runs/pilot20 --limit 20
+```
+
+최대 20건 정상 Pilot만 허용한다. 성공 호출마다 8개 레이블 전체를 기록한다. 실패하면 중지하며 임의 abstain으로 대체하거나 자동 재호출하지 않는다. 출력은 synthetic_labels.jsonl, run.json(모델·입력/정책 해시·사용량·실패 상태), pilot_report.json(분포·일치/불일치)이다. 기존 디렉터리를 덮어쓰지 않는다. 실제 API 접근, 비용 및 판단 품질은 별도 검증 필요. Mock 테스트는 모델 품질을 입증하지 않는다.

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "derived_from": "engine/data/knowledge.json @ b161087a783bc6e2a0cc62c4b917228fb2882ecb",
-  "policy": "교환 관행 및 개인 의견이며 공식 규칙이나 보편적인 가치 공식이 아니다. 의견 차이를 보존한다.",
+  "policy": "기존 팀원 조사에서 가져온 커뮤니티 관행과 개인 의견. 시장 전체의 합의·통계·공식 규칙이 아니다. 다음 적용 지침은 자료를 기반으로 작성한 합성 평가 정책이며 원자료의 확인일을 유지한다.",
   "sources": [
     {
       "id": "wiki.same_rarity",
@@ -130,6 +130,52 @@
         "yahoo.bazaar"
       ],
       "message": "판매 종료 가중치에 대한 개인 기준이 서로 다르며 일반 가챠와 한정품의 사례 범위도 다릅니다."
+    }
+  ],
+  "guidance": [
+    {
+      "topic": "rarity",
+      "source_ids": [
+        "wiki.same_rarity",
+        "note.volurk_rarity",
+        "reddit.fixed_ratio"
+      ],
+      "apply": "희귀도별 수량 구성을 비교한다. SR>R>N은 희귀도 순서이지 가격이나 고정 교환비가 아니다."
+    },
+    {
+      "topic": "demand",
+      "source_ids": [
+        "wiki.wish_optional",
+        "note.volurk_rarity",
+        "reddit.variable"
+      ],
+      "apply": "같은 관측 시점의 위시 수는 수요 단서다. 희귀도 내 백분위는 전체 후보군 기준이며 100개 표본 순위가 아니다. 개별 최대치·합계·수량을 구분한다. 가격이나 수락률이 아니다."
+    },
+    {
+      "topic": "supply",
+      "source_ids": [
+        "note.volurk_ended",
+        "reddit.variable",
+        "yahoo.bazaar"
+      ],
+      "apply": "평가일의 판매 상태와 공급 조건을 비교한다. 판매 종료는 영구 미복각의 증거가 아니다. 임의 1.5~2배 환산 금지."
+    },
+    {
+      "topic": "route",
+      "source_ids": [
+        "note.volurk_limited",
+        "note.volurk_yami",
+        "yahoo.nuts_case"
+      ],
+      "apply": "가챠·한정 판매/바자/너츠·야미·배포의 획득 방식과 세부 경로를 구분한다. 원래 가격·dd·구매 제한·복각 여부가 null이면 추정하지 않는다."
+    },
+    {
+      "topic": "personal",
+      "source_ids": [
+        "note.rules",
+        "reddit.variable"
+      ],
+      "apply": "필수 마이룰과 선호를 구분한다. 받는 아이템 조건은 receives에 적용한다. 위시리스트 미확인과 불일치를 구분한다. 이름이나 외형으로 취향을 발명하지 않는다. 나무끼리만 교환은 명시된 개인 조건이다."
     }
   ]
 }

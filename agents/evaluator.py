@@ -15,7 +15,7 @@ from contracts import ContractError, ContractValidator
 ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PERSONA_IDS = {f"P{i}" for i in range(1, 9)}
 # Only observed attributes relevant to judgment; no images or UI advice.
 ITEM_FIELDS = (
@@ -121,6 +121,16 @@ class PersonaEvaluator:
                 raise ContractError("model: invalid evaluation fields")
             labels.append({**deepcopy(row), "scenario_id": scenario["scenario_id"], "is_synthetic": True})
         self.validator.validate_labels(labels, {scenario["scenario_id"]})
+        # Validate output consistency, not the underlying trade decision.
+        required_ids = {r["id"] for r in context["rules"] or [] if r["strength"] == "required"}
+        for label in labels:
+            conflicts = label["rule_conflicts"]
+            if not set(conflicts) <= required_ids:
+                raise ContractError("model: rule_conflicts must cite supplied required rule IDs")
+            if conflicts and label["decision"] != "reject":
+                raise ContractError("model: confirmed required conflict requires reject")
+            if set(label["positive_factors"]) & set(label["negative_factors"]):
+                raise ContractError("model: overlapping positive and negative factors")
         if {r["persona_id"] for r in labels} != PERSONA_IDS:
             raise ContractError("model: P1~P8 must each occur once")
         return sorted(labels, key=lambda r: r["persona_id"])
