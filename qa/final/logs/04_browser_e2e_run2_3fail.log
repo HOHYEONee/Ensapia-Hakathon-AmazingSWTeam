@@ -1,0 +1,57 @@
+PASS D1 desktop: the page boots with the real model, six presets, and no console or page error :: {}
+PASS D2 F-01: clicking '나라면 이 구성을 선택해요' sends POST /api/preferences (accept), the server answers updated=true, and the panel goes 0건 -> 1건 with changed weights :: {"request": {"decision": "accept", "token_sent": true}, "status": 200, "response": {"updated": true, "observations": 1, "message": "교환 성향 가중치를 갱신했어요."}, "count": ["0건", "1건"], "weights_before": ["12.5%", "12.5%", "12.5%", "12.5%", "12.5%", "12.5%", "12.5%", "12.5%"], "weights_after": ["16.1%", "13.4%", "10.8%", "12.0%", "14.5%", "12.9%", "11.1%", "9.2%"]}
+PASS D2b the weights shown in the panel are the ones the server returned :: ["16.1%", "13.4%", "10.8%", "12.0%", "14.5%", "12.9%", "11.1%", "9.2%"]
+PASS D3 a second click on the same proposal is sent but not counted twice (still 1건, explained in the panel) :: "같은 교환 구성의 선호는 이미 기록했어요."
+PASS D4 the own-preference view is labelled as separate from the counterparty analysis and from real acceptance
+PASS D5 reject on a second proposal: POST decision=reject, 2건
+PASS D6 F-13 blocked trade: accept/reject are disabled, reset stays usable, the panel says the proposal is excluded and shows no 'my view' verdict; a forced click sends nothing :: {"disabled": [true, true, false]}
+PASS D7 F-03: the character reacts differently for (favorable, blocked) x (completed, rejected) :: {"favorable:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.", "favorable:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요.\n\n앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.", "blocked:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요.", "blocked:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요."}
+PASS D8 F-08: the outcome log says outcomes are only recorded and learning is a separate explicit input; two entries listed :: "5:08:06\n거절 · 시연용 합성 이벤트 · 오전 5:08:06\n\n교환 결과는 기록만 해요. 성향 학습은 별도의 본인 선호 입력으로 진행해요."
+PASS D9 required-rule conflict: also excluded from preference learning, with the same wording
+PASS D10 reset: POST decision=reset, back to 0건 and eight uniform weights
+FAIL D11 F-07: after rapid real mouse clicks on several presets, the highlighted preset, the form and the analysed proposal all belong to the FIRST click :: [{"clicked": ["similar", "wish_gap"], "points_were_on": [null, null], "clicks_within_ms": 3, "pressed": ["rule_conflict"], "result_is_first_preset": false, "form_matches_result": true}, {"clicked": ["tree_rule", "unknown", "similar"], "points_were_on": [null, "unknown", null], "clicks_within_ms": 8, "pressed": ["unknown"], "result_is_first_preset": false, "form_matches_result": true}, {"clicked": ["wish_gap", "similar", "wish_gap"], "points_were_on": [null, null, null], "clicks_within_ms": 4, "pressed": ["unknown"]
+PASS D12 after the form is edited, the old result is marked as stale and neither a preference nor an outcome is sent :: {"panel": "입력이 바뀌었어요. 다시 살펴본 뒤에 선호를 알려 주세요.", "bubble": "입력이 바뀌어서 아래 결과와 지금 구성이 달라요.\n\n다시 살펴본 뒤에 결과를 기록해 주세요."}
+PASS D13 re-analysing clears the stale mark and feedback works again :: "교환 성향 가중치를 갱신했어요."
+PASS D14 desktop main flow finished with no console error, page error, failed request or 4xx/5xx response :: {}
+FAIL D15 session separation: this browser still shows 1건 after a reload; a second browser context shows 0건 and uniform weights :: {"first": "0건", "second": "0건"}
+PASS D16 the second browser's outcome log lists only its own record
+PASS D17 F-21 network failure: a Korean, actionable message (no raw 'Failed to fetch'), the old result is marked stale, no uncaught error :: {"form": "서버에 연결하지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.", "bubble": "서버에 연결하지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.\n\n연결이 돌아오면 같은 입력으로 다시 살펴볼 수 있어요."}
+PASS D18 after the connection returns the same input is analysed and the error is gone
+PASS D19 F-09 device clock before the data snapshot: the page shows a 422 explanation that names the dates (no 502, no uncaught error) :: {"form": "입력이 공통 계약 v1.1과 맞지 않아요. 입력을 다시 확인해 주세요. (evaluated_at: 평가 시각(2026-11-01)이 아이템 데이터 기준일(2026-11-08)보다 앞서요. 기기의 날짜와 시간을 확인해 주세요.)", "responses": [[422, "/api/analyze"]]}
+PASS D20 first load failure: explained, the analyse button is disabled, a retry button is offered, and other buttons throw nothing :: {"bubble": "서버에 연결하지 못했어요.\n\n잠시 뒤에 다시 시도해 주세요.", "page_errors": []}
+PASS D21 the retry button reloads into a working page
+PASS M1 mobile (390x844, touch): tapping the preference button sends POST /api/preferences and the panel goes 0건 -> 1건 with changed weights :: {"weights_after": ["16.1%", "13.4%", "10.8%", "12.0%", "14.5%", "12.9%", "11.1%", "9.2%"]}
+PASS M2 mobile: reset works (0건, uniform weights)
+PASS M3 mobile: no horizontal overflow and every action button is inside the viewport width :: {"scrollWidth": 390, "innerWidth": 390, "pageHeight": 8257, "screens": 9.8, "minButtonHeight": 42, "buttons": 10, "offscreenButtons": 0}
+PASS M4 mobile: blocked trade wording and disabled buttons match the desktop
+PASS M5 mobile flow finished with no console error, page error, failed request or 4xx/5xx response :: {}
+{
+ "unthrottled_new": {
+  "presets_usable_s": 0.11,
+  "first_analysis_shown_s": 1.46,
+  "all_assets_loaded_s": 1.46,
+  "requests": 45,
+  "transferred_mb": 6.63,
+  "clean": true
+ },
+ "slow_link_previous_boot_order": {
+  "presets_usable_s": 2.97,
+  "first_analysis_shown_s": 7.85,
+  "all_assets_loaded_s": 36.65,
+  "requests": 43,
+  "transferred_mb": 7.05,
+  "clean": false
+ },
+ "slow_link_new_boot_order": {
+  "presets_usable_s": 3.47,
+  "first_analysis_shown_s": 8.34,
+  "all_assets_loaded_s": 34.06,
+  "requests": 43,
+  "transferred_mb": 6.63,
+  "clean": false
+ }
+}
+FAIL L1 F-15 on a slow link the presets are usable sooner with the new request order than with the previous one :: {"unthrottled_new": 0.11, "slow_link_previous_boot_order": 2.97, "slow_link_new_boot_order": 3.47}
+PASS L2 on an ordinary connection the page is usable within one second :: {"presets_usable_s": 0.11, "first_analysis_shown_s": 1.46, "all_assets_loaded_s": 1.46, "requests": 45, "transferred_mb": 6.63, "clean": true}
+
+26 passed, 3 failed -> qa\final\results\04_browser_e2e.json

@@ -20,11 +20,13 @@ const blankForm = () => ({give:[], receive:[], wishMode:'unknown', wishlist:[], 
   user:blankProfile(), cp:blankProfile(), origin:'user_reported', presetId:null});
 
 const S = {items:new Map(), list:[], meta:null, presets:[], form:blankForm(), view:null, prev:null,
-  busy:false, picker:{mode:null, rarity:'', category:'', swap:null}, outcomes:[], lastResult:null, pet:null, lastSay:null};
+  busy:false, stale:false, picker:{mode:null, rarity:'', category:'', swap:null}, outcomes:[], lastResult:null, pet:null, lastSay:null};
 
 /* ---------- api ---------- */
 async function api(path, body) {
-  const res = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  let res;
+  try { res = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : undefined); }
+  catch { const e = new Error('서버에 연결하지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.'); e.network = true; throw e; }
   let data = null;
   try { data = await res.json(); } catch { /* non-JSON error page */ }
   if (!res.ok) { const e = new Error(data?.message || '서버가 응답하지 못했어요.'); e.detail = data?.detail; e.status = res.status; throw e; }
@@ -120,7 +122,15 @@ function renderForm() {
   $('#c-level').value = f.cp.level; $('#c-gp').value = f.cp.gp; $('#c-transfer').value = f.cp.transfer;
   $$('.preset').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === f.presetId)));
 }
-const touched = () => { S.form.origin = 'user_reported'; S.form.presetId = null; $$('.preset').forEach(b => b.setAttribute('aria-pressed', 'false')); };
+function setStale(on) {   // the result cards describe an earlier proposal than the form
+  S.stale = on;
+  const box = $('#results'), note = $('#stale-note');
+  box.classList.toggle('stale', on);
+  if (on && !note) box.insertAdjacentHTML('afterbegin', '<div class="card stale-note" id="stale-note" role="status">입력이 바뀌었어요. 아래는 <b>바꾸기 전 구성</b>을 살펴본 결과예요. <b>도우미와 살펴보기</b>를 다시 눌러 주세요.</div>');
+  else if (!on && note) box.removeChild(note);
+}
+const touched = () => { S.form.origin = 'user_reported'; S.form.presetId = null; $$('.preset').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (document.body.classList.contains('has-view')) setStale(true); };
 
 /* ---------- TradeRequest <-> form ---------- */
 function isoOffset(d) {
@@ -236,14 +246,14 @@ function diffViews(prev, next) {
   return out;
 }
 async function analyze({diff = false} = {}) {
-  if (S.busy) return;
+  if (S.busy || !S.meta) return;
   const f = S.form, err = $('#form-error');
   err.hidden = true;
   if (!f.give.length || !f.receive.length) {
     err.textContent = '주는 아이템과 받는 아이템을 하나 이상씩 골라 주세요.'; err.hidden = false;
     say(S.meta.character.guide); toBuddy(); return;
   }
-  S.busy = true; $('#analyze').disabled = true; $('#quick').hidden = true;
+  S.busy = true; $('#analyze').disabled = true; $('#quick').hidden = true; $('#form').inert = true; $('#preset-card').inert = true;
   say(S.meta.character.analyzing); toBuddy();
   const started = Date.now();
   try {
@@ -251,16 +261,17 @@ async function analyze({diff = false} = {}) {
     await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));   // let the thinking state be seen
     const d = diff && S.view ? diffViews(S.view, view) : null;
     S.prev = S.view; S.view = view; S.outcomes = []; S.lastResult = null;
-    renderResults(d);
+    setStale(false); renderResults(d);
     const c = {...view.character};
     if (d) c.lines = [d.total ? `구성을 바꾸니 달라진 항목이 ${d.total}가지 있어요. 아래 ‘달라진 점’에 정리해 뒀어요.` : '구성을 바꿨지만 확인 결과에서 달라진 항목은 없어요.', ...c.lines];
     say(c); renderQuick();
   } catch (e) {
     const c = {...S.meta.character.error};
-    c.lines = [e.message, e.status === 422 ? '입력한 값을 한 번 더 확인해 주세요.' : c.lines[1]];
+    c.lines = [e.message, e.network ? '연결이 돌아오면 같은 입력으로 다시 살펴볼 수 있어요.' : e.status === 422 ? '입력한 값을 한 번 더 확인해 주세요.' : c.lines[1]];
+    if (document.body.classList.contains('has-view')) setStale(true);   // what is still on screen was not produced by this input
     say(c);
-    err.textContent = e.message + (e.detail ? ` (${e.detail})` : ''); err.hidden = false;
-  } finally { S.busy = false; $('#analyze').disabled = false; }
+    err.textContent = e.message + (typeof e.detail === 'string' ? ` (${e.detail})` : ''); err.hidden = false;
+  } finally { S.busy = false; $('#analyze').disabled = false; $('#form').inert = false; $('#preset-card').inert = false; }
 }
 
 function renderQuick(active = '') {
@@ -338,9 +349,9 @@ function preferencePanel(p) {
   const labels = {favorable:'받아들이는 쪽',neutral:'중립적인 쪽',unfavorable:'사양하는 쪽',unknown:'판단을 미루는 쪽'};
   return `<div class="card" id="sec-preference"><div class="sec-title"><h2>나의 교환 성향</h2><span class="count">${p.observations}건</span></div>
     <p class="fine">${p.is_simulated ? '시연용 성향 기록 · 실제 교환 기록과 분리' : '이 브라우저 세션의 본인 선호 기록'} · 상대의 판단과 별개이며 실제 수락 가능성을 뜻하지 않아요.</p>
-    <div class="vp"><b>내 성향을 반영한 관점: ${h(labels[p.assessment] || '미확인')}</b><p class="fine">합성 모델 기반의 참고 관점이에요. 본인의 위시리스트 정보는 아직 반영하지 않아요.</p></div>
+    <div class="vp"><b>${p.eligible ? '내 성향을 반영한 참고 관점: ' + h(labels[p.assessment] || '미확인') : '이번 제안은 성향 학습 대상에서 제외해요.'}</b><p class="fine">합성 모델 기반의 참고 관점이에요. 본인의 위시리스트 정보는 아직 반영하지 않아요.</p></div>
     <div class="pref-bars">${Object.entries(p.weights).map(([id,w]) => `<div class="pref-row"><span>${h(names[id] || id)}</span><progress max="1" value="${Math.max(0,Math.min(1,Number(w)))}" aria-label="${h(names[id] || id)} 성향 가중치"></progress><span>${(100*w).toFixed(1)}%</span></div>`).join('')}</div>
-    <p class="fine">수치는 성향을 혼합하는 상대적 가중치이며 교환 성공 확률이 아니에요.</p>
+    <p class="fine">수치는 가상 성향을 혼합하는 실험적 가중치예요. 실제 성향을 정확히 식별하거나 교환 성공 확률을 예측하는 수치가 아니에요.</p>
     <div class="outcomes"><button type="button" data-pref="accept" ${p.eligible ? '' : 'disabled'}>나라면 이 구성을 선택해요</button><button type="button" data-pref="reject" ${p.eligible ? '' : 'disabled'}>나라면 이 구성을 선택하지 않아요</button><button type="button" data-pref="reset">성향 초기화</button></div>
     <p class="fine" id="pref-message" role="status">${h(p.message)}</p>
     <p class="fine">같은 구성은 한 번만 반영해요. 브라우저 세션 또는 서버 재시작 시 초기화될 수 있어요. 교환 결과 버튼은 선호를 학습하지 않아요.</p>
@@ -349,7 +360,8 @@ function preferencePanel(p) {
 async function recordPreference(decision) {
   const view = S.view, p = view?.personalization;
   if (!p || S.busy) return;
-  const btns = $('[data-pref]'); btns.forEach(b => b.disabled = true);
+  if (S.stale && decision !== 'reset') { $('#pref-message').textContent = '입력이 바뀌었어요. 다시 살펴본 뒤에 선호를 알려 주세요.'; return; }
+  const btns = $$('[data-pref]'); btns.forEach(b => b.disabled = true);
   try {
     const result = await api('api/preferences', {token:p.token, decision});
     if (S.view !== view) return;
@@ -429,7 +441,7 @@ function renderResults(d = null) {
   </div>
 
   <details class="card" id="sec-dev"><summary><b>개발자용 · 공통 계약 원본</b> <span class="opt">trade_id ${h(v.trade_request.trade_id)}</span></summary>
-    <p class="dev-note">팀 내부 확인용이에요. 내부 적합도는 실제 수락 가능성이 아니며 이용자 화면의 판단 근거로 쓰지 않아요. 분석 모드: ${h(v.mode.label)}</p>
+    <p class="dev-note">팀 내부 확인용이에요. 내부 적합도는 실제 수락 가능성이 아니며 이용자 화면의 판단 근거로 쓰지 않아요. 분석 모드: ${h(v.mode.label)}${S.meta.model ? ` · 모델 ${h(S.meta.model.name)} ${h(S.meta.model.version)}${S.meta.model.release ? ' (' + h(S.meta.model.release) + ')' : ''}` : ''}</p>
     <p class="dev-note">TradeRequest v1.1</p><pre class="json">${h(JSON.stringify(v.trade_request, null, 2))}</pre>
     <p class="dev-note">TradeAnalysis v1.1</p><pre class="json">${h(JSON.stringify(v.analysis, null, 2))}</pre>
     <div id="dev-result"></div>
@@ -437,6 +449,8 @@ function renderResults(d = null) {
 }
 
 async function recordOutcome(result) {
+  if (S.busy || !S.view) return;
+  if (S.stale) return say({name:S.meta.character.name, lines:['입력이 바뀌어서 아래 결과와 지금 구성이 달라요.', '다시 살펴본 뒤에 결과를 기록해 주세요.']});
   const v = S.view, btns = $$('[data-outcome]');
   btns.forEach(b => b.disabled = true);
   try {
@@ -456,6 +470,8 @@ async function recordOutcome(result) {
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-goto]'); if (!t) return;
   const d = t.dataset;
+  if (d.retry) return location.reload();
+  if (!S.meta) return;   // the first load failed: only "retry" does anything
   if (d.pick) return openPicker(d.pick);
   if (d.q) { const l = S.form[d.side][+d.i]; l.quantity = Math.min(1000, Math.max(1, l.quantity + Number(d.q))); touched(); return renderForm(); }
   if (d.del) { S.form[d.del].splice(+d.i, 1); touched(); return renderForm(); }
@@ -463,7 +479,7 @@ document.addEventListener('click', e => {
   if (d.v && t.parentElement.dataset.tri) { S.form[t.parentElement.dataset.tri === 'wishlist' ? 'wishMode' : 'rulesMode'] = d.v; touched(); return renderForm(); }
   if (d.f) { S.picker[d.f] = S.picker[d.f] === d.v ? '' : d.v; return renderPicker(); }
   if (d.pickid) return picked(d.pickid);
-  if (d.preset) { const p = S.presets.find(x => x.id === d.preset); fillForm(structuredClone(p.trade_request), p.id); S.view = null; return analyze(); }
+  if (d.preset) { if (S.busy || !S.meta) return; const p = S.presets.find(x => x.id === d.preset); fillForm(structuredClone(p.trade_request), p.id); S.view = null; return analyze(); }
   if (d.reply) return reply(d.reply);
   if (d.act) return act(d.act, d.side, +d.i);
   if (d.src) return explainSource(d.src);
@@ -483,10 +499,10 @@ $('#form').addEventListener('input', e => {
     'c-level':() => f.cp.level = t.value, 'c-gp':() => f.cp.gp = t.value, 'c-transfer':() => f.cp.transfer = t.value}[t.id] || (() => {}))();
   touched();
 });
-$('#reset').onclick = () => { S.form = blankForm(); S.view = S.prev = null; renderForm(); document.body.classList.remove('has-view');
+$('#reset').onclick = () => { if (S.busy || !S.meta) return; S.form = blankForm(); S.view = S.prev = null; setStale(false); renderForm(); document.body.classList.remove('has-view');
   $('#results').innerHTML = '<div class="card empty"><p>아이템을 고르고 <b>도우미와 살펴보기</b>를 누르면, 규칙 확인과 아이템 비교, 근거를 여기에 정리해 드려요.</p></div>';
   $('#quick').hidden = true; $('#form-error').hidden = true; say(S.meta.character.guide); };
-$('#free-mode').onclick = () => say({name:S.meta.character.name, lines:['자유 교환은 지금의 공통 계약(v1.1)으로 표현할 방법이 없어서 살펴보지 못해요.', '없는 규칙을 만들어 적용하지 않으려고 비워 뒀어요. 아이템을 정한 제안으로 살펴봐 주세요.']});
+$('#free-mode').onclick = () => S.meta && say({name:S.meta.character.name, lines:['자유 교환은 지금의 공통 계약(v1.1)으로 표현할 방법이 없어서 살펴보지 못해요.', '없는 규칙을 만들어 적용하지 않으려고 비워 뒀어요. 아이템을 정한 제안으로 살펴봐 주세요.']});
 $('#picker-close').onclick = closePicker;
 $('#picker').addEventListener('click', e => { if (e.target.id === 'picker') closePicker(); });
 $('#picker-q').addEventListener('input', renderPicker);
@@ -509,7 +525,9 @@ $('#mode-badge').onclick = () => { if (S.meta) say({name:S.meta.character.name, 
     renderForm(); say(meta.character.greeting);
     setTimeout(() => { if (!S.view && !S.busy && !S.form.give.length) say(meta.character.guide); }, 6000);
   } catch (e) {
-    say({state:'error', label:'문제가 생겼어요', base:'error', lines:['서버에 연결하지 못했어요.', '잠시 뒤에 새로 고침해 주세요.']});
+    say({state:'error', label:'문제가 생겼어요', base:'error', lines:['서버에 연결하지 못했어요.', '잠시 뒤에 다시 시도해 주세요.']},
+      '<button type="button" class="pickchip" data-retry="1">다시 시도</button>');
+    $('#analyze').disabled = true;
   }
 })();
 })();

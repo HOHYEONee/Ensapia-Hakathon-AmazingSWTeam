@@ -14,7 +14,7 @@ import sklearn
 
 from contracts import ContractError, validate_result_link
 from .features import FeatureExtractor, PERSONAS, VERSION as FEATURE_VERSION
-from .models import CLASSES, MODEL_VERSION, matrix, probabilities
+from .models import CLASSES, COMPATIBLE_MODEL_VERSIONS, matrix, probabilities
 from .personalization import PreferenceState, distribution, uniform
 from .train import catalog_fingerprint
 
@@ -100,7 +100,7 @@ class Analyzer:
         # joblib is executable serialization. Load only the team's trusted artifact.
         artifact=joblib.load(path)
         self.extractor=FeatureExtractor()
-        if artifact["feature_version"]!=FEATURE_VERSION or artifact["model_version"]!=MODEL_VERSION:
+        if artifact["feature_version"]!=FEATURE_VERSION or artifact["model_version"] not in COMPATIBLE_MODEL_VERSIONS:
             raise ValueError("model version mismatch")
         if artifact["classes"]!=list(CLASSES) or artifact["sklearn_version"]!=sklearn.__version__:
             raise ValueError("class order or scikit-learn version mismatch")
@@ -111,6 +111,8 @@ class Analyzer:
             raise ValueError("non-final model requires explicit allow_pilot=True")
         self.model=artifact["model"]
         self.columns=artifact["columns"]
+        self.model_name=artifact.get("model_name")
+        self.model_version=artifact["model_version"]
         self.missing_classes=tuple(c for c in CLASSES if c not in artifact["trained_classes"])
 
     def _predict(self, request):

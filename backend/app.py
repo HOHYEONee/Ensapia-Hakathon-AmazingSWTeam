@@ -3,6 +3,7 @@
     python -m uvicorn backend.app:app --port 8000
 """
 from pathlib import Path
+import secrets
 
 from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
@@ -17,6 +18,9 @@ from .preferences import PreferenceSessions, COOKIE, TTL
 from .service import AnalysisError, TradeService
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+MAX_BODY = 256 * 1024     # the largest valid TradeRequest is a few KB
+CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+       "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
 def create_app(analyzer=None, recorder=None):
@@ -25,6 +29,33 @@ def create_app(analyzer=None, recorder=None):
     recorder = recorder or ResultRecorder()
     app.state.service, app.state.recorder = service, recorder
     preferences = PreferenceSessions(service)
+
+    def cookie(request, response, value):
+        response.set_cookie(COOKIE, value, max_age=TTL, httponly=True, samesite="strict",
+                            secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
+
+    @app.middleware("http")
+    async def harden(request, call_next):
+        size = request.headers.get("content-length", "")
+        if request.method == "POST" and size.isdigit() and int(size) > MAX_BODY:
+            return JSONResponse(status_code=413, content={
+                "error": "too_large", "detail": f"request body over {MAX_BODY} bytes",
+                "message": "요청이 너무 커요. 입력을 줄여서 다시 시도해 주세요."})
+        response = await call_next(request)
+        path = request.url.path
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        if path.startswith("/api/"):
+            if path != "/api/docs":
+                response.headers.setdefault("Cache-Control", "no-store")
+        else:
+            response.headers.setdefault("Content-Security-Policy", CSP)
+            # Character frames never change within a release; scripts and styles must revalidate
+            # so a redeploy is picked up immediately.
+            response.headers.setdefault("Cache-Control", "public, max-age=86400" if path.startswith("/mascot/assets/")
+                                        else "no-cache")
+        return response
 
     @app.exception_handler(ContractError)
     async def contract_error(_, exc):
@@ -60,8 +91,7 @@ def create_app(analyzer=None, recorder=None):
         view = service.analyze(trade_request)
         if preferences.enabled:
             sid, personal = preferences.attach(request.cookies.get(COOKIE), view)
-            response.set_cookie(COOKIE, sid, max_age=TTL, httponly=True, samesite="strict",
-                                secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
+            cookie(request, response, sid)
             view["personalization"] = personal
         return view
 
@@ -73,21 +103,32 @@ def create_app(analyzer=None, recorder=None):
             raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/results")
-    def results(payload: dict = Body(...)):
+    def results(request: Request, response: Response, payload: dict = Body(...)):
         try:
             result, analysis = payload["trade_result"], payload["trade_analysis"]
         except (KeyError, TypeError):
             raise HTTPException(422, "trade_result and trade_analysis are required") from None
+        owner = request.cookies.get(COOKIE)
+        # Prefer the analysis this server produced for this browser session over the copy the
+        # client sends back; the client copy is only a fallback (Mock mode, or after a restart).
+        held = preferences.analysis_for(owner, result.get("trade_id")) if isinstance(result, dict) else None
+        if held is not None:
+            analysis = held
         service.validate_result(result, analysis)
-        request = payload.get("trade_request")
-        if request is not None:
-            service.validator.validate("trade_request", request)
-            if request["trade_id"] != result["trade_id"]:
+        trade_request = payload.get("trade_request")
+        if trade_request is not None:
+            service.validator.validate("trade_request", trade_request)
+            if trade_request["trade_id"] != result["trade_id"]:
                 raise ContractError("trade_id: request must refer to the same trade")
-        receipt = recorder.record(result, analysis, request)
+        if not owner:
+            owner = secrets.token_urlsafe(32)
+            cookie(request, response, owner)
+        receipt = recorder.record(result, analysis, trade_request, owner=owner)
+        receipt["analysis_source"] = "server_session" if held is not None else "client_supplied"
         return {"trade_result": result, "receipt": receipt,
-                "character": character.result_reaction(result["result"]),
-                "history": recorder.history(result["trade_id"])}
+                "character": character.result_reaction(result["result"], analysis),
+                # Only this browser session's records: a trade ID alone must not expose another visitor's history.
+                "history": recorder.history(result["trade_id"], owner=owner)}
 
     @app.get("/")
     def index():

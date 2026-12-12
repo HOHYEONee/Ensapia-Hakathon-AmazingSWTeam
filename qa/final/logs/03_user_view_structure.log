@@ -1,0 +1,10 @@
+v2 scenarios_counterparty_view used 265 | accept gain {'P1': 94, 'P2': 16, 'P3': 66, 'P4': 18, 'P5': 22, 'P6': 18, 'P7': 29, 'P8': 2} | reject gain {'P1': 50, 'P2': 60, 'P3': 29, 'P4': 31, 'P5': 40, 'P6': 15, 'P7': 33, 'P8': 7} | spread 0.473 | rankings 256 | abstain 0.039
+v2 scenarios_user_view used 265 | accept gain {'P1': 82, 'P2': 29, 'P3': 22, 'P4': 25, 'P5': 11, 'P6': 35, 'P7': 61, 'P8': 0} | reject gain {'P1': 74, 'P2': 44, 'P3': 83, 'P4': 23, 'P5': 24, 'P6': 9, 'P7': 1, 'P8': 7} | spread 0.413 | rankings 235 | abstain 0.005
+v2 presets_user_view used 5 | accept gain {'P1': 3, 'P2': 1, 'P3': 0, 'P4': 1, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | reject gain {'P1': 0, 'P2': 1, 'P3': 2, 'P4': 0, 'P5': 1, 'P6': 0, 'P7': 0, 'P8': 1} | spread 0.537 | rankings 5 | abstain 0.003
+v1 scenarios_counterparty_view used 265 | accept gain {'P1': 265, 'P2': 0, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | reject gain {'P1': 36, 'P2': 229, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | spread 0.141 | rankings 10 | abstain 0.041
+v1 scenarios_user_view used 265 | accept gain {'P1': 265, 'P2': 0, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | reject gain {'P1': 41, 'P2': 224, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | spread 0.131 | rankings 11 | abstain 0.012
+v1 presets_user_view used 5 | accept gain {'P1': 5, 'P2': 0, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | reject gain {'P1': 0, 'P2': 5, 'P3': 0, 'P4': 0, 'P5': 0, 'P6': 0, 'P7': 0, 'P8': 0} | spread 0.209 | rankings 2 | abstain 0.003
+PASS v1, own view: one accept always raises the same persona most (the structural limit found in QA)
+PASS v2, own view: at least six personas gain most from an accept on some proposal, none on more than half
+PASS v2, own view: at least six personas gain most from a reject on some proposal, none on more than half
+-> qa\final\results\03_user_view_structure.json

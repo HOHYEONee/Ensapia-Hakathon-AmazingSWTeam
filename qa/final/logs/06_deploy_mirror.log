@@ -1,0 +1,11 @@
+PASS the image would contain both model files and the model report :: ["README.md", "model.joblib", "model_v2_interaction.joblib", "model_v2_report.json"]
+PASS no synthetic labels, QA artefacts, run outputs or .env files are in the image contents :: []
+PASS the runtime interpreter has the pinned ML versions and no catboost / playwright :: {"numpy": "2.3.5", "scipy": "1.17.0", "scikit-learn": "1.8.0", "joblib": "1.5.3", "fastapi": "0.168.0", "starlette": "1.10.0", "uvicorn": "0.56.0", "jsonschema": "4.26.0"}
+PASS the Dockerfile and render.yaml both start backend.release:app with one worker
+PASS default release boots from the mirrored files with the runtime-only interpreter: health ok/model, v2 model, page served :: {"started": true, "ready_seconds": 2.05, "health": {"status": "ok", "mode": "model"}, "model": {"name": "logistic_interaction", "version": "2.0.0", "release": "v2", "sha256": "065cdf3b6383af565de901f575a1a62227e57e96d960a67977e309356b5ae95e"}, "page_status": 200, "page_bytes": 10354, "csp": true, "preset_scores": {"similar": 90, "wish_gap": 100, "tree_rule": 41, "rule_conflict": 0, "unknown": 61, "official": 0}, "feedback": {"updated": true, "observations": 1}}
+PASS default release answers all six presets and accepts one preference update :: {"similar": 90, "wish_gap": 100, "tree_rule": 41, "rule_conflict": 0, "unknown": 61, "official": 0}
+PASS LIVLY_RELEASE_MODEL=v1 boots the previous model from the same files (rollback path) :: {"similar": 87, "wish_gap": 98, "tree_rule": 47, "rule_conflict": 0, "unknown": 62, "official": 0}
+PASS the runtime-only server gives the same preset scores as the training environment :: {"similar": 90, "wish_gap": 100, "tree_rule": 41, "rule_conflict": 0, "unknown": 61, "official": 0}
+PASS an unknown LIVLY_RELEASE_MODEL stops start-up instead of falling back :: {"started": false, "exit_code": 1}
+
+9 passed, 0 failed -> qa\final\results\06_deploy_mirror.json

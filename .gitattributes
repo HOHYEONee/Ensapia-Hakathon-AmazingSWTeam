@@ -1,0 +1,5 @@
+# Preserve raw-byte hashes on Windows and Linux.
+*.json text eol=lf
+*.jsonl text eol=lf
+*.joblib binary
+*.png binary

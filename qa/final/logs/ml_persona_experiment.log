@@ -1,0 +1,61 @@
+additive_lr {'accuracy': 0.7796, 'macro_f1': 0.7164, 'log_loss': 0.5297, 'minority_recall': 0.3221, 'majority_recall': 0.8296, 'accuracy_on_disagreement_scenarios': 0.614, 'abstain_f1': 0.5886}
+interaction_C0.05 {'accuracy': 0.8051, 'macro_f1': 0.6923, 'log_loss': 0.4458, 'minority_recall': 0.6021, 'majority_recall': 0.8273, 'accuracy_on_disagreement_scenarios': 0.7078, 'abstain_f1': 0.4546}
+interaction_C0.1 {'accuracy': 0.8056, 'macro_f1': 0.7046, 'log_loss': 0.475, 'minority_recall': 0.6232, 'majority_recall': 0.8255, 'accuracy_on_disagreement_scenarios': 0.7119, 'abstain_f1': 0.4915}
+interaction_C0.2 {'accuracy': 0.8028, 'macro_f1': 0.7073, 'log_loss': 0.5289, 'minority_recall': 0.6253, 'majority_recall': 0.8222, 'accuracy_on_disagreement_scenarios': 0.7078, 'abstain_f1': 0.5052}
+interaction_C0.5 {'accuracy': 0.8018, 'macro_f1': 0.7082, 'log_loss': 0.6484, 'minority_recall': 0.6337, 'majority_recall': 0.8201, 'accuracy_on_disagreement_scenarios': 0.7093, 'abstain_f1': 0.5098}
+per_persona_lr {'accuracy': 0.7915, 'macro_f1': 0.6802, 'log_loss': 0.5335, 'minority_recall': 0.6326, 'majority_recall': 0.8089, 'accuracy_on_disagreement_scenarios': 0.7091, 'abstain_f1': 0.4438}
+catboost {'accuracy': 0.8314, 'macro_f1': 0.5881, 'log_loss': 0.4203, 'minority_recall': 0.4684, 'majority_recall': 0.8711, 'accuracy_on_disagreement_scenarios': 0.7435, 'abstain_f1': 0.075}
+{
+  "rule": "(written before this script was first run; uses development\nfolds only):\n  1. Guardrails against the additive model on the same folds\n       OOF accuracy  >= additive accuracy\n       OOF log loss  <= additive log loss + 0.02\n       OOF macro F1  >= additive macro F1 - 0.02\n       OOF abstain F1 >= additive abstain F1 - 0.15\n  2. Among candidates that pass, maximise minority-decision recall (rows whose\n     persona label differs from the scenario's majority label), averaged over\n     the repeated grouped CV seeds.\n  3. Candidates within 0.01 of the best are tied; prefer lower log loss, then\n     the smaller C (more shrinkage toward the shared model).\n  4. If nothing passes, keep the released additive model.",
+  "winner": "interaction_C0.1",
+  "audit": {
+    "interaction_C0.05": {
+      "guardrails": {
+        "accuracy": true,
+        "log_loss": true,
+        "macro_f1": false,
+        "abstain_f1": true
+      },
+      "passed": false,
+      "minority_recall": 0.6021052631578947,
+      "log_loss": 0.4457961951360427
+    },
+    "interaction_C0.1": {
+      "guardrails": {
+        "accuracy": true,
+        "log_loss": true,
+        "macro_f1": true,
+        "abstain_f1": true
+      },
+      "passed": true,
+      "minority_recall": 0.6231578947368421,
+      "log_loss": 0.4750497455424861
+    },
+    "interaction_C0.2": {
+      "guardrails": {
+        "accuracy": true,
+        "log_loss": true,
+        "macro_f1": true,
+        "abstain_f1": true
+      },
+      "passed": true,
+      "minority_recall": 0.6252631578947369,
+      "log_loss": 0.528883705729326
+    },
+    "interaction_C0.5": {
+      "guardrails": {
+        "accuracy": true,
+        "log_loss": false,
+        "macro_f1": true,
+        "abstain_f1": true
+      },
+      "passed": false,
+      "minority_recall": 0.6336842105263157,
+      "log_loss": 0.6484093164775302
+    },
+    "tied_within_tolerance": [
+      "interaction_C0.1",
+      "interaction_C0.2"
+    ]
+  }
+}

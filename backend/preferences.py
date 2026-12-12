@@ -11,6 +11,7 @@ COOKIE = "livly_preference_session"
 TTL = 6 * 3600
 MAX_SESSIONS = 256
 MAX_OBSERVATIONS = 200
+MAX_ANALYSES = 8          # server-side copies of this session's latest analyses, for result recording
 
 
 class PreferenceSessions:
@@ -27,13 +28,25 @@ class PreferenceSessions:
                 del self.sessions[key]
         if not sid or sid not in self.sessions:
             sid = secrets.token_urlsafe(32)
-            self.sessions[sid] = {"last": now, "states": {}, "latest": None, "seen": {}}
+            self.sessions[sid] = {"last": now, "states": {}, "latest": None, "seen": {}, "analyses": OrderedDict()}
         session = self.sessions[sid]
         session["last"] = now
         self.sessions.move_to_end(sid)
         while len(self.sessions) > MAX_SESSIONS:
-            self.sessions.popitem(last=False)
+            # Anonymous visits create sessions too. Drop the oldest session that holds no
+            # feedback first, so a burst of cookie-less requests cannot wipe someone's state.
+            victim = next((key for key, value in self.sessions.items() if key != sid
+                           and not any(state.seen for state in value["states"].values())), None)
+            if victim is None:
+                victim = next(key for key in self.sessions if key != sid)
+            del self.sessions[victim]
         return sid, session
+
+    def analysis_for(self, sid, trade_id):
+        """The analysis this server produced for this browser session, if still held."""
+        with self.lock:
+            session = self.sessions.get(sid) if sid else None
+            return deepcopy(session["analyses"].get(trade_id)) if session else None
 
     @staticmethod
     def _proposal_key(request):
@@ -79,6 +92,10 @@ class PreferenceSessions:
                       "message": "본인의 명시적인 선호만 기록해요." if eligible else
                                  "공식 조건이 미확인되었거나 필수 조건에 어긋나므로 선호 학습에서는 제외해요."}
             sess["latest"] = latest
+            sess["analyses"][req["trade_id"]] = deepcopy(view["analysis"])
+            sess["analyses"].move_to_end(req["trade_id"])
+            while len(sess["analyses"]) > MAX_ANALYSES:
+                sess["analyses"].popitem(last=False)
             state = self._state(sid,sess,simulated)
             return sid, self._view(state,latest)
 

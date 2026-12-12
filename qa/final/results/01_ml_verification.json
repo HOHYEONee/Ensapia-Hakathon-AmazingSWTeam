@@ -1,0 +1,1224 @@
+{
+ "checks": [
+  {
+   "name": "A1 both bundled models match the hashes pinned in backend/release.py",
+   "ok": true,
+   "detail": {
+    "v2": "065cdf3b6383af565de901f575a1a62227e57e96d960a67977e309356b5ae95e",
+    "v1": "ce2659b013a5a6563610c7818d01706d6e062ec9dd28fb48f9c0c1ecfea69140"
+   }
+  },
+  {
+   "name": "A2 the previous model file is byte-identical to the one released before this work",
+   "ok": true,
+   "detail": "ce2659b013a5a6563610c7818d01706d6e062ec9dd28fb48f9c0c1ecfea69140"
+  },
+  {
+   "name": "A3 the default release is v2",
+   "ok": true,
+   "detail": {
+    "name": "logistic_interaction",
+    "version": "2.0.0",
+    "release": "v2",
+    "sha256": "065cdf3b6383af565de901f575a1a62227e57e96d960a67977e309356b5ae95e"
+   }
+  },
+  {
+   "name": "A4 the committed model report describes the bundled v2 file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A5 artifacts identify themselves as logistic 1.0.0 and logistic_interaction 2.0.0",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "B1 2,400 labels / 300 scenarios / 270 groups; development 215 groups, holdout 55 groups",
+   "ok": true,
+   "detail": {
+    "rows": 2400,
+    "scenarios": 300,
+    "groups": 270,
+    "label_support": {
+     "accept": 1309,
+     "reject": 1008,
+     "abstain": 83
+    },
+    "dev_rows": 1928,
+    "dev_groups": 215,
+    "test_rows": 472,
+    "test_groups": 55,
+    "test_scenarios": 59,
+    "test_support": {
+     "accept": 258,
+     "reject": 198,
+     "abstain": 16
+    }
+   }
+  },
+  {
+   "name": "B2 no group is in both development and holdout",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "B3 every scenario has exactly one row per persona, stored in P1..P8 order",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "B4 the v2 training run used exactly this development/holdout split",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "B5 the v2 training report was produced by a pinned (development-chosen) selection",
+   "ok": true,
+   "detail": {
+    "policy": "pinned",
+    "automatic_rule": "highest pooled OOF macro F1, then lowest OOF log loss (development folds only)",
+    "pinned_model": "logistic_interaction",
+    "pinned_feature_mode": "low_variance",
+    "note": "Pinned from the development-only comparison in ml/persona_experiment.py; the holdout below was scored once after that choice and is a re-used test set, not a new independent validation."
+   }
+  },
+  {
+   "name": "B6 the development experiment saw only the 215 development groups (holdout excluded)",
+   "ok": true,
+   "detail": {
+    "rows": 1928,
+    "groups": 215,
+    "scenarios": 241,
+    "holdout_groups_excluded": 55,
+    "feature_mode": "low_variance",
+    "label_support": {
+     "accept": 1051,
+     "reject": 810,
+     "abstain": 67
+    },
+    "conflict_scenarios": 28
+   }
+  },
+  {
+   "name": "B7 the experiment's pre-declared rule selected the model that is now bundled (interaction, C=0.1)",
+   "ok": true,
+   "detail": "interaction_C0.1"
+  },
+  {
+   "name": "C1 feature columns equal the artifact's; the last eight are the persona one-hot block in P1..P8 order",
+   "ok": true,
+   "detail": {
+    "columns": 112,
+    "last": [
+     "persona_P1",
+     "persona_P2",
+     "persona_P3",
+     "persona_P4",
+     "persona_P5",
+     "persona_P6",
+     "persona_P7",
+     "persona_P8"
+    ]
+   }
+  },
+  {
+   "name": "C2 v2: probabilities() returns columns in contract order ['accept', 'reject', 'abstain'] whatever the estimator's order",
+   "ok": true,
+   "detail": {
+    "estimator_classes": [
+     "abstain",
+     "accept",
+     "reject"
+    ]
+   }
+  },
+  {
+   "name": "C2 v1: probabilities() returns columns in contract order ['accept', 'reject', 'abstain'] whatever the estimator's order",
+   "ok": true,
+   "detail": {
+    "estimator_classes": [
+     "abstain",
+     "accept",
+     "reject"
+    ]
+   }
+  },
+  {
+   "name": "C3 v2 layout: base block + (base without persona columns) x 8 persona blocks; the solver converged",
+   "ok": true,
+   "detail": {
+    "raw_columns": 112,
+    "selected_columns": 92,
+    "base_columns": 111,
+    "interaction_columns": 824,
+    "total_columns": 935,
+    "coef_shape": [
+     3,
+     935
+    ],
+    "C": 0.1,
+    "iterations": [
+     68
+    ],
+    "max_iter": 5000
+   }
+  },
+  {
+   "name": "C4a v2 (fitted on this machine): refitting on the development groups reproduces the bundled file bit for bit",
+   "ok": true,
+   "detail": 0.0
+  },
+  {
+   "name": "C4b v1 (fitted on another machine): refitting reproduces it to solver precision (max probability difference < 1e-5) with no changed prediction on any of the 2,400 rows",
+   "ok": true,
+   "detail": {
+    "max_probability_difference": 4.6480343451893447e-07,
+    "changed_predictions": 0
+   }
+  },
+  {
+   "name": "D1 v1 holdout metrics reproduce the published values (accuracy 0.8284, macro F1 0.7510)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D2 v2 holdout metrics equal the training report",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "E1 v1: the gap between personas is the same on every trade (additive intercept only)",
+   "ok": true,
+   "detail": 1.7319479184152442e-14
+  },
+  {
+   "name": "E2 v2: the gap between personas depends on the trade, and no persona is always the most lenient",
+   "ok": true,
+   "detail": {
+    "persona_gap_range_max": 25.29706125624519,
+    "most_lenient_persona_counts": {
+     "P1": 95,
+     "P2": 23,
+     "P3": 66,
+     "P4": 16,
+     "P5": 26,
+     "P6": 25,
+     "P7": 46,
+     "P8": 3
+    },
+    "distinct_persona_rankings": 287,
+    "mean_accept_probability_spread": 0.42536071949258797,
+    "scenarios": 300
+   }
+  },
+  {
+   "name": "F1 v2: the serving path returns the same probabilities as the training matrix on all 300 scenarios",
+   "ok": true,
+   "detail": 1.7763568394002505e-15
+  },
+  {
+   "name": "F1 v1: the serving path returns the same probabilities as the training matrix on all 300 scenarios",
+   "ok": true,
+   "detail": 0.0
+  },
+  {
+   "name": "F2 this script's protocol reproduces the earlier v1 holdout-protocol result exactly (79.31% -> 79.42%, 3/160 trials better)",
+   "ok": true,
+   "detail": [
+    0.7931234557667747,
+    0.7942395271953462,
+    [
+     3,
+     157,
+     0
+    ],
+    0.2
+   ]
+  },
+  {
+   "name": "F3 with v2 and the deployed (conditional) likelihood, ten feedbacks improve mean accuracy on the scored half",
+   "ok": true,
+   "detail": 0.013646670140204622
+  },
+  {
+   "name": "F4 conditioning on a decision removes most of the penalty on the persona that abstains most (v2, coin-flip feedback)",
+   "ok": true,
+   "detail": {
+    "persona": "P4",
+    "raw": 0.10320818531381178,
+    "conditional": 0.12854052702437654
+   }
+  },
+  {
+   "name": "G1 all 300 valid + 60 edge scenarios are answered by the v2 service without an analysis failure",
+   "ok": true,
+   "detail": {
+    "ok": 360
+   }
+  },
+  {
+   "name": "G2 confirmed official / required-rule violations always give score 0 + unfavorable; score bands are consistent; eight normalised persona distributions every time",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "G3 every 'official_violation' edge scenario is blocked by the deterministic checks",
+   "ok": true,
+   "detail": {
+    "official=blocked|assessment=unfavorable": 30
+   }
+  },
+  {
+   "name": "H1 both blocked presets stay at score 0 / unfavorable under v2",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "H2 v2 analysis stays interactive (in-process median under 25 ms)",
+   "ok": true,
+   "detail": {
+    "v2": {
+     "median_ms": 2.6861500009545125,
+     "p95_ms": 3.03533499900368
+    },
+    "v1": {
+     "median_ms": 2.6558500012470176,
+     "p95_ms": 3.7261149989717524
+    }
+   }
+  }
+ ],
+ "facts": {
+  "artifacts": {
+   "v2": {
+    "path": "models/model_v2_interaction.joblib",
+    "sha256": "065cdf3b6383af565de901f575a1a62227e57e96d960a67977e309356b5ae95e",
+    "bytes": 22518
+   },
+   "v1": {
+    "path": "models/model.joblib",
+    "sha256": "ce2659b013a5a6563610c7818d01706d6e062ec9dd28fb48f9c0c1ecfea69140",
+    "bytes": 7029
+   }
+  },
+  "artifact_meta": {
+   "v2": {
+    "model_name": "logistic_interaction",
+    "model_version": "2.0.0",
+    "feature_version": "1.0.0",
+    "feature_selection": "low_variance",
+    "sklearn_version": "1.8.0",
+    "trained_classes": [
+     "abstain",
+     "accept",
+     "reject"
+    ],
+    "provenance": {
+     "mode": "full",
+     "scenario_sha256": "217bd10f4068d47a8b5b02f0f706fdf47be9df087496eba3ee87734e574bbd1a",
+     "labels_sha256": "9cd5e071de1b1cd8a908e8b71d5f3d5f9fe69d9117a711dc249f59ac66058112",
+     "catalog_fingerprint": "d80fb80f835e4b32e645ced4441e463c6dab0b999ed863fc548d4ade9c8bf9f8",
+     "feature_version": "1.0.0",
+     "model_version": "2.0.0",
+     "versions": {
+      "python": "3.12.4",
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0",
+      "catboost": "1.2.8",
+      "joblib": "1.5.3"
+     }
+    }
+   },
+   "v1": {
+    "model_name": "logistic",
+    "model_version": "1.0.0",
+    "feature_version": "1.0.0",
+    "feature_selection": "low_variance",
+    "sklearn_version": "1.8.0",
+    "trained_classes": [
+     "abstain",
+     "accept",
+     "reject"
+    ],
+    "provenance": {
+     "mode": "full",
+     "scenario_sha256": "217bd10f4068d47a8b5b02f0f706fdf47be9df087496eba3ee87734e574bbd1a",
+     "labels_sha256": "9cd5e071de1b1cd8a908e8b71d5f3d5f9fe69d9117a711dc249f59ac66058112",
+     "catalog_fingerprint": "d80fb80f835e4b32e645ced4441e463c6dab0b999ed863fc548d4ade9c8bf9f8",
+     "feature_version": "1.0.0",
+     "model_version": "1.0.0",
+     "versions": {
+      "python": "3.13.5",
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0",
+      "catboost": "1.2.8",
+      "joblib": "1.5.3"
+     }
+    }
+   }
+  },
+  "data": {
+   "rows": 2400,
+   "scenarios": 300,
+   "groups": 270,
+   "label_support": {
+    "accept": 1309,
+    "reject": 1008,
+    "abstain": 83
+   },
+   "dev_rows": 1928,
+   "dev_groups": 215,
+   "test_rows": 472,
+   "test_groups": 55,
+   "test_scenarios": 59,
+   "test_support": {
+    "accept": 258,
+    "reject": 198,
+    "abstain": 16
+   }
+  },
+  "v2_layout": {
+   "raw_columns": 112,
+   "selected_columns": 92,
+   "base_columns": 111,
+   "interaction_columns": 824,
+   "total_columns": 935,
+   "coef_shape": [
+    3,
+    935
+   ],
+   "C": 0.1,
+   "iterations": [
+    68
+   ],
+   "max_iter": 5000
+  },
+  "refit_reproducibility": {
+   "max_probability_difference": {
+    "v2": 0.0,
+    "v1": 4.6480343451893447e-07
+   },
+   "changed_predictions": {
+    "v2": 0,
+    "v1": 0
+   }
+  },
+  "holdout_reevaluation": {
+   "warning": "Re-used test set: the same 55 groups were already used to report v1. Not an independent validation.",
+   "v1": {
+    "rows": 472,
+    "support": {
+     "accept": 258,
+     "reject": 198,
+     "abstain": 16
+    },
+    "macro_f1": 0.7510480411080239,
+    "balanced_accuracy": 0.7221830710202802,
+    "accuracy": 0.8283898305084746,
+    "log_loss": 0.4951953605636557,
+    "confusion_matrix": [
+     [
+      228,
+      28,
+      2
+     ],
+     [
+      42,
+      155,
+      1
+     ],
+     [
+      0,
+      8,
+      8
+     ]
+    ],
+    "class_order": [
+     "accept",
+     "reject",
+     "abstain"
+    ],
+    "f1_by_class": {
+     "accept": 0.8636363636363636,
+     "reject": 0.7969151670951157,
+     "abstain": 0.5925925925925926
+    },
+    "by_persona": {
+     "P1": {
+      "accuracy": 0.8135593220338984,
+      "macro_f1": 0.7573212747631352,
+      "rows": 59
+     },
+     "P2": {
+      "accuracy": 0.8983050847457628,
+      "macro_f1": 0.8252525252525252,
+      "rows": 59
+     },
+     "P3": {
+      "accuracy": 0.864406779661017,
+      "macro_f1": 0.7996581196581197,
+      "rows": 59
+     },
+     "P4": {
+      "accuracy": 0.7796610169491526,
+      "macro_f1": 0.6393663633299629,
+      "rows": 59
+     },
+     "P5": {
+      "accuracy": 0.7796610169491526,
+      "macro_f1": 0.7426117535673226,
+      "rows": 59
+     },
+     "P6": {
+      "accuracy": 0.7796610169491526,
+      "macro_f1": 0.7426117535673226,
+      "rows": 59
+     },
+     "P7": {
+      "accuracy": 0.8305084745762712,
+      "macro_f1": 0.7655555555555554,
+      "rows": 59
+     },
+     "P8": {
+      "accuracy": 0.8813559322033898,
+      "macro_f1": 0.8098317341120845,
+      "rows": 59
+     }
+    },
+    "minority_rows": 42,
+    "minority_recall": 0.30952380952380953,
+    "majority_recall": 0.8790697674418605,
+    "disagreement_scenario_rows": 208,
+    "accuracy_on_disagreement_scenarios": 0.6538461538461539,
+    "accuracy_on_unanimous_scenarios": 0.9659090909090909,
+    "scenarios": 59,
+    "teacher_split_scenarios": 26,
+    "model_split_scenarios": 10,
+    "split_by_both": 9,
+    "unknown_gate": {
+     "teacher_abstain_majority": 2,
+     "detected": 1,
+     "false_unknown": 0
+    }
+   },
+   "v2": {
+    "rows": 472,
+    "support": {
+     "accept": 258,
+     "reject": 198,
+     "abstain": 16
+    },
+    "macro_f1": 0.748870845197132,
+    "balanced_accuracy": 0.7324015347271162,
+    "accuracy": 0.8432203389830508,
+    "log_loss": 0.39057553556511454,
+    "confusion_matrix": [
+     [
+      232,
+      25,
+      1
+     ],
+     [
+      36,
+      158,
+      4
+     ],
+     [
+      1,
+      7,
+      8
+     ]
+    ],
+    "class_order": [
+     "accept",
+     "reject",
+     "abstain"
+    ],
+    "f1_by_class": {
+     "accept": 0.8804554079696395,
+     "reject": 0.8144329896907216,
+     "abstain": 0.5517241379310345
+    },
+    "by_persona": {
+     "P1": {
+      "accuracy": 0.7966101694915254,
+      "macro_f1": 0.7341269841269841,
+      "rows": 59
+     },
+     "P2": {
+      "accuracy": 0.9491525423728814,
+      "macro_f1": 0.8601953601953601,
+      "rows": 59
+     },
+     "P3": {
+      "accuracy": 0.8305084745762712,
+      "macro_f1": 0.7262200165425972,
+      "rows": 59
+     },
+     "P4": {
+      "accuracy": 0.8305084745762712,
+      "macro_f1": 0.6780505546462994,
+      "rows": 59
+     },
+     "P5": {
+      "accuracy": 0.8135593220338984,
+      "macro_f1": 0.7649101307189542,
+      "rows": 59
+     },
+     "P6": {
+      "accuracy": 0.7966101694915254,
+      "macro_f1": 0.7547055251973284,
+      "rows": 59
+     },
+     "P7": {
+      "accuracy": 0.847457627118644,
+      "macro_f1": 0.721949221949222,
+      "rows": 59
+     },
+     "P8": {
+      "accuracy": 0.8813559322033898,
+      "macro_f1": 0.810966810966811,
+      "rows": 59
+     }
+    },
+    "minority_rows": 42,
+    "minority_recall": 0.5714285714285714,
+    "majority_recall": 0.8697674418604651,
+    "disagreement_scenario_rows": 208,
+    "accuracy_on_disagreement_scenarios": 0.7740384615384616,
+    "accuracy_on_unanimous_scenarios": 0.8977272727272727,
+    "scenarios": 59,
+    "teacher_split_scenarios": 26,
+    "model_split_scenarios": 30,
+    "split_by_both": 20,
+    "unknown_gate": {
+     "teacher_abstain_majority": 2,
+     "detected": 1,
+     "false_unknown": 0
+    }
+   }
+  },
+  "holdout_v2_minus_v1": {
+   "point": {
+    "accuracy": 0.014830508474576232,
+    "macro_f1": -0.002177195910891938,
+    "log_loss": -0.10461982499854117
+   },
+   "group_bootstrap_95ci": {
+    "accuracy": [
+     -0.02801724137931028,
+     0.054824561403508776
+    ],
+    "macro_f1": [
+     -0.046785389193159145,
+     0.04712767701871957
+    ],
+    "log_loss": [
+     -0.18349614316243626,
+     -0.03351283163551841
+    ]
+   },
+   "rows_only_v2_right": 31,
+   "rows_only_v1_right": 24,
+   "resamples": 2000,
+   "unit": "held-out group"
+  },
+  "persona_structure_all_300_scenarios": {
+   "v1": {
+    "persona_gap_range_max": 1.7319479184152442e-14,
+    "most_lenient_persona_counts": {
+     "P1": 300,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "distinct_persona_rankings": 10,
+    "mean_accept_probability_spread": 0.1255353348207027,
+    "scenarios": 300
+   },
+   "v2": {
+    "persona_gap_range_max": 25.29706125624519,
+    "most_lenient_persona_counts": {
+     "P1": 95,
+     "P2": 23,
+     "P3": 66,
+     "P4": 16,
+     "P5": 26,
+     "P6": 25,
+     "P7": 46,
+     "P8": 3
+    },
+    "distinct_persona_rankings": 287,
+    "mean_accept_probability_spread": 0.42536071949258797,
+    "scenarios": 300
+   }
+  },
+  "personalization_holdout_2x2": {
+   "protocol": "20 repeats x 8 synthetic personas = 160 trials; <=10 binary feedbacks from half of the held-out groups; scored on the disjoint half; mandatory-conflict scenarios excluded. Re-used holdout; the actors are synthetic personas, not people. Identification chance level is 12.5%.",
+   "v1_raw": {
+    "trials": 160,
+    "mean_feedback": 10.0,
+    "evaluation_scenarios_mean": 26.55,
+    "uniform": {
+     "accuracy": 0.7931234557667747,
+     "macro_f1": 0.7114222839520358,
+     "log_loss": 0.5727065802449949,
+     "balanced_accuracy": 0.7105989492556178,
+     "minority_recall": 0.4095238095238095,
+     "abstain_recall": 0.5238095238095238
+    },
+    "personalized": {
+     "accuracy": 0.7942395271953462,
+     "macro_f1": 0.7127048774596932,
+     "log_loss": 0.5704881682971765,
+     "balanced_accuracy": 0.7120351866293552,
+     "minority_recall": 0.4095238095238095,
+     "abstain_recall": 0.5238095238095238
+    },
+    "oracle": {
+     "accuracy": 0.8017214345360898,
+     "macro_f1": 0.7163032355851899,
+     "log_loss": 0.5736239143916425,
+     "balanced_accuracy": 0.719529855385271,
+     "minority_recall": 0.44952380952380955,
+     "abstain_recall": 0.5238095238095238
+    },
+    "minority_rows_pooled": 525,
+    "abstain_rows_pooled": 168,
+    "accuracy_delta": 0.0011160714285714287,
+    "log_loss_delta": -0.002218411947818355,
+    "trials_better_equal_worse": [
+     3,
+     157,
+     0
+    ],
+    "actor_has_top_weight": 0.2,
+    "mean_top_weight": 0.1654181097452593,
+    "mean_actor_weight": 0.13572050083378256,
+    "per_persona_accuracy_delta": {
+     "P1": 0.0,
+     "P2": 0.00357142857142857,
+     "P3": 0.0,
+     "P4": 0.0,
+     "P5": 0.001785714285714285,
+     "P6": 0.0035714285714285752,
+     "P7": 0.0,
+     "P8": 0.0
+    }
+   },
+   "v1_conditional": {
+    "trials": 160,
+    "mean_feedback": 10.0,
+    "evaluation_scenarios_mean": 26.55,
+    "uniform": {
+     "accuracy": 0.7931234557667747,
+     "macro_f1": 0.7114222839520358,
+     "log_loss": 0.5727065802449949,
+     "balanced_accuracy": 0.7105989492556178,
+     "minority_recall": 0.4095238095238095,
+     "abstain_recall": 0.5238095238095238
+    },
+    "personalized": {
+     "accuracy": 0.7942395271953462,
+     "macro_f1": 0.7127048774596932,
+     "log_loss": 0.5702927662828526,
+     "balanced_accuracy": 0.7120351866293552,
+     "minority_recall": 0.4095238095238095,
+     "abstain_recall": 0.5238095238095238
+    },
+    "oracle": {
+     "accuracy": 0.8017214345360898,
+     "macro_f1": 0.7163032355851899,
+     "log_loss": 0.5736239143916425,
+     "balanced_accuracy": 0.719529855385271,
+     "minority_recall": 0.44952380952380955,
+     "abstain_recall": 0.5238095238095238
+    },
+    "minority_rows_pooled": 525,
+    "abstain_rows_pooled": 168,
+    "accuracy_delta": 0.0011160714285714287,
+    "log_loss_delta": -0.0024138139621422416,
+    "trials_better_equal_worse": [
+     3,
+     157,
+     0
+    ],
+    "actor_has_top_weight": 0.20625,
+    "mean_top_weight": 0.15675341761458256,
+    "mean_actor_weight": 0.13528544236393666,
+    "per_persona_accuracy_delta": {
+     "P1": 0.0,
+     "P2": 0.00357142857142857,
+     "P3": 0.0,
+     "P4": 0.0,
+     "P5": 0.001785714285714285,
+     "P6": 0.0035714285714285752,
+     "P7": 0.0,
+     "P8": 0.0
+    }
+   },
+   "v2_raw": {
+    "trials": 160,
+    "mean_feedback": 10.0,
+    "evaluation_scenarios_mean": 26.55,
+    "uniform": {
+     "accuracy": 0.8031380314688505,
+     "macro_f1": 0.7215599370316846,
+     "log_loss": 0.49098219490248907,
+     "balanced_accuracy": 0.7217976581064647,
+     "minority_recall": 0.3961904761904762,
+     "abstain_recall": 0.5238095238095238
+    },
+    "personalized": {
+     "accuracy": 0.818723829610683,
+     "macro_f1": 0.7354893115551046,
+     "log_loss": 0.4562755563739091,
+     "balanced_accuracy": 0.7355058640543521,
+     "minority_recall": 0.4857142857142857,
+     "abstain_recall": 0.5238095238095238
+    },
+    "oracle": {
+     "accuracy": 0.8170213368209058,
+     "macro_f1": 0.7218726457542549,
+     "log_loss": 0.45208799951125556,
+     "balanced_accuracy": 0.7261823010037567,
+     "minority_recall": 0.64,
+     "abstain_recall": 0.5238095238095238
+    },
+    "minority_rows_pooled": 525,
+    "abstain_rows_pooled": 168,
+    "accuracy_delta": 0.015585798141832623,
+    "log_loss_delta": -0.03470663852857997,
+    "trials_better_equal_worse": [
+     70,
+     64,
+     26
+    ],
+    "actor_has_top_weight": 0.3875,
+    "mean_top_weight": 0.3078789699138218,
+    "mean_actor_weight": 0.2293432406708913,
+    "per_persona_accuracy_delta": {
+     "P1": -0.03587708587708587,
+     "P2": 0.07166846308225619,
+     "P3": 0.010943918150814696,
+     "P4": -0.00033121412431758035,
+     "P5": 0.007163291370187929,
+     "P6": 0.056526030482927016,
+     "P7": 0.009434778184778192,
+     "P8": 0.0051582038651004245
+    }
+   },
+   "v2_conditional": {
+    "trials": 160,
+    "mean_feedback": 10.0,
+    "evaluation_scenarios_mean": 26.55,
+    "uniform": {
+     "accuracy": 0.8031380314688505,
+     "macro_f1": 0.7215599370316846,
+     "log_loss": 0.49098219490248907,
+     "balanced_accuracy": 0.7217976581064647,
+     "minority_recall": 0.3961904761904762,
+     "abstain_recall": 0.5238095238095238
+    },
+    "personalized": {
+     "accuracy": 0.8167847016090551,
+     "macro_f1": 0.7335073123493709,
+     "log_loss": 0.4566661325525737,
+     "balanced_accuracy": 0.7344113558596602,
+     "minority_recall": 0.4742857142857143,
+     "abstain_recall": 0.5238095238095238
+    },
+    "oracle": {
+     "accuracy": 0.8170213368209058,
+     "macro_f1": 0.7218726457542549,
+     "log_loss": 0.45208799951125556,
+     "balanced_accuracy": 0.7261823010037567,
+     "minority_recall": 0.64,
+     "abstain_recall": 0.5238095238095238
+    },
+    "minority_rows_pooled": 525,
+    "abstain_rows_pooled": 168,
+    "accuracy_delta": 0.013646670140204622,
+    "log_loss_delta": -0.034316062349915355,
+    "trials_better_equal_worse": [
+     66,
+     64,
+     30
+    ],
+    "actor_has_top_weight": 0.3875,
+    "mean_top_weight": 0.3075296104717796,
+    "mean_actor_weight": 0.22770807552141087,
+    "per_persona_accuracy_delta": {
+     "P1": -0.04350386650386649,
+     "P2": 0.07166846308225619,
+     "P3": 0.007158203865100405,
+     "P4": 0.0016687858756824214,
+     "P5": 0.008949005655902214,
+     "P6": 0.05035936381626036,
+     "P7": 0.005715201465201469,
+     "P8": 0.007158203865100426
+    }
+   }
+  },
+  "personalization_effect_decomposition": {
+   "model_structure_effect_on_delta": 0.014469726713261195,
+   "likelihood_formula_effect_on_delta": {
+    "v1": 0.0,
+    "v2": -0.0019391280016280016
+   }
+  },
+  "v2_feedback_curve": {
+   "1": {
+    "mean_feedback": 1.0,
+    "accuracy_delta": 0.003465226902726903,
+    "log_loss_delta": -0.006652819500356177,
+    "actor_has_top_weight": 0.1875,
+    "minority_recall": 0.4076190476190476,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     18,
+     136,
+     6
+    ]
+   },
+   "2": {
+    "mean_feedback": 2.0,
+    "accuracy_delta": 0.008613035591483869,
+    "log_loss_delta": -0.01284069794053666,
+    "actor_has_top_weight": 0.2,
+    "minority_recall": 0.41714285714285715,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     43,
+     98,
+     19
+    ]
+   },
+   "3": {
+    "mean_feedback": 3.0,
+    "accuracy_delta": 0.01217161382678624,
+    "log_loss_delta": -0.01761712189561715,
+    "actor_has_top_weight": 0.2375,
+    "minority_recall": 0.44761904761904764,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     60,
+     81,
+     19
+    ]
+   },
+   "5": {
+    "mean_feedback": 5.0,
+    "accuracy_delta": 0.01283052204819446,
+    "log_loss_delta": -0.022355596963610336,
+    "actor_has_top_weight": 0.275,
+    "minority_recall": 0.4704761904761905,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     61,
+     75,
+     24
+    ]
+   },
+   "10": {
+    "mean_feedback": 10.0,
+    "accuracy_delta": 0.013646670140204622,
+    "log_loss_delta": -0.034316062349915355,
+    "actor_has_top_weight": 0.3875,
+    "minority_recall": 0.4742857142857143,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     66,
+     64,
+     30
+    ]
+   },
+   "15": {
+    "mean_feedback": 15.0,
+    "accuracy_delta": 0.023308694458478937,
+    "log_loss_delta": -0.0453839719635975,
+    "actor_has_top_weight": 0.4,
+    "minority_recall": 0.52,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     75,
+     67,
+     18
+    ]
+   },
+   "20": {
+    "mean_feedback": 20.0,
+    "accuracy_delta": 0.02506203335298162,
+    "log_loss_delta": -0.04785677463352889,
+    "actor_has_top_weight": 0.45625,
+    "minority_recall": 0.5619047619047619,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     79,
+     53,
+     28
+    ]
+   },
+   "27": {
+    "mean_feedback": 23.05,
+    "accuracy_delta": 0.02548825181045008,
+    "log_loss_delta": -0.046583282393223624,
+    "actor_has_top_weight": 0.4625,
+    "minority_recall": 0.5561904761904762,
+    "abstain_recall": 0.5238095238095238,
+    "trials_better_equal_worse": [
+     82,
+     52,
+     26
+    ]
+   }
+  },
+  "neutral_feedback_drift_dev": {
+   "protocol": "300 runs x 30 coin-flip decisions on development scenarios; 1/8 = 0.125 would be no drift",
+   "v1": {
+    "mean_abstain_probability": {
+     "P1": 0.033332978132023953,
+     "P2": 0.033321311226313516,
+     "P3": 0.03760256563584476,
+     "P4": 0.06431279663061658,
+     "P5": 0.037607573277034845,
+     "P6": 0.03334153863483108,
+     "P7": 0.03759787218784972,
+     "P8": 0.037601161953430794
+    },
+    "raw": {
+     "mean_final_weight": {
+      "P1": 0.09159789986483768,
+      "P2": 0.20505617175947669,
+      "P3": 0.11699512510001242,
+      "P4": 0.0912068054397094,
+      "P5": 0.1387590558755534,
+      "P6": 0.1337120844239356,
+      "P7": 0.10868420490136305,
+      "P8": 0.1139886526351119
+     },
+     "correlation_with_abstain_mass": -0.4313460447853212
+    },
+    "conditional": {
+     "mean_final_weight": {
+      "P1": 0.08488776887920292,
+      "P2": 0.18687667900964974,
+      "P3": 0.11824351574943688,
+      "P4": 0.12160944002277593,
+      "P5": 0.14027394503464052,
+      "P6": 0.12307229250234641,
+      "P7": 0.10983507691562149,
+      "P8": 0.11520128188632617
+     },
+     "correlation_with_abstain_mass": -0.08282373494853319
+    }
+   },
+   "v2": {
+    "mean_abstain_probability": {
+     "P1": 0.03376237170802379,
+     "P2": 0.03366129710850064,
+     "P3": 0.03651158804909864,
+     "P4": 0.06319143727486835,
+     "P5": 0.03715832716022653,
+     "P6": 0.03399081618398154,
+     "P7": 0.03760328318218691,
+     "P8": 0.03778415305280552
+    },
+    "raw": {
+     "mean_final_weight": {
+      "P1": 0.09722915496352105,
+      "P2": 0.16952044130382607,
+      "P3": 0.07941220068639876,
+      "P4": 0.10320818531381178,
+      "P5": 0.1872982809516283,
+      "P6": 0.1581244046877843,
+      "P7": 0.12639155837833468,
+      "P8": 0.07881577371469518
+     },
+     "correlation_with_abstain_mass": -0.25222718669544736
+    },
+    "conditional": {
+     "mean_final_weight": {
+      "P1": 0.09277744754357166,
+      "P2": 0.1665997610477095,
+      "P3": 0.07836463594530117,
+      "P4": 0.12854052702437654,
+      "P5": 0.17975155006726545,
+      "P6": 0.15524024494507305,
+      "P7": 0.11871535854370263,
+      "P8": 0.080010474883
+     },
+     "correlation_with_abstain_mass": -0.014849827441781472
+    }
+   }
+  },
+  "service_360": {
+   "outcomes": {
+    "ok": 360
+   },
+   "by_track": {
+    "valid": {
+     "official=passed_on_inputs|assessment=unfavorable": 92,
+     "official=passed_on_inputs|assessment=favorable": 146,
+     "official=passed_on_inputs|assessment=neutral": 54,
+     "official=passed_on_inputs|assessment=unknown": 8
+    },
+    "official_violation": {
+     "official=blocked|assessment=unfavorable": 30
+    },
+    "official_unknown": {
+     "official=unknown|assessment=favorable": 15,
+     "official=unknown|assessment=unfavorable": 7,
+     "official=unknown|assessment=neutral": 8
+    }
+   },
+   "valid_track_assessments": {
+    "unfavorable": 92,
+    "favorable": 146,
+    "neutral": 54,
+    "unknown": 8
+   }
+  },
+  "presets_v1_vs_v2": {
+   "similar": {
+    "v2": {
+     "score": 90,
+     "assessment": "favorable",
+     "most_lenient": "P3",
+     "accept_range": [
+      0.716,
+      0.963
+     ]
+    },
+    "v1": {
+     "score": 87,
+     "assessment": "favorable",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.799,
+      0.93
+     ]
+    }
+   },
+   "wish_gap": {
+    "v2": {
+     "score": 100,
+     "assessment": "favorable",
+     "most_lenient": "P6",
+     "accept_range": [
+      0.946,
+      0.992
+     ]
+    },
+    "v1": {
+     "score": 98,
+     "assessment": "favorable",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.736,
+      0.974
+     ]
+    }
+   },
+   "tree_rule": {
+    "v2": {
+     "score": 41,
+     "assessment": "neutral",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.041,
+      0.709
+     ]
+    },
+    "v1": {
+     "score": 47,
+     "assessment": "neutral",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.224,
+      0.588
+     ]
+    }
+   },
+   "rule_conflict": {
+    "v2": {
+     "score": 0,
+     "assessment": "unfavorable",
+     "most_lenient": "P4",
+     "accept_range": [
+      0.0,
+      0.0
+     ]
+    },
+    "v1": {
+     "score": 0,
+     "assessment": "unfavorable",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "unknown": {
+    "v2": {
+     "score": 61,
+     "assessment": "neutral",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.246,
+      0.899
+     ]
+    },
+    "v1": {
+     "score": 62,
+     "assessment": "neutral",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.49,
+      0.765
+     ]
+    }
+   },
+   "official": {
+    "v2": {
+     "score": 0,
+     "assessment": "unfavorable",
+     "most_lenient": "P3",
+     "accept_range": [
+      0.761,
+      0.969
+     ]
+    },
+    "v1": {
+     "score": 0,
+     "assessment": "unfavorable",
+     "most_lenient": "P1",
+     "accept_range": [
+      0.797,
+      0.929
+     ]
+    }
+   }
+  },
+  "in_process_analyze_latency": {
+   "v2": {
+    "median_ms": 2.6861500009545125,
+    "p95_ms": 3.03533499900368
+   },
+   "v1": {
+    "median_ms": 2.6558500012470176,
+    "p95_ms": 3.7261149989717524
+   }
+  }
+ },
+ "summary": {
+  "checks": 32,
+  "failed": []
+ }
+}

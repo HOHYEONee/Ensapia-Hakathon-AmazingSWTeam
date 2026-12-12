@@ -1,0 +1,49 @@
+Invalid -W option ignored: invalid module name: 'sklearn.exceptions'
+{
+  "selected_model": "logistic_interaction",
+  "label_support": {
+    "accept": 1309,
+    "reject": 1008,
+    "abstain": 83
+  },
+  "selected_feature_mode": "low_variance",
+  "selected_feature_count": 92,
+  "cv_macro_f1": {
+    "full": {
+      "logistic": 0.7294376305407115,
+      "logistic_interaction": 0.7242374980628367,
+      "random_forest": 0.4873279558409131,
+      "catboost": 0.5902606206956879
+    },
+    "low_variance": {
+      "logistic": 0.7294376305407115,
+      "logistic_interaction": 0.7242374980628367,
+      "random_forest": 0.5042450933146668,
+      "catboost": 0.5881405863544519
+    },
+    "correlation": {
+      "logistic": 0.7290437505965756,
+      "logistic_interaction": 0.7232272077703549,
+      "random_forest": 0.5053846511573833,
+      "catboost": 0.6172479446876055
+    },
+    "importance": {
+      "logistic": 0.6539343670429066,
+      "logistic_interaction": 0.6772427242724272,
+      "random_forest": 0.5214361664897682,
+      "catboost": 0.5908334437083737
+    }
+  },
+  "holdout": {
+    "macro_f1": 0.748870845197132,
+    "balanced_accuracy": 0.7324015347271162,
+    "log_loss": 0.39057553556511454,
+    "support": {
+      "accept": 258,
+      "reject": 198,
+      "abstain": 16
+    }
+  },
+  "persona_ablation_delta": -0.024087176071407423,
+  "output": "runs\\q5-v2-interaction"
+}

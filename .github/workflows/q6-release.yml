@@ -1,0 +1,36 @@
+name: Release QA
+on:
+  push:
+    branches: ['main', 'release/**', 'fix/final-qa', 'final/**']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r ml/requirements.txt -r backend/requirements-dev.txt playwright
+      - run: node --check frontend/app.js
+      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s backend/tests -t . -v
+      - run: docker build -t livly-release .
+      - name: Run actual model container
+        run: |
+          docker run -d --name livly -p 8765:7860 livly-release
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8765/api/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          python -c "import json; assert json.load(open('/tmp/health.json')) == {'status':'ok','mode':'model'}"
+          curl -fsS http://127.0.0.1:8765/api/meta > /tmp/meta.json
+          python -c "import json; m=json.load(open('/tmp/meta.json'))['model']; assert (m['release'],m['name'],m['version'])==('v2','logistic_interaction','2.0.0'), m"
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_release_smoke.py
+      - if: always()
+        run: docker logs livly || true

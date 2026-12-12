@@ -1,0 +1,490 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "checks": [
+  {
+   "name": "D1 desktop: the page boots with the real model, six presets, and no console or page error",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "D2 F-01: clicking '나라면 이 구성을 선택해요' sends POST /api/preferences (accept), the server answers updated=true, and the panel goes 0건 -> 1건 with changed weights",
+   "ok": true,
+   "detail": {
+    "request": {
+     "decision": "accept",
+     "token_sent": true
+    },
+    "status": 200,
+    "response": {
+     "updated": true,
+     "observations": 1,
+     "message": "교환 성향 가중치를 갱신했어요."
+    },
+    "count": [
+     "0건",
+     "1건"
+    ],
+    "weights_before": [
+     "12.5%",
+     "12.5%",
+     "12.5%",
+     "12.5%",
+     "12.5%",
+     "12.5%",
+     "12.5%",
+     "12.5%"
+    ],
+    "weights_after": [
+     "16.1%",
+     "13.4%",
+     "10.8%",
+     "12.0%",
+     "14.5%",
+     "12.9%",
+     "11.1%",
+     "9.2%"
+    ]
+   }
+  },
+  {
+   "name": "D2b the weights shown in the panel are the ones the server returned",
+   "ok": true,
+   "detail": [
+    "16.1%",
+    "13.4%",
+    "10.8%",
+    "12.0%",
+    "14.5%",
+    "12.9%",
+    "11.1%",
+    "9.2%"
+   ]
+  },
+  {
+   "name": "D3 a second click on the same proposal is sent but not counted twice (still 1건, explained in the panel)",
+   "ok": true,
+   "detail": "같은 교환 구성의 선호는 이미 기록했어요."
+  },
+  {
+   "name": "D4 the own-preference view is labelled as separate from the counterparty analysis and from real acceptance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D5 reject on a second proposal: POST decision=reject, 2건",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D6 F-13 blocked trade: accept/reject are disabled, reset stays usable, the panel says the proposal is excluded and shows no 'my view' verdict; a forced click sends nothing",
+   "ok": true,
+   "detail": {
+    "disabled": [
+     true,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "name": "D7 F-03: the character reacts differently for (favorable, blocked) x (completed, rejected)",
+   "ok": true,
+   "detail": {
+    "favorable:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.",
+    "favorable:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요.\n\n앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.",
+    "blocked:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요.",
+    "blocked:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요."
+   }
+  },
+  {
+   "name": "D8 F-08: the outcome log says outcomes are only recorded and learning is a separate explicit input; two entries listed",
+   "ok": true,
+   "detail": "5:15:35\n거절 · 시연용 합성 이벤트 · 오전 5:15:35\n\n교환 결과는 기록만 해요. 성향 학습은 별도의 본인 선호 입력으로 진행해요."
+  },
+  {
+   "name": "D9 required-rule conflict: also excluded from preference learning, with the same wording",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D10 reset: POST decision=reset, back to 0건 and eight uniform weights",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D11 F-07: after rapid real mouse clicks on several presets, the highlighted preset, the form and the analysed proposal all belong to the FIRST click",
+   "ok": true,
+   "detail": [
+    {
+     "clicked": [
+      "similar",
+      "wish_gap"
+     ],
+     "points_were_on": [
+      "similar",
+      "wish_gap"
+     ],
+     "clicks_within_ms": 5,
+     "pressed": [
+      "similar"
+     ],
+     "result_is_first_preset": true,
+     "form_matches_result": true
+    },
+    {
+     "clicked": [
+      "tree_rule",
+      "unknown",
+      "similar"
+     ],
+     "points_were_on": [
+      "tree_rule",
+      "unknown",
+      "similar"
+     ],
+     "clicks_within_ms": 8,
+     "pressed": [
+      "tree_rule"
+     ],
+     "result_is_first_preset": true,
+     "form_matches_result": true
+    },
+    {
+     "clicked": [
+      "wish_gap",
+      "similar",
+      "wish_gap"
+     ],
+     "points_were_on": [
+      "wish_gap",
+      "similar",
+      "wish_gap"
+     ],
+     "clicks_within_ms": 6,
+     "pressed": [
+      "wish_gap"
+     ],
+     "result_is_first_preset": true,
+     "form_matches_result": true
+    }
+   ]
+  },
+  {
+   "name": "D12 after the form is edited, the old result is marked as stale and neither a preference nor an outcome is sent",
+   "ok": true,
+   "detail": {
+    "panel": "입력이 바뀌었어요. 다시 살펴본 뒤에 선호를 알려 주세요.",
+    "bubble": "입력이 바뀌어서 아래 결과와 지금 구성이 달라요.\n\n다시 살펴본 뒤에 결과를 기록해 주세요."
+   }
+  },
+  {
+   "name": "D13 re-analysing clears the stale mark and feedback works again",
+   "ok": true,
+   "detail": "교환 성향 가중치를 갱신했어요."
+  },
+  {
+   "name": "D14 desktop main flow finished with no console error, page error, failed request or 4xx/5xx response",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "D13b a preference given on a hand-edited proposal (1건, 'this session's own record') does not leak into the demo-preset record (0건)",
+   "ok": true,
+   "detail": {
+    "edited_form": "1건",
+    "demo_preset": "0건"
+   }
+  },
+  {
+   "name": "D15 session separation: this browser still shows 1건 after a reload; a second browser context shows 0건 and uniform weights",
+   "ok": true,
+   "detail": {
+    "first": "1건",
+    "second": "0건"
+   }
+  },
+  {
+   "name": "D16 the second browser's outcome log lists only its own record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D17 F-21 network failure: a Korean, actionable message (no raw 'Failed to fetch'), the old result is marked stale, no uncaught error",
+   "ok": true,
+   "detail": {
+    "form": "서버에 연결하지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.",
+    "bubble": "서버에 연결하지 못했어요. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.\n\n연결이 돌아오면 같은 입력으로 다시 살펴볼 수 있어요."
+   }
+  },
+  {
+   "name": "D18 after the connection returns the same input is analysed and the error is gone",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "D19 F-09 device clock before the data snapshot: the page shows a 422 explanation that names the dates (no 502, no uncaught error)",
+   "ok": true,
+   "detail": {
+    "form": "입력이 공통 계약 v1.1과 맞지 않아요. 입력을 다시 확인해 주세요. (evaluated_at: 평가 시각(2026-11-01)이 아이템 데이터 기준일(2026-11-08)보다 앞서요. 기기의 날짜와 시간을 확인해 주세요.)",
+    "responses": [
+     [
+      422,
+      "/api/analyze"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "D20 first load failure: explained, the analyse button is disabled, a retry button is offered, and other buttons throw nothing",
+   "ok": true,
+   "detail": {
+    "bubble": "서버에 연결하지 못했어요.\n\n잠시 뒤에 다시 시도해 주세요.",
+    "page_errors": []
+   }
+  },
+  {
+   "name": "D21 the retry button reloads into a working page",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "M1 mobile (390x844, touch): tapping the preference button sends POST /api/preferences and the panel goes 0건 -> 1건 with changed weights",
+   "ok": true,
+   "detail": {
+    "weights_after": [
+     "16.1%",
+     "13.4%",
+     "10.8%",
+     "12.0%",
+     "14.5%",
+     "12.9%",
+     "11.1%",
+     "9.2%"
+    ]
+   }
+  },
+  {
+   "name": "M2 mobile: reset works (0건, uniform weights)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "M3 mobile: no horizontal overflow and every action button is inside the viewport width",
+   "ok": true,
+   "detail": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "pageHeight": 8257,
+    "screens": 9.8,
+    "minButtonHeight": 42,
+    "buttons": 10,
+    "offscreenButtons": 0
+   }
+  },
+  {
+   "name": "M4 mobile: blocked trade wording and disabled buttons match the desktop",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "M5 mobile flow finished with no console error, page error, failed request or 4xx/5xx response",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "L1 on an ordinary connection the presets are usable within one second and the first analysis is on screen within three",
+   "ok": true,
+   "detail": {
+    "presets_usable_s": 0.11,
+    "first_analysis_shown_s": 1.47,
+    "all_assets_loaded_s": 1.47,
+    "requests": 45,
+    "transferred_mb": 6.63,
+    "clean": true,
+    "failed_requests": [],
+    "errors": {}
+   }
+  },
+  {
+   "name": "L2 F-15 on a slow link (1.6 Mbit/s) the form is usable within 6 s and a first analysis within 12 s; no console, page or HTTP error; the only failed requests are character frames the animation itself cancelled",
+   "ok": true,
+   "detail": {
+    "presets_usable_s": 3.47,
+    "first_analysis_shown_s": 8.33,
+    "all_assets_loaded_s": 34.07,
+    "requests": 43,
+    "transferred_mb": 6.63,
+    "clean": false,
+    "failed_requests": [
+     [
+      "/mascot/assets/frames/smile.png",
+      "net::ERR_ABORTED"
+     ]
+    ],
+    "errors": {}
+   }
+  }
+ ],
+ "facts": {
+  "browser": "159.0.4402.55",
+  "F01_accept": {
+   "request": {
+    "decision": "accept",
+    "token_sent": true
+   },
+   "status": 200,
+   "response": {
+    "updated": true,
+    "observations": 1,
+    "message": "교환 성향 가중치를 갱신했어요."
+   },
+   "count": [
+    "0건",
+    "1건"
+   ],
+   "weights_before": [
+    "12.5%",
+    "12.5%",
+    "12.5%",
+    "12.5%",
+    "12.5%",
+    "12.5%",
+    "12.5%",
+    "12.5%"
+   ],
+   "weights_after": [
+    "16.1%",
+    "13.4%",
+    "10.8%",
+    "12.0%",
+    "14.5%",
+    "12.9%",
+    "11.1%",
+    "9.2%"
+   ]
+  },
+  "F03_reactions": {
+   "favorable:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.",
+   "favorable:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요.\n\n앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.",
+   "blocked:completed": "교환이 끝났다고 적어 뒀어요.\n\n이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.\n\n앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요.",
+   "blocked:rejected": "거절로 적어 뒀어요.\n\n교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요."
+  },
+  "F07_rapid_clicks": [
+   {
+    "clicked": [
+     "similar",
+     "wish_gap"
+    ],
+    "points_were_on": [
+     "similar",
+     "wish_gap"
+    ],
+    "clicks_within_ms": 5,
+    "pressed": [
+     "similar"
+    ],
+    "result_is_first_preset": true,
+    "form_matches_result": true
+   },
+   {
+    "clicked": [
+     "tree_rule",
+     "unknown",
+     "similar"
+    ],
+    "points_were_on": [
+     "tree_rule",
+     "unknown",
+     "similar"
+    ],
+    "clicks_within_ms": 8,
+    "pressed": [
+     "tree_rule"
+    ],
+    "result_is_first_preset": true,
+    "form_matches_result": true
+   },
+   {
+    "clicked": [
+     "wish_gap",
+     "similar",
+     "wish_gap"
+    ],
+    "points_were_on": [
+     "wish_gap",
+     "similar",
+     "wish_gap"
+    ],
+    "clicks_within_ms": 6,
+    "pressed": [
+     "wish_gap"
+    ],
+    "result_is_first_preset": true,
+    "form_matches_result": true
+   }
+  ],
+  "desktop_api_calls": {
+   "/api/analyze": 9,
+   "/api/preferences": 5,
+   "/api/results": 4
+  },
+  "mobile_layout": {
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "pageHeight": 8257,
+   "screens": 9.8,
+   "minButtonHeight": 42,
+   "buttons": 10,
+   "offscreenButtons": 0
+  },
+  "first_load": {
+   "slow_link_profile": "1.6 Mbit/s down, 150 ms latency, cold cache",
+   "local": {
+    "presets_usable_s": 0.11,
+    "first_analysis_shown_s": 1.47,
+    "all_assets_loaded_s": 1.47,
+    "requests": 45,
+    "transferred_mb": 6.63,
+    "clean": true,
+    "failed_requests": [],
+    "errors": {}
+   },
+   "slow_link": {
+    "presets_usable_s": 3.47,
+    "first_analysis_shown_s": 8.33,
+    "all_assets_loaded_s": 34.07,
+    "requests": 43,
+    "transferred_mb": 6.63,
+    "clean": false,
+    "failed_requests": [
+     [
+      "/mascot/assets/frames/smile.png",
+      "net::ERR_ABORTED"
+     ]
+    ],
+    "errors": {}
+   }
+  }
+ },
+ "screenshots": [
+  "01_desktop_boot.png",
+  "02_desktop_preference_before.png",
+  "03_desktop_preference_after_accept.png",
+  "04_desktop_result_wish_gap.png",
+  "05_desktop_blocked_preference.png",
+  "06_desktop_blocked_completed_reaction.png",
+  "07_desktop_stale_result_guard.png",
+  "08_desktop_network_error.png",
+  "09_desktop_clock_before_snapshot.png",
+  "10_desktop_boot_failure_retry.png",
+  "11_mobile_boot.png",
+  "12_mobile_after_analysis.png",
+  "13_mobile_preference_after_accept.png",
+  "14_mobile_blocked_preference.png",
+  "15_mobile_full_page.png"
+ ],
+ "summary": {
+  "checks": 30,
+  "failed": []
+ }
+}

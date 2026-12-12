@@ -46,7 +46,23 @@ def distribution(rows, weights=None):
     return {c: v/total for c,v in result.items()}
 
 
-def bayesian_update(weights, rows, decision, *, forgetting=0.95, learning_rate=0.5, likelihood_floor=0.02):
+# Feedback offers only accept/reject, so the likelihood is P(decision | a decision was made).
+# The raw three-class probability would down-weight any persona with more abstain mass
+# no matter what the person answers (independent QA finding F-16).
+CONDITION_ON_DECISION = True
+
+
+def decision_likelihood(values, decision, *, condition_on_decision=CONDITION_ON_DECISION):
+    """Likelihood of one explicit binary decision under one persona's class distribution."""
+    value = float(values[decision])
+    if not condition_on_decision:
+        return value
+    decided = float(values["accept"]) + float(values["reject"])
+    return value / decided if decided > 1e-12 else 0.5
+
+
+def bayesian_update(weights, rows, decision, *, forgetting=0.95, learning_rate=0.5, likelihood_floor=0.02,
+                    condition_on_decision=CONDITION_ON_DECISION):
     """Discount prior toward uniform and temper uncalibrated likelihoods.
 
     The floor prevents irreversible zero weights; temperature reduces
@@ -59,7 +75,8 @@ def bayesian_update(weights, rows, decision, *, forgetting=0.95, learning_rate=0
     weights = _normalize(weights)
     distribution(rows, weights)  # validates all rows
     prior = [forgetting*w+(1-forgetting)/len(PERSONAS) for w in weights]
-    return _normalize([w*max(likelihood_floor, rows[p][decision])**learning_rate
+    return _normalize([w*max(likelihood_floor, decision_likelihood(rows[p], decision,
+                                                                 condition_on_decision=condition_on_decision))**learning_rate
                        for w,p in zip(prior,PERSONAS)])
 
 

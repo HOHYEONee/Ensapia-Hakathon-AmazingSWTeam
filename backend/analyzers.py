@@ -24,6 +24,7 @@ MOCK_NOTICE = ("실제 ML 모델이 아직 연결되지 않은 Mock 모드입니
 class MockAnalyzer:
     """Contract-shaped placeholder. Not a model and not a heuristic stand-in for one."""
     kind = "mock"
+    model = None
     label = "Mock (ML 미연동)"
     notice = MOCK_NOTICE
 
@@ -50,6 +51,8 @@ class ModelAnalyzer:
         self.target = target
         self._analyze = analyze
         owner = getattr(analyze, "__self__", None)
+        # Shown in /api/meta so a demo can say which frozen model answered.
+        self.model = {"name": getattr(owner, "model_name", None), "version": getattr(owner, "model_version", None)}
         self.personalizer = owner if all(callable(getattr(owner, k, None)) for k in ("analyze_personalized", "observe")) else None
 
     def analyze(self, trade_request):
