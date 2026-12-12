@@ -57,6 +57,22 @@ def estimator(name, seed, *, quick=False):
     raise ValueError(f"unknown model: {name}")
 
 
+class SelectedModel:
+    """Serializable fitted selector + classifier; works with non-sklearn CatBoost."""
+    def __init__(self, selector, estimator):
+        self.selector = selector
+        self.estimator = estimator
+        self.steps = [("columnselector", selector), ("estimator", estimator)]
+
+    def fit(self, x, y):
+        self.estimator.fit(self.selector.fit_transform(x, y), y)
+        self.classes_ = self.estimator.classes_
+        return self
+
+    def predict_proba(self, x):
+        return self.estimator.predict_proba(self.selector.transform(x))
+
+
 def fit(name, x, y, seed, *, quick=False, selection="full", persona_count=8):
     # A very rare class can be confined to one group. Never invent its labels.
     if len(set(y)) < 2:
@@ -65,7 +81,7 @@ def fit(name, x, y, seed, *, quick=False, selection="full", persona_count=8):
         return model
     model = estimator(name, seed, quick=quick)
     if selection != "full":
-        model = make_pipeline(ColumnSelector(selection,persona_count,seed),model)
+        model = SelectedModel(ColumnSelector(selection,persona_count,seed),model)
     model.fit(x, y)
     return model
 

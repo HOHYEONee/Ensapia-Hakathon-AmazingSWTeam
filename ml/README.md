@@ -97,3 +97,7 @@ Each selector is fitted only on fold training data and persisted inside the
 winning pipeline. The reported selected columns are from the development fit.
 The original feature vector is still supplied at inference; selection happens
 inside the estimator. These thresholds are fixed experiment defaults.
+
+The submitted trained artifact was produced with the pinned ML dependencies
+below; use the same versions when loading it. The explicit SelectedModel
+wrapper avoids CatBoost incompatibility with recent sklearn Pipeline tags.
