@@ -1,0 +1,16 @@
+name: Export tested integration snapshot
+on:
+  push:
+    branches: ['test/q6-export']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git archive --format=zip --output=/tmp/livly-release-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livly-release-source
+          path: /tmp/livly-release-source.zip
