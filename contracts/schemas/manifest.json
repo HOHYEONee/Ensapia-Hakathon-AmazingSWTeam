@@ -12,17 +12,29 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "catalog_sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Legacy projected catalog hash; null when no separate catalog is used."
     },
     "rules_version": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "description": "Q1 eligibility policy version when used; null otherwise."
     },
     "corpus_sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the shared domain knowledge when used; null otherwise."
     },
     "prompt_version": {
       "type": [

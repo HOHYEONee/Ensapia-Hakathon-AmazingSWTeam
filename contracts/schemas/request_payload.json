@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Livly exchange request v1",
+  "title": "Livly shared request payload v1 (wire-compatible)",
   "type": "object",
   "properties": {
     "proposal": {
@@ -157,7 +157,8 @@
       "enum": [
         "template",
         "ai"
-      ]
+      ],
+      "deprecated": true
     },
     "context_query": {
       "type": [
@@ -166,7 +167,8 @@
       ],
       "minLength": 1,
       "maxLength": 300,
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "deprecated": true
     }
   },
   "required": [
@@ -332,5 +334,6 @@
       ],
       "additionalProperties": false
     }
-  }
+  },
+  "$id": "urn:livly:engine:request:v1"
 }

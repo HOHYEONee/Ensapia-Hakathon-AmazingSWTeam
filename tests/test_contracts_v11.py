@@ -1,6 +1,5 @@
 """Run from the repository root: python -m unittest discover -s tests -v."""
 import copy
-import os
 from pathlib import Path
 import unittest
 
@@ -8,7 +7,6 @@ from contracts import ContractError, ContractValidator, canonical_group_id, engi
 from contracts.validation import read_json
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = os.getenv('LIVLY_CONTRACT_TEST_FIXTURE')
 
 
 def mock(name):
@@ -18,11 +16,7 @@ def mock(name):
 class ContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if FIXTURE:
-            # For disconnected environments: explicitly isolate schema/semantic tests.
-            cls.validator = ContractValidator(root=Path(FIXTURE), engine_check=lambda payload: None)
-        else:
-            cls.validator = ContractValidator()
+        cls.validator = ContractValidator()
 
     def check(self, kind, value):
         return self.validator.validate(kind, value)
@@ -41,7 +35,7 @@ class ContractTests(unittest.TestCase):
         for name in ('pending', 'accepted', 'completed', 'rejected', 'cancelled', 'expired'):
             self.check('trade_result', mock('result_' + name))
 
-    def test_engine_payload_excludes_envelope_keys(self):
+    def test_payload_excludes_envelope_keys(self):
         request = mock('trade_request')
         payload = engine_payload(request)
         self.assertEqual(payload, request['engine_request'])
@@ -49,7 +43,7 @@ class ContractTests(unittest.TestCase):
         payload['proposal']['give'][0]['quantity'] = 2
         self.assertEqual(request['engine_request']['proposal']['give'][0]['quantity'], 1)
 
-    def test_engine_rejects_unknown_key(self):
+    def test_payload_rejects_unknown_key(self):
         request = mock('trade_request')
         request['engine_request']['trade_id'] = request['trade_id']
         with self.assertRaises(ContractError):
@@ -80,7 +74,7 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ContractError): self.check('trade_request', r)
 
     def test_reject_nonpositive_or_boolean_quantity(self):
-        for quantity in (0, -1, True, 1.5):
+        for quantity in (0, -1, True, 1.0, 1.5):
             r = mock('trade_request'); r['engine_request']['proposal']['give'][0]['quantity'] = quantity
             with self.assertRaises(ContractError): self.check('trade_request', r)
 
@@ -153,23 +147,52 @@ class ContractTests(unittest.TestCase):
         m['dataset_sha256']='bad'
         with self.assertRaises(ContractError): self.check('manifest',m)
 
-    @unittest.skipIf(FIXTURE, 'requires actual checked-out repository and engine')
-    def test_real_baseline_integration(self):
-        from engine.exchange_engine import TradeEngine
-        from engine.exchange_engine.contract import validate_request
-        self.assertEqual(len(self.validator.items),100)
-        self.assertIsNone(self.validator.items['island_tree/00229']['tradeable'])
-        payload = engine_payload(mock('trade_scenario'))
-        validate_request(payload)
-        engine = TradeEngine.from_files(catalog_path=ROOT/'dataset/items.json')
-        response = engine.analyze(payload)
-        self.check('engine_response', response)
-        self.assertEqual(response['validation']['official_status'],'passed_on_inputs')
-        self.assertEqual(response['validation']['preference_status'],'preference_mismatch')
-        payload['user']['inventory']['island_tree/00229']=1
-        self.assertEqual(engine.analyze(payload)['validation']['official_status'],'blocked')
-        payload['user']['inventory']['island_tree/00229']=2
-        payload['user']['tradeability']=None
-        self.assertEqual(engine.analyze(payload)['validation']['official_status'],'unknown')
+    def test_real_catalog_and_standalone_payload(self):
+        self.assertEqual(len(self.validator.items), 100)
+        self.assertIsNone(self.validator.items["island_tree/00229"]["tradeable"])
+        self.check("request_payload", engine_payload(mock("trade_scenario")))
+        self.assertFalse((ROOT / "engine").exists())
+
+    def test_rule_semantics_without_engine(self):
+        invalid_rules = [
+            [{"id":"r", "kind":"max_wish_gap", "strength":"required", "value":-1}],
+            [{"id":"r", "kind":"max_wish_gap", "strength":"required", "value":1.0}],
+            [{"id":"r", "kind":"received_sale_status", "strength":"required", "value":"bad"}],
+            [{"id":"r", "kind":"received_acquisition_route", "strength":"required", "value":"bad"}],
+            [{"id":"r", "kind":"forbid_received_item", "strength":"required", "value":None}],
+            [{"id":"r", "kind":"same_rarity", "strength":"required", "value":1}],
+            [{"id":"r", "kind":"same_rarity", "strength":"required"}] * 2,
+        ]
+        for rules in invalid_rules:
+            with self.subTest(rules=rules):
+                r = mock("trade_request")
+                r["engine_request"]["counterparty"]["rules"] = rules
+                with self.assertRaises(ContractError):
+                    self.check("trade_request", r)
+        r = mock("trade_request")
+        r["engine_request"]["counterparty"]["rules"] = [
+            {"id":"r", "kind":"received_sale_status", "strength":"required", "value":"ended"}]
+        self.check("trade_request", r)
+
+    def test_integer_and_request_time_semantics(self):
+        r = mock("trade_request")
+        r["engine_request"]["user"]["gp_balance"] = 150.0
+        with self.assertRaises(ContractError):
+            self.check("trade_request", r)
+        r = mock("trade_request")
+        r["engine_request"]["requested_at"] = "2026-12-13T00:00:00+09:00"
+        with self.assertRaises(ContractError):
+            self.check("trade_request", r)
+        r = mock("trade_request")
+        r["engine_request"]["evaluated_at"] = "2026-12-12T10:00:00"
+        with self.assertRaises(ContractError):
+            self.check("trade_request", r)
+
+    def test_manifest_without_legacy_catalog(self):
+        m = dict(contract_version="1.1", dataset_sha256="a"*64, catalog_sha256=None,
+                 rules_version=None, corpus_sha256="c"*64, prompt_version=None,
+                 persona_version=None, feature_version=None, model_version=None,
+                 seed=None, evaluated_at="2026-12-12T19:00:00+09:00")
+        self.check("manifest", m)
 
 if __name__ == '__main__': unittest.main()

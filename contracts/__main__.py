@@ -5,7 +5,7 @@ from .validation import ContractValidator, ContractError, read_json, read_jsonl
 
 def main():
     parser = argparse.ArgumentParser(description="Validate Livly v1.1 contracts")
-    parser.add_argument("kind", choices=["item", "trade_scenario", "trade_request", "persona", "personas", "synthetic_label", "trade_analysis", "trade_result", "manifest", "engine_response"])
+    parser.add_argument("kind", choices=["item", "trade_scenario", "trade_request", "persona", "personas", "synthetic_label", "trade_analysis", "trade_result", "manifest", "request_payload"])
     parser.add_argument("path", type=Path)
     parser.add_argument("--scenarios", type=Path, help="Check label scenario references and uniqueness against JSONL")
     args = parser.parse_args()

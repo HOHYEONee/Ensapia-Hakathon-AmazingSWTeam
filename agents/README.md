@@ -1,6 +1,6 @@
 # Q2 단일 Persona 평가기
 
-Q1에서 공식 교환 조건을 검증한 시나리오만 입력한다. 기존 Baseline의 커뮤니티 판단 관행 및 상충 의견을 `domain_knowledge.json`으로 선별했다. 공식 자격 조건/기존 엔진의 사용자 조언/검색기/few-shot/Adapter/Feature Extractor를 실행하지 않는다. 기존 engine은 팀원 산출물 및 Q1/입출력 계약 호환용으로 유지한다.
+Q1에서 공식 교환 조건을 검증한 시나리오만 입력한다. 기존 Baseline의 커뮤니티 판단 관행 및 상충 의견을 `domain_knowledge.json`으로 선별했다. 공식 자격 조건/기존 엔진의 사용자 조언/검색기/few-shot/Adapter/Feature Extractor를 실행하지 않는다. 기존 실행 엔진은 제거했다. Q1 공식 조건은 contracts/eligibility.md, 요청 구조는 contracts/schemas/request_payload.json에서 공유한다.
 
 `PersonaEvaluator`는 시나리오 1건 + 공통 도메인 지식 + 8종 Persona를 한 요청에 전달하고, 8개 독립 판단을 기존 SyntheticLabel 형식으로 반환한다. 실제 모델 연동은 호출자에게 위임한다. 단일 요청으로 호출 비용을 낮추지만 같은 모델 응답에서 판단 간 상관 및 앵커링 가능성이 있으므로 Q4에서 페르소나별 차이를 검증한다.
 

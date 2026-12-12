@@ -9,12 +9,10 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from referencing.jsonschema import DRAFT202012
+import re
 
 CONTRACT_VERSION = "1.1"
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
-ENGINE_REQUEST_URI = "urn:livly:engine:request:v1"
 KST = timezone(timedelta(hours=9))
 
 
@@ -59,7 +57,7 @@ def canonical_group_id(proposal):
 
 
 def engine_payload(envelope):
-    """Return only the engine API object; no project keys leak into strict v1 API."""
+    """Return a detached request payload; legacy public helper name for v1.1."""
     return deepcopy(envelope["engine_request"])
 
 
@@ -70,39 +68,72 @@ def validate_result_link(analysis, result):
         _fail("previous_suitability_score", "must equal preceding analysis score")
 
 
-class ContractValidator:
-    """Initialize once per process, reuse for offline and online paths.
+def _timestamp(value, path):
+    # Match the previous v1 wire contract, including explicit timezone.
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)", value):
+        _fail(path, "expected ISO 8601 timestamp with timezone")
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(KST)
+    except (ValueError, OverflowError) as exc:
+        _fail(path, str(exc))
 
-    Uses existing dataset and engine schemas without copying them. With the
-    default repository paths, engine.validate_request also checks runtime rules.
-    For isolated schema-only testing, pass engine_check explicitly.
-    """
-    def __init__(self, *, root=ROOT, catalog_path=None, engine_check=None):
+
+def _request_semantics(request):
+    """Cross-field checks only; no official trade eligibility evaluation."""
+    moment = _timestamp(request["evaluated_at"], "evaluated_at")
+    if request.get("requested_at") is not None:
+        if _timestamp(request["requested_at"], "requested_at") > moment:
+            _fail("requested_at", "request time must be at or before evaluated_at")
+    for scope in ("user", "counterparty"):
+        profile = request.get(scope) or {}
+        # JSON Schema considers 1.0 integral; preserve the stricter v1 API.
+        for field in ("hom_level", "gp_balance"):
+            value = profile.get(field)
+            if value is not None and type(value) is not int:
+                _fail(f"{scope}.{field}", "expected integer")
+        for item_id, qty in (profile.get("inventory") or {}).items():
+            if qty is not None and type(qty) is not int:
+                _fail(f"{scope}.inventory.{item_id}", "expected integer")
+    seen = set()
+    for i, rule in enumerate((request.get("counterparty") or {}).get("rules") or []):
+        path = f"counterparty.rules[{i}]"
+        if rule["id"] in seen:
+            _fail(f"{path}.id", "duplicate rule ID")
+        seen.add(rule["id"])
+        kind, value = rule["kind"], rule.get("value")
+        if kind == "max_wish_gap" and (type(value) is not int or value < 0):
+            _fail(f"{path}.value", "expected a non-negative integer")
+        if kind == "received_sale_status" and value not in ("on_sale", "ended", "not_applicable", "upcoming"):
+            _fail(f"{path}.value", "expected a supported sale state")
+        if kind == "received_acquisition_route" and value not in ("gacha", "limited", "yami", "gift"):
+            _fail(f"{path}.value", "expected a supported acquisition route")
+        if kind == "forbid_received_item" and (not isinstance(value, str) or not value.strip()):
+            _fail(f"{path}.value", "expected an item ID")
+        if kind in ("same_quantity", "same_rarity", "wishlist_only", "unparsed") and value is not None:
+            _fail(f"{path}.value", "this rule takes no value")
+    return moment.date()
+
+
+class ContractValidator:
+    """Validate shared schemas and cross-record references without an engine."""
+
+    def __init__(self, *, root=ROOT, catalog_path=None):
         root = Path(root)
         item_schema = read_json(root / "dataset/schema.json")
-        engine_schema = read_json(root / "engine/schemas/request.json")
-        schemas = {p.stem: read_json(p) for p in SCHEMA_DIR.glob("*.json")}
-        for schema in [item_schema, engine_schema, *schemas.values()]:
+        schemas = {p.stem: read_json(p) for p in (root / "contracts/schemas").glob("*.json")}
+        for schema in [item_schema, *schemas.values()]:
             Draft202012Validator.check_schema(schema)
-        registry = Registry().with_resource(
-            ENGINE_REQUEST_URI, Resource.from_contents(engine_schema, default_specification=DRAFT202012)
-        )
+        registry = Registry()
         for schema in schemas.values():
             registry = registry.with_resource(schema["$id"], Resource.from_contents(schema))
         self.validators = {name: Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
                            for name, schema in schemas.items()}
         self.validators["item"] = Draft202012Validator(item_schema, format_checker=FormatChecker())
-        self.validators["engine_response"] = Draft202012Validator(
-            read_json(root / "engine/schemas/response.json"), format_checker=FormatChecker())
         rows = read_json(catalog_path or root / "dataset/items.json")
         self._structural("item", rows)
         self.items = {row["item_id"]: row for row in rows}
         if len(self.items) != len(rows):
             _fail("items", "duplicate item_id")
-        if engine_check is None:
-            from engine.exchange_engine.contract import validate_request
-            engine_check = validate_request
-        self.engine_check = engine_check
 
     def _structural(self, name, value):
         if name not in self.validators:
@@ -124,18 +155,9 @@ class ContractValidator:
         if overlap:
             _fail(path, "same item_id on both sides")
 
-    def _envelope(self, name, value):
-        request = value["engine_request"]
-        try:
-            self.engine_check(request)
-        except ValueError as exc:
-            _fail("engine_request" + str(getattr(exc, "path", "")), str(exc))
-        if name == "trade_scenario" and request.get("profile_origin") != "synthetic":
-            _fail("engine_request.profile_origin", "scenario must use synthetic profiles")
+    def _request_ids(self, request):
         proposal = request["proposal"]
         self._pair(proposal["give"], proposal["receive"], "proposal")
-        if name == "trade_scenario" and value["group_id"] != canonical_group_id(proposal):
-            _fail("group_id", "must match canonical proposal hash")
         for scope in ("user", "counterparty"):
             profile = request.get(scope) or {}
             for field in ("inventory", "tradeability", "wishlist"):
@@ -143,13 +165,16 @@ class ContractValidator:
             for rule in profile.get("rules") or []:
                 if rule["kind"] == "forbid_received_item":
                     self._ids([rule["value"]], f"{scope}.rules")
-        try:
-            evaluated = datetime.fromisoformat(request["evaluated_at"].replace("Z", "+00:00"))
-            if evaluated.tzinfo is None:
-                _fail("evaluated_at", "timezone required")
-            day = evaluated.astimezone(KST).date()
-        except ValueError as exc:
-            _fail("evaluated_at", str(exc))
+
+    def _envelope(self, name, value):
+        request = value["engine_request"]
+        day = _request_semantics(request)
+        if name == "trade_scenario" and request.get("profile_origin") != "synthetic":
+            _fail("engine_request.profile_origin", "scenario must use synthetic profiles")
+        proposal = request["proposal"]
+        self._request_ids(request)
+        if name == "trade_scenario" and value["group_id"] != canonical_group_id(proposal):
+            _fail("group_id", "must match canonical proposal hash")
         for i, history in enumerate(value["counterparty_history"] or []):
             self._pair(history["offered_items"], history["received_items"], f"history[{i}]")
             if date.fromisoformat(history["traded_at"]) > day:
@@ -182,6 +207,9 @@ class ContractValidator:
         self._structural(name, value)
         if name in ("trade_request", "trade_scenario"):
             self._envelope(name, value)
+        elif name == "request_payload":
+            _request_semantics(value)
+            self._request_ids(value)
         elif name == "trade_analysis":
             self._analysis(value)
         elif name == "trade_result":

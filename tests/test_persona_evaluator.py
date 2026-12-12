@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 from contracts import ContractError
 from agents import PersonaEvaluator
 
@@ -19,9 +19,9 @@ def result():
 class PersonaEvaluatorTests(unittest.TestCase):
     def test_single_call_eight_labels_no_engine(self):
         complete = Mock(return_value=result())
-        with patch("engine.exchange_engine.engine.TradeEngine.analyze", side_effect=AssertionError("unused")):
-            evaluator = PersonaEvaluator(complete)
-            labels = evaluator.evaluate(scenario())
+        self.assertFalse((ROOT / "engine").exists())
+        evaluator = PersonaEvaluator(complete)
+        labels = evaluator.evaluate(scenario())
         self.assertEqual(complete.call_count, 1)
         self.assertEqual(len(labels), 8)
         self.assertEqual({x["persona_id"] for x in labels}, {f"P{i}" for i in range(1, 9)})
