@@ -349,7 +349,7 @@ function preferencePanel(p) {
 async function recordPreference(decision) {
   const view = S.view, p = view?.personalization;
   if (!p || S.busy) return;
-  const btns = $('[data-pref]'); btns.forEach(b => b.disabled = true);
+  const btns = $$('[data-pref]'); btns.forEach(b => b.disabled = true);
   try {
     const result = await api('api/preferences', {token:p.token, decision});
     if (S.view !== view) return;
