@@ -1,15 +1,18 @@
-# Render Blueprint: free web service. Dashboard -> New -> Blueprint -> pick this repository.
+# Render Blueprint. Select this release branch or merge it before deployment.
 services:
   - type: web
     name: livly-trade-helper
     runtime: python
     plan: free
-    buildCommand: pip install -r backend/requirements.txt
-    startCommand: python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r backend/requirements.txt -r ml/requirements-runtime.txt
+    startCommand: python -m uvicorn backend.release:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
-      # Set when the Q5 model module is in the repository, e.g. ml.inference:analyze
-      # - key: LIVLY_ANALYZER
-      #   value: package.module:callable
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"

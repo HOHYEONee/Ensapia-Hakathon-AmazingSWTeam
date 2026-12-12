@@ -49,6 +49,8 @@ class ModelAnalyzer:
         self.label = f"ML 모델 ({target})"
         self.target = target
         self._analyze = analyze
+        owner = getattr(analyze, "__self__", None)
+        self.personalizer = owner if all(callable(getattr(owner, k, None)) for k in ("analyze_personalized", "observe")) else None
 
     def analyze(self, trade_request):
         return self._analyze(trade_request)

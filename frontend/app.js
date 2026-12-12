@@ -332,6 +332,35 @@ function renderDiff(d) {
     : '<p class="none">이전 제안과 비교했을 때 확인 결과에서 달라진 항목은 없어요.</p>';
   return `<div class="card diff" id="sec-diff"><div class="sec-title"><h2>달라진 점</h2><span class="count">${d.total}</span></div><p class="fine">방금 전 제안과 지금 제안의 확인 결과를 근거 단위로 비교했어요.</p>${body}</div>`;
 }
+function preferencePanel(p) {
+  if (!p) return '';
+  const names = Object.fromEntries(S.view.perspectives.personas.map(x => [x.persona_id,x.name]));
+  const labels = {favorable:'받아들이는 쪽',neutral:'중립적인 쪽',unfavorable:'사양하는 쪽',unknown:'판단을 미루는 쪽'};
+  return `<div class="card" id="sec-preference"><div class="sec-title"><h2>나의 교환 성향</h2><span class="count">${p.observations}건</span></div>
+    <p class="fine">${p.is_simulated ? '시연용 성향 기록 · 실제 교환 기록과 분리' : '이 브라우저 세션의 본인 선호 기록'} · 상대의 판단과 별개이며 실제 수락 가능성을 뜻하지 않아요.</p>
+    <div class="vp"><b>내 성향을 반영한 관점: ${h(labels[p.assessment] || '미확인')}</b><p class="fine">합성 모델 기반의 참고 관점이에요. 본인의 위시리스트 정보는 아직 반영하지 않아요.</p></div>
+    <div class="pref-bars">${Object.entries(p.weights).map(([id,w]) => `<div class="pref-row"><span>${h(names[id] || id)}</span><progress max="1" value="${Math.max(0,Math.min(1,Number(w)))}" aria-label="${h(names[id] || id)} 성향 가중치"></progress><span>${(100*w).toFixed(1)}%</span></div>`).join('')}</div>
+    <p class="fine">수치는 성향을 혼합하는 상대적 가중치이며 교환 성공 확률이 아니에요.</p>
+    <div class="outcomes"><button type="button" data-pref="accept" ${p.eligible ? '' : 'disabled'}>나라면 이 구성을 선택해요</button><button type="button" data-pref="reject" ${p.eligible ? '' : 'disabled'}>나라면 이 구성을 선택하지 않아요</button><button type="button" data-pref="reset">성향 초기화</button></div>
+    <p class="fine" id="pref-message" role="status">${h(p.message)}</p>
+    <p class="fine">같은 구성은 한 번만 반영해요. 브라우저 세션 또는 서버 재시작 시 초기화될 수 있어요. 교환 결과 버튼은 선호를 학습하지 않아요.</p>
+  </div>`;
+}
+async function recordPreference(decision) {
+  const view = S.view, p = view?.personalization;
+  if (!p || S.busy) return;
+  const btns = $('[data-pref]'); btns.forEach(b => b.disabled = true);
+  try {
+    const result = await api('api/preferences', {token:p.token, decision});
+    if (S.view !== view) return;
+    view.personalization = result;
+    $('#sec-preference').outerHTML = preferencePanel(result);
+  } catch (e) {
+    if (S.view === view && $('#pref-message')) $('#pref-message').textContent = typeof e.detail === 'string' ? e.detail : e.message;
+    btns.forEach(b => b.disabled = b.dataset.pref !== 'reset' && !p.eligible);
+  }
+}
+
 function renderResults(d = null) {
   const v = S.view, cmp = v.comparison, context = cmp.signals.filter(s => s.level !== 'caution');
   const used = new Set();
@@ -378,6 +407,8 @@ function renderResults(d = null) {
       <div class="personas">${v.perspectives.personas.map(p => `<div class="persona"><h4>${h(p.name)}${p.leaning ? `<span class="lean">${h(p.leaning)}</span>` : ''}</h4>
         <div class="looks">주로 보는 것: ${h(p.looks_at.join(' · '))}</div><p>${h(p.reason || p.tendency)}</p></div>`).join('')}</div></details>
   </div>
+
+  ${preferencePanel(v.personalization)}
 
   <div class="card" id="sec-todo"><div class="sec-title"><h2>게임에서 확인할 항목</h2><span class="count">${v.to_check.length}</span></div>
     ${v.to_check.length ? v.to_check.map((t, i) => `<label class="todo"><input type="checkbox" data-todo="${i}"><span><span class="who">${h(t.scope_label)}</span> <b>${h(t.title)}</b><p>${h(t.message)}</p></span></label>`).join('')
@@ -437,6 +468,7 @@ document.addEventListener('click', e => {
   if (d.act) return act(d.act, d.side, +d.i);
   if (d.src) return explainSource(d.src);
   if (d.outcome) return recordOutcome(d.outcome);
+  if (d.pref) return recordPreference(d.pref);
   if (d.goto) { const el = d.goto === 'form' ? $('#form') : document.getElementById(d.goto); if (el) { el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } return; }
 });
 $('#form').addEventListener('submit', e => { e.preventDefault(); analyze({diff:Boolean(S.view)}); });
