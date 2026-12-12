@@ -6,19 +6,22 @@
 
 ---
 
-## 1. 최종 판정: CONDITIONAL GO
+## 1. 최종 판정: GO (제출 코드 기준), 공개 배포 URL 확인은 남음
 
-로컬에서 확인할 수 있는 항목은 모두 통과했다. 조건은 두 가지이며 둘 다 사용자 승인이 있어야 진행할 수 있다.
+처음 판정은 조건 두 개가 붙은 CONDITIONAL GO였다. 사용자 승인 후 브랜치를 포크에 올려 첫 번째 조건을 확인했다.
 
-| 조건 | 이유 | 해야 할 일 |
+| 조건 | 상태 | 내용 |
 | --- | --- | --- |
-| GitHub Actions 통과 확인 | 이 PC에는 Docker가 없어 `docker build`와 컨테이너 기동을 직접 확인하지 못했다. | 브랜치 Push 승인 → `Release QA` 워크플로(단위 테스트, Docker 빌드, 실제 모델 컨테이너, Chromium 브라우저 테스트) 결과 확인 |
-| 배포 URL 확인 | 외부 공개 배포는 승인 없이 하지 않았다. | 배포 후 실제 URL에서 `/api/health`, `/api/meta`, 성향 버튼 동작 확인 |
+| GitHub Actions 통과 | **충족** | `Release QA` 워크플로 run 49022983736, 커밋 `8036094`, 2026-12-13 05:33 KST 시작, 전 단계 성공: 단위 테스트(`tests`, `backend/tests`), `node --check`, Docker 빌드, v2 모델 컨테이너 기동과 모델 확인, Chromium 브라우저 테스트. 첫 실행에서 통과해 CI 때문에 고친 코드는 없다 |
+| 배포 URL 확인 | 남음 | 외부 공개 배포는 승인 없이 하지 않았다. 배포 후 실제 URL에서 `/api/health`, `/api/meta`, 성향 버튼 동작을 확인해야 한다 |
 
-로컬 검증 요약:
+CI 결과는 GitHub의 공개 API로 단계별 성공 여부를 읽은 것이다(`qa/final/logs/github_actions_run_49022983736.txt`). 로그 본문은 로그인해야 볼 수 있어 CI 안에서 실행된 테스트 건수는 직접 읽지 못했다.
+
+검증 요약:
 
 | 구분 | 결과 |
 | --- | --- |
+| GitHub Actions `Release QA` (Linux, Docker, Chromium) | 전 단계 성공 |
 | ML·계약 단위 테스트 `tests/` | 88 / 88 통과 (런타임 전용 환경에서는 88건 중 17건 건너뜀, 나머지 통과) |
 | 백엔드 회귀 테스트 `backend/tests` | 40 / 40 통과 |
 | 최종 ML 검증 `01_ml_verification.py` | 32 / 32 통과 |
@@ -38,7 +41,7 @@
 | ID | 결함 | 상태 | 조치와 확인 근거 |
 | --- | --- | --- | --- |
 | F-01 | 성향 버튼이 브라우저에서 동작하지 않음 | **수정·검증** | `fix/final-qa`에도 `$('[data-pref]')`가 그대로 남아 있었다. `$$`로 수정(`47635a1`). 브라우저에서 클릭 → `POST /api/preferences` 요청·응답 확인 → 0건 → 1건, 가중치 8개 변경(D2, D2b, D3, D5, D10, M1, M2) |
-| F-02 | 최종 브랜치에 CI 없음, 브라우저 테스트 실패 | **부분** | 워크플로 브랜치 필터에 `final/**` 추가, 컨테이너의 모델 버전 확인 단계 추가. 실패 원인(F-01)은 해소되어 같은 테스트가 로컬 Edge에서 통과. 실제 Actions 실행은 Push 승인 뒤에 확인 가능 |
+| F-02 | 최종 브랜치에 CI 없음, 브라우저 테스트 실패 | **수정·검증** | 워크플로 브랜치 필터에 `final/**` 추가, 컨테이너의 모델 버전 확인 단계 추가. 실패 원인(F-01)이 해소되어 `final/submission`의 Actions 실행(run 49022983736)에서 Chromium 브라우저 테스트를 포함한 전 단계 성공 |
 | F-03 | 사전 판단과 무관한 결과 반응 | **검증됨**(ChatGPT 수정) + 보강 | (긍정, 차단) × (완료, 거절) 4개 반응이 서로 다르고 예상과 다른 경우 놀람 동작(API, D7). 서버가 자기 세션의 분석을 기준으로 반응하도록 보강(F-19 참고) |
 | F-04 | Persona ablation +4.68%p 주장 | **문서 수정** | 주장 철회. v2에서 Persona 입력은 정확도·로그 손실은 개선하고 Macro F1은 낮춘다는 사실을 Dev CV와 Holdout 양쪽 수치로 기재(`ml/EVALUATION.md` 5절) |
 | F-05 | Macro F1 75.10%의 취약성, "LR 최적" 표현 | **문서 수정** | Holdout abstain이 시나리오 2개(16행)임을 명시. CatBoost가 정확도·로그 손실에서 앞서지만 abstain을 거의 예측하지 못해 탈락했다는 선택 이유를 기재. 데이터 규모 영향은 가설로만 표기 |
@@ -300,9 +303,20 @@ v1 + 기존 우도 행은 이전에 공개된 수치(79.31% → 79.42%)를 정�
 
 ### 7.4 이 PC에서 확인하지 못한 것
 
-- `docker build`와 컨테이너 기동(Docker 없음). 대신 Dockerfile의 COPY 목록만 복사한 디렉터리에서 런타임 전용 가상환경으로 같은 시작 명령을 실행해 확인했다. 이미지 빌드 자체는 GitHub Actions가 검증한다.
-- `node --check frontend/app.js`(Node 없음). 같은 파일을 실제 브라우저가 오류 없이 실행하는 것은 확인했다.
-- 배포 URL에서의 동작.
+- `docker build`와 컨테이너 기동(Docker 없음). 로컬에서는 Dockerfile의 COPY 목록만 복사한 디렉터리에서 런타임 전용 가상환경으로 같은 시작 명령을 실행해 확인했다. **이후 GitHub Actions에서 이미지 빌드와 v2 컨테이너 기동이 성공했다.**
+- `node --check frontend/app.js`(Node 없음). 같은 파일을 실제 브라우저가 오류 없이 실행하는 것은 확인했다. **이후 GitHub Actions에서 이 단계도 성공했다.**
+- 배포 URL에서의 동작. 아직 확인하지 못했다.
+
+### 7.5 GitHub Actions (Push 후)
+
+| 항목 | 값 |
+| --- | --- |
+| 워크플로 / 실행 | `Release QA` / run 49022983736 (push 이벤트, 브랜치 `final/submission`) |
+| 커밋 | `8036094c94aba54baa6f61be5a4e72c993eb3595` |
+| 결과 | success, 약 1분 48초 |
+| 성공한 단계 | 의존성 설치 → `node --check frontend/app.js` → `python -m unittest discover -s tests -v` → `python -m unittest discover -s backend/tests -t . -v` → `docker build` → 실제 모델 컨테이너 기동(health, `/api/meta`가 v2 / `logistic_interaction` / 2.0.0인지 확인) → Chromium 설치 → `tests/browser_release_smoke.py` |
+
+이전 실행(run 49016380105, `fix/final-qa`)은 Chromium 브라우저 테스트에서 관측 건수가 0건에 머물러 실패했다. 같은 테스트가 이번에는 통과했다.
 
 ---
 
@@ -379,7 +393,7 @@ Docker / Render: `Dockerfile`, `render.yaml`은 변경하지 않았다. 두 모�
 
 | 항목 | 이유 |
 | --- | --- |
-| Docker 빌드, 배포 URL 검증 | 이 PC에 Docker가 없고, Push와 외부 배포는 승인이 필요하다 |
+| 배포 URL 검증 | 외부 공개 배포는 승인이 필요해 하지 않았다. Docker 빌드와 컨테이너 기동은 GitHub Actions에서 확인했다 |
 | 독립 테스트 데이터로 v2 검증 | 새 독립 데이터가 없다. Holdout은 이미 v1에 사용했다 |
 | abstain 성능 저하(F1 0.59 → 0.49, 개발 CV) | 상호작용 모델의 대가. 사전 가드레일 안이지만 실제 손실이다. abstain 레이블이 83개뿐이라 개선하려면 데이터가 필요하다 |
 | 만장일치 시나리오 정확도 저하(Holdout 96.6% → 89.8%) | 같은 이유. v2는 Persona가 갈린다고 예측하는 빈도가 높다(30개 대 Teacher 26개) |
@@ -446,8 +460,9 @@ Docker / Render: `Dockerfile`, `render.yaml`은 변경하지 않았다. 두 모�
 
 ## 12. Git 브랜치와 커밋
 
-- 브랜치: `final/submission` (로컬 전용, `origin/fix/final-qa` `0ed1360`에서 분기)
-- 원본 저장소 `main`은 `4de96d4`로 변동이 없었고 건드리지 않았다. Push, PR, 강제 Push는 하지 않았다.
+- 브랜치: `final/submission` (`origin/fix/final-qa` `0ed1360`에서 분기)
+- 사용자 승인 후 포크(`HOHYEONee/Ensapia-Hakathon-AmazingSWTeam`)에 일반 Push했다. 강제 Push는 하지 않았다.
+- 원본 저장소 `main`은 `4de96d4`로 변동이 없었고 건드리지 않았다. `final/submission`은 그 위에 커밋이 순서대로 얹힌 상태라 충돌 없이 병합할 수 있다. PR 병합은 하지 않았다.
 
 | 커밋 | 내용 |
 | --- | --- |
@@ -455,22 +470,23 @@ Docker / Render: `Dockerfile`, `render.yaml`은 변경하지 않았다. 두 모�
 | `3577559` | v2 모델과 모델 파일, 학습·추론 파이프라인, 개발 전용 실험, 조건부 우도, ML 테스트 |
 | `f33d4a2` | 모델 2종 릴리스(v2 기본, v1 롤백), 세션·결과 이력 신뢰 경계, 입력 오류 처리, 백엔드 테스트, CI 워크플로 |
 | `56d7027` | 화면 수정(오래된 결과 표시, 오류 안내, 프리셋 배치) |
-| 그다음 커밋 | 문서, `QA_REPORT.md`, 이 보고서, `qa/final/` 근거. 코드는 `56d7027`에서 바뀌지 않는다. 이 커밋의 SHA는 이 파일 안에 적을 수 없으므로 `git log -1 final/submission`으로 확인한다 |
+| `8036094` | 문서, `QA_REPORT.md`, 이 보고서, `qa/final/` 근거. GitHub Actions 통과를 확인한 커밋 |
+| 그다음 커밋 | 이 보고서에 CI 결과를 반영(문서와 CI 단계 기록만 추가). 코드, 모델, 테스트, 워크플로는 `8036094`와 같다. 이 커밋의 SHA는 이 파일 안에 적을 수 없으므로 `git log -1 final/submission`으로 확인한다 |
 
 커밋하지 않은 것(모두 로컬에 그대로 있다):
 
 - `qa.zip`
 - 이전 QA 산출물 `qa/scripts`, `qa/results`, `qa/logs`, `qa/screenshots`, `qa/env` (일부 파일에 이 PC의 로컬 경로가 들어 있음)
-- `qa/final/logs/` 중 이 PC의 로컬 경로가 들어 있는 로그 8개(`server_v2_dev.log`, `unittest_tests_full_env.log`, `unittest_backend_full_env.log`, `clean_export_tests.log`, `clean_export_backend_tests.log`, `tests_before_test_edits.log`, `backend_tests_before_test_edits.log`, `04_browser_e2e_run1_harness_error.log`). 나머지 로그 16개는 커밋했다
+- `qa/final/logs/` 중 이 PC의 로컬 경로가 들어 있는 로그 8개(`server_v2_dev.log`, `unittest_tests_full_env.log`, `unittest_backend_full_env.log`, `clean_export_tests.log`, `clean_export_backend_tests.log`, `tests_before_test_edits.log`, `backend_tests_before_test_edits.log`, `04_browser_e2e_run1_harness_error.log`). 나머지 로그는 커밋했다
 - `runs/` (합성 레이블 원본 포함, 원래 gitignore 대상)
 
 ---
 
 ## 13. 사용자가 해야 할 일
 
-1. **Push 승인.** `final/submission`을 포크(`HOHYEONee/…`)에 Push해도 되는지 결정. 승인하면 `Release QA` 워크플로가 Docker 빌드와 Chromium 테스트를 실행한다.
-2. **CI 결과 확인.** 실패하면 로그를 보고 수정한다. 가장 가능성이 높은 차이는 Linux 컨테이너 환경이다.
-3. **PR과 병합.** 원본 저장소 반영은 저장소 소유자가 결정한다.
+1. ~~Push 승인~~ 완료. 포크의 `final/submission`에 올라가 있다.
+2. ~~CI 결과 확인~~ 완료. `Release QA` 전 단계 성공(7.5절).
+3. **PR과 병합.** 포크의 `final/submission` → 원본 저장소 `main`으로 PR을 연다. 병합은 저장소 소유자가 결정한다.
 4. **배포.** Render에서 배포한 뒤 실제 URL에서 `/api/health`, `/api/meta`(v2 표시), 성향 버튼(건수 변화)을 확인한다.
 5. **Notion 갱신.** 구현이 확정되었으므로 모델 설명(v2), 수치(11절), 한계(6.4절, 10절)를 반영한다. v1 수치와 v2 수치, Dev CV와 Holdout을 섞지 않는다.
 6. **시연 준비.** 발표 몇 분 전에 배포 URL을 한 번 연다(서버 기동과 캐릭터 프레임 캐시). 순서는 `DEPLOYMENT.md`의 Demo sequence를 따른다. "위시 차이가 큰 교환"의 점수는 상대 입장의 수락 성향이라는 점을 먼저 말한다. 수락 피드백을 시연하면 "희귀도 우선형(P1)"이 가장 많이 오르는데, 거절 피드백은 프리셋마다 다른 Persona가 오른다는 것을 함께 보여 주면 좋다.

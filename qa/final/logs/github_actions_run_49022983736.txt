@@ -1,0 +1,22 @@
+GitHub Actions step results, read from the public REST API after the push
+(GET /repos/<fork>/actions/runs/49022983736 and .../jobs). Step conclusions only:
+the log text needs a signed-in session and was not read.
+
+RUN completed success 8036094c94aba54baa6f61be5a4e72c993eb3595 2026-12-12T20:33:45Z 2026-12-12T20:35:33Z
+workflow: Release QA   event: push   branch: final/submission
+JOB 150788783381 verify completed success 2026-12-12T20:33:48Z 2026-12-12T20:35:33Z
+  STEP 1 completed success | Set up job
+  STEP 2 completed success | Run actions/checkout@v4
+  STEP 3 completed success | Run actions/setup-python@v5
+  STEP 4 completed success | Run python -m pip install -r ml/requirements.txt -r backend/requirements-dev.txt playwright
+  STEP 5 completed success | Run node --check frontend/app.js
+  STEP 6 completed success | Run python -m unittest discover -s tests -v
+  STEP 7 completed success | Run python -m unittest discover -s backend/tests -t . -v
+  STEP 8 completed success | Run docker build -t livly-release .
+  STEP 9 completed success | Run actual model container
+  STEP 10 completed success | Run python -m playwright install --with-deps chromium
+  STEP 11 completed success | Run python tests/browser_release_smoke.py
+  STEP 12 completed success | Run docker logs livly || true
+  STEP 23 completed success | Post Run actions/setup-python@v5
+  STEP 24 completed success | Post Run actions/checkout@v4
+  STEP 25 completed success | Complete job
