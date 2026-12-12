@@ -50,13 +50,13 @@ response = engine.analyze(engine_payload(scenario))
 validator.validate('engine_response', response)
 ```
 
-`engine_payload`는 envelope의 `engine_request`만 복사하여 반환한다. 기존 HTTP API `POST /v1/analyze`에도 동일 객체만 보낸다. scenario_id/group_id/tags/trade_id/counterparty_history/counterparty_rules_text는 엔진에 직접 보내지 않는다. Q2는 `explanation_mode=template`으로 실행하고 validation, comparison의 사실, evidence를 활용한다. 새 Feature Extractor 및 Agent는 후속 개발 범위이다.
+`engine_payload`는 envelope의 `engine_request`만 복사하여 반환한다. 기존 HTTP API `POST /v1/analyze`에도 동일 객체만 보낸다. scenario_id/group_id/tags/trade_id/counterparty_history/counterparty_rules_text는 엔진에 직접 보내지 않는다. Q2는 기존 엔진을 실행하지 않는다. Q1에서 공식 교환 가능성을 검증한 시나리오를 받아 agents/의 단일 평가기에서 공통 도메인 지식과 8종 Persona를 적용한다. 위 예시는 Q1 검증 및 기존 API 호환 확인용이다.
 
 - `proposal.give`는 요청자가 주는 아이템, `proposal.receive`는 요청자가 받는 아이템이다. Agent는 상대(counterparty) 관점에서 판단한다.
 - ID는 실제 원본의 `category_key/5자리 숫자`를 유지한다. MVP 범위에서는 proposal, wishlist, inventory, tradeability, 금지 아이템 및 history에 등장하는 ID가 100개 카탈로그에 존재해야 한다. 실제 전체 게임 인벤토리 연동 시 이 제한은 별도 확장 필요하다.
 - `null`은 미확인, `[]`는 알려진 빈 목록, `0`은 실제 0이다. 누락된 inventory ID는 0개 보유가 아니라 미확인이다.
 - 데이터셋의 `tradeable`은 원본 그대로 보존한다. 가상 시나리오의 교환 가능 여부는 각 프로필의 `tradeability`에만 명시한다.
-- 계약 검증은 구조·ID·날짜 등의 유효성을 검사한다. 교환 자체의 허용 여부는 기존 Baseline에서 검사한다. 정상뿐 아니라 `blocked`/`unknown` 사례도 유효한 계약 입력일 수 있다. 기존 엔진의 합계 8개 초과 정책과 GP·보유 수량 검증을 복제하지 않는다.
+- 계약 검증은 구조·ID·날짜 등의 유효성을 검사한다. 교환 자체의 허용 여부는 Q1에서 검사한다. 기존 Baseline 검증기는 Q1에서 재사용할 수 있다. 정상뿐 아니라 `blocked`/`unknown` 사례도 유효한 계약 입력일 수 있다. 기존 엔진의 합계 8개 초과 정책과 GP·보유 수량 검증을 복제하지 않는다.
 - `counterparty_history`는 상대 관점이며 과거 관측값을 현재 값으로 대체하지 않는다.
 
 ## 4. 그룹 해시 및 학습 누수 방지
@@ -78,4 +78,4 @@ manifest의 해시는 실제 데이터셋 파일 SHA-256과 엔진 `meta.catalog
 
 ## 6. 범위 및 테스트
 
-현재 산출물은 계약, validator, CLI, mock, 테스트에 한정된다. Q1 생성기, Q2 Persona 실행기, Feature Extractor, Q4 합성 데이터, Q5 학습 모델, UI는 포함하지 않는다. `tests/test_contracts_v11.py`는 실제 100개 Item과 기존 엔진을 사용하는 통합 테스트도 포함한다. GitHub 직접 연결이 없는 환경에서는 별도 로컬 테스트 fixture를 사용할 수 있지만, 이는 전체 데이터셋·Baseline 통합 검증을 대체하지 않는다.
+공통 계약은 계약, validator, CLI, mock, 테스트를 포함한다. Q2 실행기는 agents/에 별도 제공하며 모델 API 연결 및 Q4 대량 생성은 후속 범위이다. Q5 특징 설계와 모델 학습은 합성 판단 검증 이후 결정한다. `tests/test_contracts_v11.py`는 실제 100개 Item과 기존 엔진을 사용하는 통합 테스트도 포함한다. GitHub 직접 연결이 없는 환경에서는 별도 로컬 테스트 fixture를 사용할 수 있지만, 이는 전체 데이터셋·Baseline 통합 검증을 대체하지 않는다.
