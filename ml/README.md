@@ -47,7 +47,40 @@ splits. No holdout-driven tuning or refit on test labels. A class absent from a
 training fold receives probability zero; inspect support, especially abstain.
 Metrics refer only to synthetic labels, not real acceptance or human accuracy.
 
-Phase 3: contract-compatible inference, factual explanation and actor-aware
-personalization. No real model result is claimed until Q4 labels are supplied.
+## Inference and personalization (phase 3)
+
+Once trained, start the existing Q6 backend:
+
+```powershell
+$env:LIVLY_MODEL_PATH = (Resolve-Path runs/q5-full/model.joblib).Path
+$env:LIVLY_ANALYZER = "ml.inference:Analyzer"
+py -m uvicorn backend.app:app --port 8000
+```
+
+Install both ML and backend requirements in the same interpreter. Analyzer loads
+the trusted artifact once, checks feature/model versions, class order, sklearn
+version and catalog fingerprint, and returns validated TradeAnalysis v1.1.
+Pilot/fixture artifacts are rejected by default. Use only trusted local joblib.
+Per-persona class probabilities are synthetic teacher-imitation outputs, not
+calibrated real probabilities. Score uses round(100*A/(A+R)); >=50% abstain
+or no A/R means unknown. Mandatory personal conflict overrides the aggregate;
+Q6 applies the separate official eligibility gate. Confidence remains low.
+Facts come from inputs, not model-generated rationales or SHAP attribution.
+
+Personalization: PreferenceState(scope_id, actor, is_simulated) starts uniform.
+The caller owns state per actor/session (no global user state); explicit
+accept/reject feedback updates the prior via 0.95 retention, 0.5 likelihood
+temperature and 0.02 floor. These are heuristic defaults, not fitted parameters.
+Duplicate trade feedback is ignored. Real and simulated feedback are separate.
+Use Analyzer.observe_event(event,state,scope_id=...) only after the caller
+provides explicit decision_actor, decision and trustworthy scope; blocked
+analyses are ignored. Legacy Q6 result events lack these fields, so cannot
+automatically personalize. The direct observe method is for an explicit,
+already eligibility-checked decision; it checks personal conflicts but not
+official game eligibility. Analyzer.analyze_personalized returns an additional
+actor-specific view. A user's own decision reverses the request direction and
+drops the original counterparty's rules/history. It does not reweight the
+default counterparty view. User extrapolation is unvalidated. Q6 must connect
+the actor/session UI before claiming live personalization.
 
 Tests: `py -m unittest discover -s tests -v` with ML dependencies installed.
