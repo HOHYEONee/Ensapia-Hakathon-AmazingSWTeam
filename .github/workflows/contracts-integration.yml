@@ -1,0 +1,23 @@
+name: Contracts integration
+on:
+  push:
+    branches: ['test/contracts-v1.1-integration']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r contracts/requirements.txt
+      - name: Run contract and real catalog integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Existing baseline regression tests
+        run: python -m unittest discover -s engine/tests -v
+        env:
+          PYTHONPATH: engine
