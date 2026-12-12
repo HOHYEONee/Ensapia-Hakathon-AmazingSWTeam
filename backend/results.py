@@ -55,7 +55,7 @@ class ResultRecorder:
         return {"origin": event["origin"], "recorded_at": event["recorded_at"],
                 "forwarded_to_personalization": forwarded,
                 "personalization_note": ("개인화 모듈로 전달했습니다." if forwarded else
-                                         "개인화 모듈이 아직 연결되지 않아 기록만 했습니다.")}
+                                         "교환 결과는 기록만 해요. 성향 학습은 별도의 본인 선호 입력으로 진행해요.")}
 
     def history(self, trade_id=None):
         with self._lock:

@@ -78,6 +78,8 @@ def _headline(state, cautions, to_check, blocked_titles):
     if state == "blocked":
         return [f"입력해 주신 정보로는 공식 교환 조건에 맞지 않는 항목이 있어요: {', '.join(blocked_titles[:2])}.",
                 "이 부분은 취향 문제가 아니라 게임의 규칙이라서 먼저 확인이 필요해요."]
+    if state == "caution" and not cautions:
+        return ["모델의 참고 관점에서 살펴볼 점이 있어요.", "아래 근거와 실제 교환 조건을 확인해 주세요."]
     if state == "caution":
         first = cautions[0]["title"]
         more = f" 외 {len(cautions) - 1}가지" if len(cautions) > 1 else ""
@@ -138,13 +140,34 @@ def build(state, *, cautions, more_cautions, to_check, perspectives, sources, mo
             "replies": replies}
 
 
-def result_reaction(result):
+REACTION_LINES = {
+    ("favorable", "completed"): "이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.",
+    ("favorable", "rejected"): "앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.",
+    ("unfavorable", "completed"): "앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.",
+    ("unfavorable", "rejected"): "이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.",
+}
+CONFLICT_COMPLETED = "앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요."
+
+
+def result_reaction(result, analysis=None):
     base, play = RESULT_ANIMATION[result]
+    lines = list(RESULT_LINES[result])
+    if analysis:
+        if result == "completed" and analysis.get("rule_conflicts"):
+            lines.append(CONFLICT_COMPLETED)
+            play = "surprise"
+        elif not analysis.get("rule_conflicts"):
+            assessment = analysis.get("assessment")
+            extra = REACTION_LINES.get((assessment, result))
+            if extra:
+                lines.append(extra)
+                if (assessment, result) in (("favorable", "rejected"), ("unfavorable", "completed")):
+                    play = "surprise"
     return {"state": "result", "label": STATES["result"]["label"], "base": base, "play": play,
-            "name": CONFIG["name"], "lines": list(RESULT_LINES[result])}
+            "name": CONFIG["name"], "lines": lines}
 
 
 def all_template_lines():
     """Every static line, for the wording test."""
     lines = [line for group in (*STATIC_LINES.values(), *RESULT_LINES.values()) for line in group]
-    return _fmt(lines)
+    return _fmt(lines + list(REACTION_LINES.values()) + [CONFLICT_COMPLETED])

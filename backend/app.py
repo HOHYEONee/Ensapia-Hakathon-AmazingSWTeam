@@ -86,7 +86,7 @@ def create_app(analyzer=None, recorder=None):
                 raise ContractError("trade_id: request must refer to the same trade")
         receipt = recorder.record(result, analysis, request)
         return {"trade_result": result, "receipt": receipt,
-                "character": character.result_reaction(result["result"]),
+                "character": character.result_reaction(result["result"], analysis),
                 "history": recorder.history(result["trade_id"])}
 
     @app.get("/")

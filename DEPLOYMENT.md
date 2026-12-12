@@ -36,7 +36,6 @@ without clearly labeling it.
 5. Reset preference state. New browser context starts with uniform weights.
 
 API smoke verified using the real trained model and all six presets on a
-local server. Public deployment and actual browser verification remain
-required; browser navigation in the verification environment was denied.
+local server. Public deployment remains required. Independent browser QA found and reproduced the original preference-button defect; this patch fixes it. Check the new browser CI on the exact release tree before deployment.
 No human validity or real acceptance probability is claimed. See
 ml/EVALUATION.md for evaluation details.
