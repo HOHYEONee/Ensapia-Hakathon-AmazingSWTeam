@@ -1,0 +1,404 @@
+test_auth_override_stops_before_call (test_claude_cli.ClaudeCLITransportTests.test_auth_override_stops_before_call) ... ok
+test_failure_and_invalid_json (test_claude_cli.ClaudeCLITransportTests.test_failure_and_invalid_json) ... ok
+test_native_args_utf8_and_model (test_claude_cli.ClaudeCLITransportTests.test_native_args_utf8_and_model) ... ok
+test_no_retry_on_timeout (test_claude_cli.ClaudeCLITransportTests.test_no_retry_on_timeout) ... ok
+test_tool_use_rejected (test_claude_cli.ClaudeCLITransportTests.test_tool_use_rejected) ... ok
+test_wrong_model_rejected (test_claude_cli.ClaudeCLITransportTests.test_wrong_model_rejected) ... ok
+test_agent_distribution (test_contracts_v11.ContractTests.test_agent_distribution) ... ok
+test_duplicate_scenario (test_contracts_v11.ContractTests.test_duplicate_scenario) ... ok
+test_future_history (test_contracts_v11.ContractTests.test_future_history) ... ok
+test_group_aggregates_duplicate_lines (test_contracts_v11.ContractTests.test_group_aggregates_duplicate_lines) ... ok
+test_group_direction_and_line_order (test_contracts_v11.ContractTests.test_group_direction_and_line_order) ... ok
+test_integer_and_request_time_semantics (test_contracts_v11.ContractTests.test_integer_and_request_time_semantics) ... ok
+test_jsonl_labels_and_scenario_link (test_contracts_v11.ContractTests.test_jsonl_labels_and_scenario_link) ... ok
+test_manifest (test_contracts_v11.ContractTests.test_manifest) ... ok
+test_manifest_without_legacy_catalog (test_contracts_v11.ContractTests.test_manifest_without_legacy_catalog) ... ok
+test_missing_information_is_not_rewritten (test_contracts_v11.ContractTests.test_missing_information_is_not_rewritten) ... ok
+test_other_mocks (test_contracts_v11.ContractTests.test_other_mocks) ... ok
+test_payload_excludes_envelope_keys (test_contracts_v11.ContractTests.test_payload_excludes_envelope_keys) ... ok
+test_payload_rejects_unknown_key (test_contracts_v11.ContractTests.test_payload_rejects_unknown_key) ... ok
+test_persona_complete_set (test_contracts_v11.ContractTests.test_persona_complete_set) ... ok
+test_profile_origin (test_contracts_v11.ContractTests.test_profile_origin) ... ok
+test_real_catalog_and_standalone_payload (test_contracts_v11.ContractTests.test_real_catalog_and_standalone_payload) ... ok
+test_real_id_mock_scenario_and_request (test_contracts_v11.ContractTests.test_real_id_mock_scenario_and_request) ... ok
+test_reject_nonpositive_or_boolean_quantity (test_contracts_v11.ContractTests.test_reject_nonpositive_or_boolean_quantity) ... ok
+test_reject_same_id_on_both_sides (test_contracts_v11.ContractTests.test_reject_same_id_on_both_sides) ... ok
+test_reject_unknown_catalog_id (test_contracts_v11.ContractTests.test_reject_unknown_catalog_id) ... ok
+test_reject_wrong_group (test_contracts_v11.ContractTests.test_reject_wrong_group) ... ok
+test_required_conflict (test_contracts_v11.ContractTests.test_required_conflict) ... ok
+test_result_correlation (test_contracts_v11.ContractTests.test_result_correlation) ... ok
+test_rule_semantics_without_engine (test_contracts_v11.ContractTests.test_rule_semantics_without_engine) ... ok
+test_score_boundaries_and_unknown (test_contracts_v11.ContractTests.test_score_boundaries_and_unknown) ... ok
+test_api_failure_not_abstain (test_persona_evaluator.PersonaEvaluatorTests.test_api_failure_not_abstain) ... ok
+test_bad_contract_no_call (test_persona_evaluator.PersonaEvaluatorTests.test_bad_contract_no_call) ... ok
+test_context_direction_and_scope (test_persona_evaluator.PersonaEvaluatorTests.test_context_direction_and_scope) ... ok
+test_duplicates_invalid (test_persona_evaluator.PersonaEvaluatorTests.test_duplicates_invalid) ... ok
+test_missing_label_invalid (test_persona_evaluator.PersonaEvaluatorTests.test_missing_label_invalid) ... ok
+test_single_call_eight_labels_no_engine (test_persona_evaluator.PersonaEvaluatorTests.test_single_call_eight_labels_no_engine) ... ok
+test_wrong_decision_invalid (test_persona_evaluator.PersonaEvaluatorTests.test_wrong_decision_invalid) ... ok
+test_bad_limit_no_calls (test_q2_policy.Q2PolicyTests.test_bad_limit_no_calls) ... ok
+test_failure_preserves_only_completed_group (test_q2_policy.Q2PolicyTests.test_failure_preserves_only_completed_group) ... [1/2] S0001: 8 labels saved
+ok
+test_guidance_source_references (test_q2_policy.Q2PolicyTests.test_guidance_source_references) ... ok
+test_invalid_conflict_and_factor_rejected (test_q2_policy.Q2PolicyTests.test_invalid_conflict_and_factor_rejected) ... ok
+test_pilot_20_calls_160_outputs (test_q2_policy.Q2PolicyTests.test_pilot_20_calls_160_outputs) ... [1/20] S0001: 8 labels saved
+[2/20] S0002: 8 labels saved
+[3/20] S0003: 8 labels saved
+[4/20] S0004: 8 labels saved
+[5/20] S0005: 8 labels saved
+[6/20] S0006: 8 labels saved
+[7/20] S0007: 8 labels saved
+[8/20] S0008: 8 labels saved
+[9/20] S0009: 8 labels saved
+[10/20] S0010: 8 labels saved
+[11/20] S0011: 8 labels saved
+[12/20] S0012: 8 labels saved
+[13/20] S0013: 8 labels saved
+[14/20] S0014: 8 labels saved
+[15/20] S0015: 8 labels saved
+[16/20] S0016: 8 labels saved
+[17/20] S0017: 8 labels saved
+[18/20] S0018: 8 labels saved
+[19/20] S0019: 8 labels saved
+[20/20] S0020: 8 labels saved
+ok
+test_changed_pilot_rejected_before_call (test_q4_full.FullTests.test_changed_pilot_rejected_before_call) ... ok
+test_failure_keeps_group_and_resumes (test_q4_full.FullTests.test_failure_keeps_group_and_resumes) ... Resuming at 20/300; 3 new calls
+[21/300] S0021: 8 labels saved
+Resuming at 21/300; 1 new calls
+[22/300] S0022: 8 labels saved
+ok
+test_full_and_resume_exactly_280_calls (test_q4_full.FullTests.test_full_and_resume_exactly_280_calls) ... Resuming at 20/300; 2 new calls
+[21/300] S0021: 8 labels saved
+[22/300] S0022: 8 labels saved
+Resuming at 22/300; 278 new calls
+[23/300] S0023: 8 labels saved
+[24/300] S0024: 8 labels saved
+[25/300] S0025: 8 labels saved
+[26/300] S0026: 8 labels saved
+[27/300] S0027: 8 labels saved
+[28/300] S0028: 8 labels saved
+[29/300] S0029: 8 labels saved
+[30/300] S0030: 8 labels saved
+[31/300] S0031: 8 labels saved
+[32/300] S0032: 8 labels saved
+[33/300] S0033: 8 labels saved
+[34/300] S0034: 8 labels saved
+[35/300] S0035: 8 labels saved
+[36/300] S0036: 8 labels saved
+[37/300] S0037: 8 labels saved
+[38/300] S0038: 8 labels saved
+[39/300] S0039: 8 labels saved
+[40/300] S0040: 8 labels saved
+[41/300] S0041: 8 labels saved
+[42/300] S0042: 8 labels saved
+[43/300] S0043: 8 labels saved
+[44/300] S0044: 8 labels saved
+[45/300] S0045: 8 labels saved
+[46/300] S0046: 8 labels saved
+[47/300] S0047: 8 labels saved
+[48/300] S0048: 8 labels saved
+[49/300] S0049: 8 labels saved
+[50/300] S0050: 8 labels saved
+[51/300] S0051: 8 labels saved
+[52/300] S0052: 8 labels saved
+[53/300] S0053: 8 labels saved
+[54/300] S0054: 8 labels saved
+[55/300] S0055: 8 labels saved
+[56/300] S0056: 8 labels saved
+[57/300] S0057: 8 labels saved
+[58/300] S0058: 8 labels saved
+[59/300] S0059: 8 labels saved
+[60/300] S0060: 8 labels saved
+[61/300] S0061: 8 labels saved
+[62/300] S0062: 8 labels saved
+[63/300] S0063: 8 labels saved
+[64/300] S0064: 8 labels saved
+[65/300] S0065: 8 labels saved
+[66/300] S0066: 8 labels saved
+[67/300] S0067: 8 labels saved
+[68/300] S0068: 8 labels saved
+[69/300] S0069: 8 labels saved
+[70/300] S0070: 8 labels saved
+[71/300] S0071: 8 labels saved
+[72/300] S0072: 8 labels saved
+[73/300] S0073: 8 labels saved
+[74/300] S0074: 8 labels saved
+[75/300] S0075: 8 labels saved
+[76/300] S0076: 8 labels saved
+[77/300] S0077: 8 labels saved
+[78/300] S0078: 8 labels saved
+[79/300] S0079: 8 labels saved
+[80/300] S0080: 8 labels saved
+[81/300] S0081: 8 labels saved
+[82/300] S0082: 8 labels saved
+[83/300] S0083: 8 labels saved
+[84/300] S0084: 8 labels saved
+[85/300] S0085: 8 labels saved
+[86/300] S0086: 8 labels saved
+[87/300] S0087: 8 labels saved
+[88/300] S0088: 8 labels saved
+[89/300] S0089: 8 labels saved
+[90/300] S0090: 8 labels saved
+[91/300] S0091: 8 labels saved
+[92/300] S0092: 8 labels saved
+[93/300] S0093: 8 labels saved
+[94/300] S0094: 8 labels saved
+[95/300] S0095: 8 labels saved
+[96/300] S0096: 8 labels saved
+[97/300] S0097: 8 labels saved
+[98/300] S0098: 8 labels saved
+[99/300] S0099: 8 labels saved
+[100/300] S0100: 8 labels saved
+[101/300] S0101: 8 labels saved
+[102/300] S0102: 8 labels saved
+[103/300] S0103: 8 labels saved
+[104/300] S0104: 8 labels saved
+[105/300] S0105: 8 labels saved
+[106/300] S0106: 8 labels saved
+[107/300] S0107: 8 labels saved
+[108/300] S0108: 8 labels saved
+[109/300] S0109: 8 labels saved
+[110/300] S0110: 8 labels saved
+[111/300] S0111: 8 labels saved
+[112/300] S0112: 8 labels saved
+[113/300] S0113: 8 labels saved
+[114/300] S0114: 8 labels saved
+[115/300] S0115: 8 labels saved
+[116/300] S0116: 8 labels saved
+[117/300] S0117: 8 labels saved
+[118/300] S0118: 8 labels saved
+[119/300] S0119: 8 labels saved
+[120/300] S0120: 8 labels saved
+[121/300] S0121: 8 labels saved
+[122/300] S0122: 8 labels saved
+[123/300] S0123: 8 labels saved
+[124/300] S0124: 8 labels saved
+[125/300] S0125: 8 labels saved
+[126/300] S0126: 8 labels saved
+[127/300] S0127: 8 labels saved
+[128/300] S0128: 8 labels saved
+[129/300] S0129: 8 labels saved
+[130/300] S0130: 8 labels saved
+[131/300] S0131: 8 labels saved
+[132/300] S0132: 8 labels saved
+[133/300] S0133: 8 labels saved
+[134/300] S0134: 8 labels saved
+[135/300] S0135: 8 labels saved
+[136/300] S0136: 8 labels saved
+[137/300] S0137: 8 labels saved
+[138/300] S0138: 8 labels saved
+[139/300] S0139: 8 labels saved
+[140/300] S0140: 8 labels saved
+[141/300] S0141: 8 labels saved
+[142/300] S0142: 8 labels saved
+[143/300] S0143: 8 labels saved
+[144/300] S0144: 8 labels saved
+[145/300] S0145: 8 labels saved
+[146/300] S0146: 8 labels saved
+[147/300] S0147: 8 labels saved
+[148/300] S0148: 8 labels saved
+[149/300] S0149: 8 labels saved
+[150/300] S0150: 8 labels saved
+[151/300] S0151: 8 labels saved
+[152/300] S0152: 8 labels saved
+[153/300] S0153: 8 labels saved
+[154/300] S0154: 8 labels saved
+[155/300] S0155: 8 labels saved
+[156/300] S0156: 8 labels saved
+[157/300] S0157: 8 labels saved
+[158/300] S0158: 8 labels saved
+[159/300] S0159: 8 labels saved
+[160/300] S0160: 8 labels saved
+[161/300] S0161: 8 labels saved
+[162/300] S0162: 8 labels saved
+[163/300] S0163: 8 labels saved
+[164/300] S0164: 8 labels saved
+[165/300] S0165: 8 labels saved
+[166/300] S0166: 8 labels saved
+[167/300] S0167: 8 labels saved
+[168/300] S0168: 8 labels saved
+[169/300] S0169: 8 labels saved
+[170/300] S0170: 8 labels saved
+[171/300] S0171: 8 labels saved
+[172/300] S0172: 8 labels saved
+[173/300] S0173: 8 labels saved
+[174/300] S0174: 8 labels saved
+[175/300] S0175: 8 labels saved
+[176/300] S0176: 8 labels saved
+[177/300] S0177: 8 labels saved
+[178/300] S0178: 8 labels saved
+[179/300] S0179: 8 labels saved
+[180/300] S0180: 8 labels saved
+[181/300] S0181: 8 labels saved
+[182/300] S0182: 8 labels saved
+[183/300] S0183: 8 labels saved
+[184/300] S0184: 8 labels saved
+[185/300] S0185: 8 labels saved
+[186/300] S0186: 8 labels saved
+[187/300] S0187: 8 labels saved
+[188/300] S0188: 8 labels saved
+[189/300] S0189: 8 labels saved
+[190/300] S0190: 8 labels saved
+[191/300] S0191: 8 labels saved
+[192/300] S0192: 8 labels saved
+[193/300] S0193: 8 labels saved
+[194/300] S0194: 8 labels saved
+[195/300] S0195: 8 labels saved
+[196/300] S0196: 8 labels saved
+[197/300] S0197: 8 labels saved
+[198/300] S0198: 8 labels saved
+[199/300] S0199: 8 labels saved
+[200/300] S0200: 8 labels saved
+[201/300] S0201: 8 labels saved
+[202/300] S0202: 8 labels saved
+[203/300] S0203: 8 labels saved
+[204/300] S0204: 8 labels saved
+[205/300] S0205: 8 labels saved
+[206/300] S0206: 8 labels saved
+[207/300] S0207: 8 labels saved
+[208/300] S0208: 8 labels saved
+[209/300] S0209: 8 labels saved
+[210/300] S0210: 8 labels saved
+[211/300] S0211: 8 labels saved
+[212/300] S0212: 8 labels saved
+[213/300] S0213: 8 labels saved
+[214/300] S0214: 8 labels saved
+[215/300] S0215: 8 labels saved
+[216/300] S0216: 8 labels saved
+[217/300] S0217: 8 labels saved
+[218/300] S0218: 8 labels saved
+[219/300] S0219: 8 labels saved
+[220/300] S0220: 8 labels saved
+[221/300] S0221: 8 labels saved
+[222/300] S0222: 8 labels saved
+[223/300] S0223: 8 labels saved
+[224/300] S0224: 8 labels saved
+[225/300] S0225: 8 labels saved
+[226/300] S0226: 8 labels saved
+[227/300] S0227: 8 labels saved
+[228/300] S0228: 8 labels saved
+[229/300] S0229: 8 labels saved
+[230/300] S0230: 8 labels saved
+[231/300] S0231: 8 labels saved
+[232/300] S0232: 8 labels saved
+[233/300] S0233: 8 labels saved
+[234/300] S0234: 8 labels saved
+[235/300] S0235: 8 labels saved
+[236/300] S0236: 8 labels saved
+[237/300] S0237: 8 labels saved
+[238/300] S0238: 8 labels saved
+[239/300] S0239: 8 labels saved
+[240/300] S0240: 8 labels saved
+[241/300] S0241: 8 labels saved
+[242/300] S0242: 8 labels saved
+[243/300] S0243: 8 labels saved
+[244/300] S0244: 8 labels saved
+[245/300] S0245: 8 labels saved
+[246/300] S0246: 8 labels saved
+[247/300] S0247: 8 labels saved
+[248/300] S0248: 8 labels saved
+[249/300] S0249: 8 labels saved
+[250/300] S0250: 8 labels saved
+[251/300] S0251: 8 labels saved
+[252/300] S0252: 8 labels saved
+[253/300] S0253: 8 labels saved
+[254/300] S0254: 8 labels saved
+[255/300] S0255: 8 labels saved
+[256/300] S0256: 8 labels saved
+[257/300] S0257: 8 labels saved
+[258/300] S0258: 8 labels saved
+[259/300] S0259: 8 labels saved
+[260/300] S0260: 8 labels saved
+[261/300] S0261: 8 labels saved
+[262/300] S0262: 8 labels saved
+[263/300] S0263: 8 labels saved
+[264/300] S0264: 8 labels saved
+[265/300] S0265: 8 labels saved
+[266/300] S0266: 8 labels saved
+[267/300] S0267: 8 labels saved
+[268/300] S0268: 8 labels saved
+[269/300] S0269: 8 labels saved
+[270/300] S0270: 8 labels saved
+[271/300] S0271: 8 labels saved
+[272/300] S0272: 8 labels saved
+[273/300] S0273: 8 labels saved
+[274/300] S0274: 8 labels saved
+[275/300] S0275: 8 labels saved
+[276/300] S0276: 8 labels saved
+[277/300] S0277: 8 labels saved
+[278/300] S0278: 8 labels saved
+[279/300] S0279: 8 labels saved
+[280/300] S0280: 8 labels saved
+[281/300] S0281: 8 labels saved
+[282/300] S0282: 8 labels saved
+[283/300] S0283: 8 labels saved
+[284/300] S0284: 8 labels saved
+[285/300] S0285: 8 labels saved
+[286/300] S0286: 8 labels saved
+[287/300] S0287: 8 labels saved
+[288/300] S0288: 8 labels saved
+[289/300] S0289: 8 labels saved
+[290/300] S0290: 8 labels saved
+[291/300] S0291: 8 labels saved
+[292/300] S0292: 8 labels saved
+[293/300] S0293: 8 labels saved
+[294/300] S0294: 8 labels saved
+[295/300] S0295: 8 labels saved
+[296/300] S0296: 8 labels saved
+[297/300] S0297: 8 labels saved
+[298/300] S0298: 8 labels saved
+[299/300] S0299: 8 labels saved
+[300/300] S0300: 8 labels saved
+Resuming at 300/300; 0 new calls
+ok
+test_lock_refuses_parallel_writer (test_q4_full.FullTests.test_lock_refuses_parallel_writer) ... ok
+test_resume_rejects_corrupted_checkpoint (test_q4_full.FullTests.test_resume_rejects_corrupted_checkpoint) ... Resuming at 20/300; 1 new calls
+[21/300] S0021: 8 labels saved
+ok
+test_all_normal_and_edge_same_keys (test_q5_features.TestQ5.test_all_normal_and_edge_same_keys) ... ok
+test_join_requires_complete_personas (test_q5_features.TestQ5.test_join_requires_complete_personas) ... ok
+test_persona_only_and_no_metadata (test_q5_features.TestQ5.test_persona_only_and_no_metadata) ... ok
+test_required_rule_independent_of_teacher (test_q5_features.TestQ5.test_required_rule_independent_of_teacher) ... ok
+test_train_serve_parity (test_q5_features.TestQ5.test_train_serve_parity) ... ok
+test_unknown_vs_empty (test_q5_features.TestQ5.test_unknown_vs_empty) ... ok
+test_bayesian_direction_and_deduplication (test_q5_inference.InferenceTests.test_bayesian_direction_and_deduplication) ... skipped 'install ml/requirements.txt'
+test_explicit_actor_view_not_global (test_q5_inference.InferenceTests.test_explicit_actor_view_not_global) ... skipped 'install ml/requirements.txt'
+test_fixture_not_loaded_as_full (test_q5_inference.InferenceTests.test_fixture_not_loaded_as_full) ... skipped 'install ml/requirements.txt'
+test_inference_valid_and_stateless (test_q5_inference.InferenceTests.test_inference_valid_and_stateless) ... skipped 'install ml/requirements.txt'
+test_required_rule_override (test_q5_inference.InferenceTests.test_required_rule_override) ... skipped 'install ml/requirements.txt'
+test_reverse_user_direction_and_history (test_q5_inference.InferenceTests.test_reverse_user_direction_and_history) ... skipped 'install ml/requirements.txt'
+test_outputs_stay_within_contract (test_q5_interaction.BundledModelTests.test_outputs_stay_within_contract) ... ok
+test_v1_persona_effect_is_a_constant_offset_and_v2_is_not (test_q5_interaction.BundledModelTests.test_v1_persona_effect_is_a_constant_offset_and_v2_is_not) ... ok
+test_v2_most_lenient_persona_depends_on_the_trade (test_q5_interaction.BundledModelTests.test_v2_most_lenient_persona_depends_on_the_trade) ... ok
+test_versions (test_q5_interaction.BundledModelTests.test_versions) ... ok
+test_learns_persona_specific_slopes_that_an_additive_model_cannot (test_q5_interaction.InteractionModelTests.test_learns_persona_specific_slopes_that_an_additive_model_cannot) ... ok
+test_persona_block_must_be_one_hot (test_q5_interaction.InteractionModelTests.test_persona_block_must_be_one_hot) ... ok
+test_selected_pipeline_and_no_persona_fallback (test_q5_interaction.InteractionModelTests.test_selected_pipeline_and_no_persona_fallback) ... ok
+test_transform_layout (test_q5_interaction.InteractionModelTests.test_transform_layout) ... ok
+test_abstain_mass_alone_does_not_move_weights (test_q5_interaction.LikelihoodTests.test_abstain_mass_alone_does_not_move_weights)
+A persona that splits accept/reject evenly must not lose weight just for abstaining more. ... ok
+test_conditional_likelihood (test_q5_interaction.LikelihoodTests.test_conditional_likelihood) ... ok
+test_direction_is_kept (test_q5_interaction.LikelihoodTests.test_direction_is_kept) ... ok
+test_selected_pipeline_probability_alignment (test_q5_selection.SelectionTests.test_selected_pipeline_probability_alignment) ... skipped 'ML dependencies'
+test_selectors_preserve_persona_and_remove_redundancy (test_q5_selection.SelectionTests.test_selectors_preserve_persona_and_remove_redundancy) ... skipped 'ML dependencies'
+test_missing_class_alignment (test_q5_training.TrainingTests.test_missing_class_alignment) ... skipped 'install ml/requirements.txt for Q5 model tests'
+test_models_split_and_ablation (test_q5_training.TrainingTests.test_models_split_and_ablation) ... skipped 'install ml/requirements.txt for Q5 model tests'
+test_pinned_model_is_recorded_and_used (test_q5_training.TrainingTests.test_pinned_model_is_recorded_and_used) ... skipped 'install ml/requirements.txt for Q5 model tests'
+test_rare_class_is_retained_in_dev (test_q5_training.TrainingTests.test_rare_class_is_retained_in_dev) ... skipped 'install ml/requirements.txt for Q5 model tests'
+test_trained_fixture_through_all_web_presets (test_q5_web.WebIntegrationTests.test_trained_fixture_through_all_web_presets) ... skipped 'requires merged Q6 backend and ML + web dependencies'
+test_default_release_is_v2 (test_release_model.ReleaseTest.test_default_release_is_v2) ... skipped 'release runtime/model missing'
+test_previous_model_still_loads_for_rollback (test_release_model.ReleaseTest.test_previous_model_still_loads_for_rollback) ... skipped 'release runtime/model missing'
+test_tampered_model_fails_closed (test_release_model.ReleaseTest.test_tampered_model_fails_closed) ... skipped 'release runtime/model missing'
+test_unknown_release_fails_closed (test_release_model.ReleaseTest.test_unknown_release_fails_closed) ... skipped 'release runtime/model missing'
+test_all_normal_scenarios_reach_q2 (test_scenario_integration.ScenarioIntegration.test_all_normal_scenarios_reach_q2) ... ok
+test_committed_file_hashes (test_scenario_integration.ScenarioIntegration.test_committed_file_hashes) ... ok
+test_contract_and_official_tracks (test_scenario_integration.ScenarioIntegration.test_contract_and_official_tracks) ... ok
+test_edges_excluded_from_q2 (test_scenario_integration.ScenarioIntegration.test_edges_excluded_from_q2) ... ok
+test_generator_reproducible_prefix (test_scenario_integration.ScenarioIntegration.test_generator_reproducible_prefix) ... ok
+test_pilot_groups_and_coverage (test_scenario_integration.ScenarioIntegration.test_pilot_groups_and_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 88 tests in 14.924s
+
+OK (skipped=17)

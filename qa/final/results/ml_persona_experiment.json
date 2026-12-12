@@ -1,0 +1,1155 @@
+{
+  "scope": {
+    "rows": 1928,
+    "groups": 215,
+    "scenarios": 241,
+    "holdout_groups_excluded": 55,
+    "feature_mode": "low_variance",
+    "label_support": {
+      "accept": 1051,
+      "reject": 810,
+      "abstain": 67
+    },
+    "conflict_scenarios": 28
+  },
+  "candidates": {
+    "additive_lr": {
+      "original_folds": {
+        "accuracy": 0.7769709543568465,
+        "macro_f1": 0.7294376305407115,
+        "log_loss": 0.5363632271281553,
+        "balanced_accuracy": 0.7254689889407201,
+        "f1_by_class": {
+          "accept": 0.8145048814504882,
+          "reject": 0.7374443738080102,
+          "abstain": 0.6363636363636364
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.34210526315789475,
+        "majority_recall": 0.8245109321058688,
+        "accuracy_on_disagreement_scenarios": 0.5980603448275862,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 36,
+        "split_scenarios_also_split_by_model": 29,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 5,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.1269247747697214,
+          "most_lenient_persona_counts": {
+            "P1": 241,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "P5": 0,
+            "P6": 0,
+            "P7": 0,
+            "P8": 0
+          },
+          "distinct_most_lenient_personas": 1,
+          "distinct_persona_rankings": 33,
+          "share_of_most_common_ranking": 0.17427385892116182,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 213,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "P5": 0,
+            "P6": 0,
+            "P7": 0,
+            "P8": 0
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 32,
+            "P2": 181,
+            "P3": 0,
+            "P4": 0,
+            "P5": 0,
+            "P6": 0,
+            "P7": 0,
+            "P8": 0
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7550008320167292,
+          "macro_f1": 0.6948605735262945,
+          "log_loss": 0.5811271328432879,
+          "minority_recall": 0.2989247311827957,
+          "abstain_recall": 0.5945945945945946
+        },
+        "bayes_raw": {
+          "accuracy": 0.7539181443483604,
+          "macro_f1": 0.6920668809010789,
+          "log_loss": 0.5811934626885189,
+          "minority_recall": 0.30752688172043013,
+          "abstain_recall": 0.5945945945945946,
+          "accuracy_delta": -0.001082687668368783,
+          "trials_better": 23,
+          "trials_equal": 345,
+          "trials_worse": 32,
+          "actor_has_top_weight": 0.1625,
+          "mean_top_weight": 0.15913376861803954,
+          "mean_actor_weight": 0.12926395267525756,
+          "accuracy_delta_by_persona": {
+            "P1": -0.0010379424497071565,
+            "P2": -0.003861471861471859,
+            "P3": -0.0036746411483253617,
+            "P4": 0.003650649350649355,
+            "P5": 0.004636363636363638,
+            "P6": -0.004603896103896106,
+            "P7": -0.0018181818181818232,
+            "P8": -0.0019523809523809522
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7539181443483604,
+          "macro_f1": 0.6920668809010789,
+          "log_loss": 0.58119573641147,
+          "minority_recall": 0.30752688172043013,
+          "abstain_recall": 0.5945945945945946,
+          "accuracy_delta": -0.001082687668368783,
+          "trials_better": 23,
+          "trials_equal": 345,
+          "trials_worse": 32,
+          "actor_has_top_weight": 0.155,
+          "mean_top_weight": 0.15482197973780662,
+          "mean_actor_weight": 0.1289260428215535,
+          "accuracy_delta_by_persona": {
+            "P1": -0.0010379424497071565,
+            "P2": -0.003861471861471859,
+            "P3": -0.0036746411483253617,
+            "P4": 0.003650649350649355,
+            "P5": 0.004636363636363638,
+            "P6": -0.004603896103896106,
+            "P7": -0.0018181818181818232,
+            "P8": -0.0019523809523809522
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7530229247775452,
+          "macro_f1": 0.6928531545948101,
+          "log_loss": 0.5831742848198217,
+          "minority_recall": 0.32365591397849464,
+          "abstain_recall": 0.625,
+          "accuracy_delta": -0.001977907239184007
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.7795643153526971,
+        "macro_f1": 0.7164038012808871,
+        "log_loss": 0.529707034868856,
+        "minority_recall": 0.32210526315789473,
+        "majority_recall": 0.8295742232451093,
+        "accuracy_on_disagreement_scenarios": 0.6140086206896551,
+        "abstain_f1": 0.5886011949688228
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.005766366020617114,
+        "macro_f1": 0.02274490491424533,
+        "log_loss": 0.008602514338835044,
+        "minority_recall": 0.02315789473684211,
+        "majority_recall": 0.008606794914299276,
+        "accuracy_on_disagreement_scenarios": 0.012757455678404103,
+        "abstain_f1": 0.06535073627076142
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "interaction_C0.05": {
+      "original_folds": {
+        "accuracy": 0.808091286307054,
+        "macro_f1": 0.701135064976873,
+        "log_loss": 0.45316580794995104,
+        "balanced_accuracy": 0.6836277201346873,
+        "f1_by_class": {
+          "accept": 0.8428904428904429,
+          "reject": 0.7859384808537351,
+          "abstain": 0.4745762711864407
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.6263157894736842,
+        "majority_recall": 0.8279631760644419,
+        "accuracy_on_disagreement_scenarios": 0.7068965517241379,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 118,
+        "split_scenarios_also_split_by_model": 88,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 3,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.40266977322332875,
+          "most_lenient_persona_counts": {
+            "P1": 71,
+            "P2": 19,
+            "P3": 53,
+            "P4": 16,
+            "P5": 23,
+            "P6": 22,
+            "P7": 32,
+            "P8": 5
+          },
+          "distinct_most_lenient_personas": 8,
+          "distinct_persona_rankings": 232,
+          "share_of_most_common_ranking": 0.008298755186721992,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 67,
+            "P2": 13,
+            "P3": 53,
+            "P4": 17,
+            "P5": 18,
+            "P6": 18,
+            "P7": 22,
+            "P8": 5
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 32,
+            "P2": 50,
+            "P3": 25,
+            "P4": 27,
+            "P5": 38,
+            "P6": 15,
+            "P7": 21,
+            "P8": 5
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7570199331777538,
+          "macro_f1": 0.6780981590991064,
+          "log_loss": 0.5305374932616673,
+          "minority_recall": 0.2978494623655914,
+          "abstain_recall": 0.4864864864864865
+        },
+        "bayes_raw": {
+          "accuracy": 0.777495309976364,
+          "macro_f1": 0.6956187200811368,
+          "log_loss": 0.5005521218111609,
+          "minority_recall": 0.36989247311827955,
+          "abstain_recall": 0.4966216216216216,
+          "accuracy_delta": 0.020475376798610067,
+          "trials_better": 156,
+          "trials_equal": 188,
+          "trials_worse": 56,
+          "actor_has_top_weight": 0.38,
+          "mean_top_weight": 0.3014389207324988,
+          "mean_actor_weight": 0.2103550158101951,
+          "accuracy_delta_by_persona": {
+            "P1": 0.03845363395372818,
+            "P2": 0.038985881289408,
+            "P3": 0.03334367323049514,
+            "P4": 0.01646092763072168,
+            "P5": 0.012341112663080632,
+            "P6": -0.00037699320765682387,
+            "P7": 0.018144593088071342,
+            "P8": 0.006450185741032422
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7768724956942819,
+          "macro_f1": 0.698118761735472,
+          "log_loss": 0.5005612245045953,
+          "minority_recall": 0.36774193548387096,
+          "abstain_recall": 0.5101351351351351,
+          "accuracy_delta": 0.019852562516528054,
+          "trials_better": 153,
+          "trials_equal": 193,
+          "trials_worse": 54,
+          "actor_has_top_weight": 0.375,
+          "mean_top_weight": 0.30063936284632975,
+          "mean_actor_weight": 0.20967185892506968,
+          "accuracy_delta_by_persona": {
+            "P1": 0.03678696728706152,
+            "P2": 0.03910837956408019,
+            "P3": 0.033013263873769995,
+            "P4": 0.014791362413330377,
+            "P5": 0.012410677880471937,
+            "P6": -0.001170644001307617,
+            "P7": 0.019096974040452293,
+            "P8": 0.004783519074365754
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7955972021842294,
+          "macro_f1": 0.7003402376552532,
+          "log_loss": 0.4867805698448466,
+          "minority_recall": 0.621505376344086,
+          "abstain_recall": 0.3952702702702703,
+          "accuracy_delta": 0.03857726900647551
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.8050829875518672,
+        "macro_f1": 0.6923240154151274,
+        "log_loss": 0.4457961951360427,
+        "minority_recall": 0.6021052631578947,
+        "majority_recall": 0.8272727272727272,
+        "accuracy_on_disagreement_scenarios": 0.7077586206896551,
+        "abstain_f1": 0.45463151344453356
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.004990047083321847,
+        "macro_f1": 0.019359458657406733,
+        "log_loss": 0.011273875436267209,
+        "minority_recall": 0.02526315789473684,
+        "majority_recall": 0.0053159076927277536,
+        "accuracy_on_disagreement_scenarios": 0.010025606335873285,
+        "abstain_f1": 0.05918557981853202
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "interaction_C0.1": {
+      "original_folds": {
+        "accuracy": 0.8054979253112033,
+        "macro_f1": 0.7242374980628367,
+        "log_loss": 0.4834097123592344,
+        "balanced_accuracy": 0.7101784542651884,
+        "f1_by_class": {
+          "accept": 0.8377997179125529,
+          "reject": 0.7820672478206725,
+          "abstain": 0.5528455284552846
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.6421052631578947,
+        "majority_recall": 0.8233601841196778,
+        "accuracy_on_disagreement_scenarios": 0.7015086206896551,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 119,
+        "split_scenarios_also_split_by_model": 87,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 4,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.4356104093205893,
+          "most_lenient_persona_counts": {
+            "P1": 70,
+            "P2": 22,
+            "P3": 49,
+            "P4": 13,
+            "P5": 25,
+            "P6": 24,
+            "P7": 34,
+            "P8": 4
+          },
+          "distinct_most_lenient_personas": 8,
+          "distinct_persona_rankings": 234,
+          "share_of_most_common_ranking": 0.008298755186721992,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 67,
+            "P2": 15,
+            "P3": 49,
+            "P4": 12,
+            "P5": 24,
+            "P6": 19,
+            "P7": 23,
+            "P8": 4
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 34,
+            "P2": 48,
+            "P3": 27,
+            "P4": 26,
+            "P5": 37,
+            "P6": 15,
+            "P7": 20,
+            "P8": 6
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7606602426966103,
+          "macro_f1": 0.6964313493867244,
+          "log_loss": 0.5352721993888876,
+          "minority_recall": 0.3043010752688172,
+          "abstain_recall": 0.5945945945945946
+        },
+        "bayes_raw": {
+          "accuracy": 0.7813733125256311,
+          "macro_f1": 0.705353053597278,
+          "log_loss": 0.5041693503529499,
+          "minority_recall": 0.38924731182795697,
+          "abstain_recall": 0.5337837837837838,
+          "accuracy_delta": 0.020713069829020832,
+          "trials_better": 154,
+          "trials_equal": 182,
+          "trials_worse": 64,
+          "actor_has_top_weight": 0.3725,
+          "mean_top_weight": 0.3361614292277214,
+          "mean_actor_weight": 0.22116539357571924,
+          "accuracy_delta_by_persona": {
+            "P1": 0.040781828616934274,
+            "P2": 0.05375417031032861,
+            "P3": 0.04989948875999488,
+            "P4": -0.005331892084523666,
+            "P5": -0.0023131871179926165,
+            "P6": -0.00091776995383134,
+            "P7": 0.027833588303382367,
+            "P8": 0.0019983317978741286
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7818964435231615,
+          "macro_f1": 0.7061345722691934,
+          "log_loss": 0.5039620751357224,
+          "minority_recall": 0.3849462365591398,
+          "abstain_recall": 0.5337837837837838,
+          "accuracy_delta": 0.021236200826551137,
+          "trials_better": 159,
+          "trials_equal": 173,
+          "trials_worse": 68,
+          "actor_has_top_weight": 0.3625,
+          "mean_top_weight": 0.33594797333067355,
+          "mean_actor_weight": 0.22038240887915697,
+          "accuracy_delta_by_persona": {
+            "P1": 0.04161516195026762,
+            "P2": 0.055742783146767526,
+            "P3": 0.04975594809013842,
+            "P4": -0.006384607485065153,
+            "P5": -0.0005274728322783306,
+            "P6": -0.0017943933304547177,
+            "P7": 0.027733337676815944,
+            "P8": 0.003748849396217815
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7935964224519665,
+          "macro_f1": 0.7161175466956072,
+          "log_loss": 0.5193902280447541,
+          "minority_recall": 0.6387096774193548,
+          "abstain_recall": 0.5,
+          "accuracy_delta": 0.03293617975535623
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.8056016597510374,
+        "macro_f1": 0.7046261988169775,
+        "log_loss": 0.4750497455424861,
+        "minority_recall": 0.6231578947368421,
+        "majority_recall": 0.8255466052934407,
+        "accuracy_on_disagreement_scenarios": 0.711853448275862,
+        "abstain_f1": 0.4915245686871378
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.004935841183971069,
+        "macro_f1": 0.01682329240316844,
+        "log_loss": 0.011356977774129093,
+        "minority_recall": 0.03025285865936822,
+        "majority_recall": 0.004171362246350247,
+        "accuracy_on_disagreement_scenarios": 0.014466971074860698,
+        "abstain_f1": 0.05703487294893357
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "interaction_C0.2": {
+      "original_folds": {
+        "accuracy": 0.8029045643153527,
+        "macro_f1": 0.7212389756959473,
+        "log_loss": 0.5383009677311735,
+        "balanced_accuracy": 0.708781391698869,
+        "f1_by_class": {
+          "accept": 0.8351440717997166,
+          "reject": 0.7801857585139319,
+          "abstain": 0.5483870967741935
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.6368421052631579,
+        "majority_recall": 0.8210586881472958,
+        "accuracy_on_disagreement_scenarios": 0.6982758620689655,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 126,
+        "split_scenarios_also_split_by_model": 90,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 5,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.463732720668561,
+          "most_lenient_persona_counts": {
+            "P1": 71,
+            "P2": 25,
+            "P3": 45,
+            "P4": 10,
+            "P5": 25,
+            "P6": 24,
+            "P7": 36,
+            "P8": 5
+          },
+          "distinct_most_lenient_personas": 8,
+          "distinct_persona_rankings": 232,
+          "share_of_most_common_ranking": 0.008298755186721992,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 68,
+            "P2": 20,
+            "P3": 46,
+            "P4": 7,
+            "P5": 24,
+            "P6": 20,
+            "P7": 24,
+            "P8": 4
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 39,
+            "P2": 48,
+            "P3": 27,
+            "P4": 23,
+            "P5": 33,
+            "P6": 15,
+            "P7": 21,
+            "P8": 7
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.759627219179319,
+          "macro_f1": 0.6946454190422924,
+          "log_loss": 0.5436836944274589,
+          "minority_recall": 0.3333333333333333,
+          "abstain_recall": 0.5945945945945946
+        },
+        "bayes_raw": {
+          "accuracy": 0.7829624115024758,
+          "macro_f1": 0.7068552692653927,
+          "log_loss": 0.5137613937938952,
+          "minority_recall": 0.4096774193548387,
+          "abstain_recall": 0.543918918918919,
+          "accuracy_delta": 0.023335192323156718,
+          "trials_better": 185,
+          "trials_equal": 130,
+          "trials_worse": 85,
+          "actor_has_top_weight": 0.36,
+          "mean_top_weight": 0.3702350602775519,
+          "mean_actor_weight": 0.22836494810986643,
+          "accuracy_delta_by_persona": {
+            "P1": 0.06113316644767714,
+            "P2": 0.04704604624522513,
+            "P3": 0.035190813250404046,
+            "P4": 0.015201412901870564,
+            "P5": 0.011954532860388278,
+            "P6": -0.007484869520930902,
+            "P7": 0.03210274604622432,
+            "P8": -0.008462309645604835
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7823735299130508,
+          "macro_f1": 0.7063458176452485,
+          "log_loss": 0.5132788091773405,
+          "minority_recall": 0.4053763440860215,
+          "abstain_recall": 0.543918918918919,
+          "accuracy_delta": 0.02274631073373165,
+          "trials_better": 182,
+          "trials_equal": 132,
+          "trials_worse": 86,
+          "actor_has_top_weight": 0.35,
+          "mean_top_weight": 0.36918709499866176,
+          "mean_actor_weight": 0.22770515818354128,
+          "accuracy_delta_by_persona": {
+            "P1": 0.05696649978101048,
+            "P2": 0.04378933628851517,
+            "P3": 0.04037526647833554,
+            "P4": 0.015201412901870564,
+            "P5": 0.01053503511938024,
+            "P6": -0.009297975408178664,
+            "P7": 0.032863220354524714,
+            "P8": -0.008462309645604835
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7897242808986903,
+          "macro_f1": 0.7141633586081855,
+          "log_loss": 0.5768630226621009,
+          "minority_recall": 0.6301075268817204,
+          "abstain_recall": 0.5,
+          "accuracy_delta": 0.03009706171937132
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.8028008298755187,
+        "macro_f1": 0.7072887699494314,
+        "log_loss": 0.528883705729326,
+        "minority_recall": 0.6252631578947369,
+        "majority_recall": 0.8222094361334868,
+        "accuracy_on_disagreement_scenarios": 0.7077586206896551,
+        "abstain_f1": 0.5052242222786908
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.004282109427500082,
+        "macro_f1": 0.013586949684089791,
+        "log_loss": 0.011440964388877982,
+        "minority_recall": 0.03111946420861995,
+        "majority_recall": 0.0023862418128110146,
+        "accuracy_on_disagreement_scenarios": 0.011871068408552085,
+        "abstain_f1": 0.048681594989004574
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "interaction_C0.5": {
+      "original_folds": {
+        "accuracy": 0.8065352697095436,
+        "macro_f1": 0.7229841980397902,
+        "log_loss": 0.6612060810754014,
+        "balanced_accuracy": 0.707475905877807,
+        "f1_by_class": {
+          "accept": 0.837696335078534,
+          "reject": 0.7858017135862914,
+          "abstain": 0.5454545454545454
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.6473684210526316,
+        "majority_recall": 0.8239355581127733,
+        "accuracy_on_disagreement_scenarios": 0.7036637931034483,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 131,
+        "split_scenarios_also_split_by_model": 94,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 5,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.49504339095631456,
+          "most_lenient_persona_counts": {
+            "P1": 66,
+            "P2": 25,
+            "P3": 45,
+            "P4": 8,
+            "P5": 29,
+            "P6": 22,
+            "P7": 40,
+            "P8": 6
+          },
+          "distinct_most_lenient_personas": 8,
+          "distinct_persona_rankings": 236,
+          "share_of_most_common_ranking": 0.008298755186721992,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 65,
+            "P2": 21,
+            "P3": 43,
+            "P4": 7,
+            "P5": 25,
+            "P6": 17,
+            "P7": 31,
+            "P8": 4
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 38,
+            "P2": 49,
+            "P3": 27,
+            "P4": 21,
+            "P5": 31,
+            "P6": 11,
+            "P7": 24,
+            "P8": 12
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7569809220639817,
+          "macro_f1": 0.6924390035030425,
+          "log_loss": 0.5614865886705921,
+          "minority_recall": 0.34408602150537637,
+          "abstain_recall": 0.5945945945945946
+        },
+        "bayes_raw": {
+          "accuracy": 0.7833258927617976,
+          "macro_f1": 0.7072136806538516,
+          "log_loss": 0.5393335200780893,
+          "minority_recall": 0.421505376344086,
+          "abstain_recall": 0.5371621621621622,
+          "accuracy_delta": 0.026344970697815967,
+          "trials_better": 194,
+          "trials_equal": 108,
+          "trials_worse": 98,
+          "actor_has_top_weight": 0.335,
+          "mean_top_weight": 0.4143464003534444,
+          "mean_actor_weight": 0.23394318825705387,
+          "accuracy_delta_by_persona": {
+            "P1": 0.06871823099202289,
+            "P2": 0.04120466634814461,
+            "P3": 0.037827825644988114,
+            "P4": 0.026821288593101754,
+            "P5": 0.0237126889801543,
+            "P6": -0.0030198243150188243,
+            "P7": 0.03452074156979259,
+            "P8": -0.019025852230657714
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7835069150988555,
+          "macro_f1": 0.7097725512855954,
+          "log_loss": 0.538860845557843,
+          "minority_recall": 0.4204301075268817,
+          "abstain_recall": 0.5472972972972973,
+          "accuracy_delta": 0.026525993034873768,
+          "trials_better": 196,
+          "trials_equal": 107,
+          "trials_worse": 97,
+          "actor_has_top_weight": 0.335,
+          "mean_top_weight": 0.41254745428786926,
+          "mean_actor_weight": 0.23359965451733233,
+          "accuracy_delta_by_persona": {
+            "P1": 0.07055156432535621,
+            "P2": 0.03824944524074959,
+            "P3": 0.0377087780259405,
+            "P4": 0.028873920172049122,
+            "P5": 0.02470475247221779,
+            "P6": -0.0032613702087386297,
+            "P7": 0.03342049094322617,
+            "P8": -0.0180396366918106
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7926817124377394,
+          "macro_f1": 0.7168490740693264,
+          "log_loss": 0.7049292131807898,
+          "minority_recall": 0.6440860215053763,
+          "abstain_recall": 0.4831081081081081,
+          "accuracy_delta": 0.03570079037375773
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.8017634854771785,
+        "macro_f1": 0.7081821397086739,
+        "log_loss": 0.6484093164775302,
+        "minority_recall": 0.6336842105263157,
+        "majority_recall": 0.8201380897583428,
+        "accuracy_on_disagreement_scenarios": 0.7092672413793104,
+        "abstain_f1": 0.5097779856219466
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.005862602137321512,
+        "macro_f1": 0.016619928146346264,
+        "log_loss": 0.012593852158545192,
+        "minority_recall": 0.035006924522770294,
+        "majority_recall": 0.004808419428256866,
+        "accuracy_on_disagreement_scenarios": 0.011910130930731138,
+        "abstain_f1": 0.04990438860881786
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "per_persona_lr": {
+      "original_folds": {
+        "accuracy": 0.7935684647302904,
+        "macro_f1": 0.6910358175574413,
+        "log_loss": 0.5359121736983841,
+        "balanced_accuracy": 0.6796883480309042,
+        "f1_by_class": {
+          "accept": 0.826932195353248,
+          "reject": 0.7746305418719212,
+          "abstain": 0.4715447154471545
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.6421052631578947,
+        "majority_recall": 0.810126582278481,
+        "accuracy_on_disagreement_scenarios": 0.7047413793103449,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 146,
+        "split_scenarios_also_split_by_model": 96,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 3,
+          "false_unknown": 2
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.5319075246222106,
+          "most_lenient_persona_counts": {
+            "P1": 68,
+            "P2": 22,
+            "P3": 45,
+            "P4": 13,
+            "P5": 26,
+            "P6": 20,
+            "P7": 42,
+            "P8": 5
+          },
+          "distinct_most_lenient_personas": 8,
+          "distinct_persona_rankings": 239,
+          "share_of_most_common_ranking": 0.008298755186721992,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 66,
+            "P2": 20,
+            "P3": 45,
+            "P4": 7,
+            "P5": 23,
+            "P6": 16,
+            "P7": 32,
+            "P8": 4
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 36,
+            "P2": 48,
+            "P3": 23,
+            "P4": 25,
+            "P5": 36,
+            "P6": 13,
+            "P7": 23,
+            "P8": 9
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7450919022143111,
+          "macro_f1": 0.6430806007126094,
+          "log_loss": 0.5277349472061119,
+          "minority_recall": 0.31290322580645163,
+          "abstain_recall": 0.32432432432432434
+        },
+        "bayes_raw": {
+          "accuracy": 0.7659817413627263,
+          "macro_f1": 0.6548526557502822,
+          "log_loss": 0.5111944190767787,
+          "minority_recall": 0.3903225806451613,
+          "abstain_recall": 0.2905405405405405,
+          "accuracy_delta": 0.02088983914841534,
+          "trials_better": 169,
+          "trials_equal": 149,
+          "trials_worse": 82,
+          "actor_has_top_weight": 0.3425,
+          "mean_top_weight": 0.36673067569640155,
+          "mean_actor_weight": 0.2210390097423457,
+          "accuracy_delta_by_persona": {
+            "P1": 0.054470433613588824,
+            "P2": 0.06055208703890894,
+            "P3": 0.034755192146361885,
+            "P4": 0.0068389005604108585,
+            "P5": -0.004323301006138531,
+            "P6": 0.008079255217793378,
+            "P7": 0.01529379008989993,
+            "P8": -0.008547644473502597
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7679886993043524,
+          "macro_f1": 0.6604938420568034,
+          "log_loss": 0.5096798855591078,
+          "minority_recall": 0.38924731182795697,
+          "abstain_recall": 0.3108108108108108,
+          "accuracy_delta": 0.022896797090041474,
+          "trials_better": 170,
+          "trials_equal": 151,
+          "trials_worse": 79,
+          "actor_has_top_weight": 0.3375,
+          "mean_top_weight": 0.36229179889941165,
+          "mean_actor_weight": 0.21967561445542294,
+          "accuracy_delta_by_persona": {
+            "P1": 0.05543420172953086,
+            "P2": 0.06312455080702489,
+            "P3": 0.03924985271081651,
+            "P4": 0.005705235369766264,
+            "P5": 0.0015028173199797944,
+            "P6": 0.010071161861873935,
+            "P7": 0.015063104680724828,
+            "P8": -0.006976547759385292
+          }
+        },
+        "oracle": {
+          "accuracy": 0.7793703060516158,
+          "macro_f1": 0.6931407782880116,
+          "log_loss": 0.5727365975860939,
+          "minority_recall": 0.6365591397849463,
+          "abstain_recall": 0.40202702702702703,
+          "accuracy_delta": 0.03427840383730474
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.7914937759336099,
+        "macro_f1": 0.6802107770762904,
+        "log_loss": 0.5334934147596858,
+        "minority_recall": 0.6326315789473684,
+        "majority_recall": 0.808860759493671,
+        "accuracy_on_disagreement_scenarios": 0.7090517241379309,
+        "abstain_f1": 0.4438415800543484
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.005071330523477292,
+        "macro_f1": 0.017806035611694623,
+        "log_loss": 0.01249939961785047,
+        "minority_recall": 0.024776004833557505,
+        "majority_recall": 0.0031388220246227685,
+        "accuracy_on_disagreement_scenarios": 0.010177343925101357,
+        "abstain_f1": 0.06133845105160948
+      },
+      "cv_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "catboost": {
+      "original_folds": {
+        "accuracy": 0.8314315352697096,
+        "macro_f1": 0.5881405863544519,
+        "log_loss": 0.420275708088112,
+        "balanced_accuracy": 0.5847534420320663,
+        "f1_by_class": {
+          "accept": 0.8626550298576022,
+          "reject": 0.8267667292057536,
+          "abstain": 0.075
+        },
+        "minority_rows": 190,
+        "minority_recall": 0.46842105263157896,
+        "majority_recall": 0.8711162255466053,
+        "accuracy_on_disagreement_scenarios": 0.7435344827586207,
+        "scenarios": 241,
+        "teacher_split_scenarios": 116,
+        "model_split_scenarios": 81,
+        "split_scenarios_also_split_by_model": 68,
+        "unknown_gate": {
+          "teacher_abstain_majority": 7,
+          "detected": 0,
+          "false_unknown": 1
+        },
+        "persona_diversity": {
+          "mean_accept_probability_spread": 0.2550967027995171,
+          "most_lenient_persona_counts": {
+            "P1": 95,
+            "P2": 32,
+            "P3": 66,
+            "P4": 4,
+            "P5": 2,
+            "P6": 1,
+            "P7": 41,
+            "P8": 0
+          },
+          "distinct_most_lenient_personas": 7,
+          "distinct_persona_rankings": 182,
+          "share_of_most_common_ranking": 0.029045643153526972,
+          "persona_gaining_most_from_one_accept": {
+            "P1": 85,
+            "P2": 26,
+            "P3": 60,
+            "P4": 6,
+            "P5": 2,
+            "P6": 1,
+            "P7": 33,
+            "P8": 0
+          },
+          "persona_gaining_most_from_one_reject": {
+            "P1": 13,
+            "P2": 87,
+            "P3": 5,
+            "P4": 16,
+            "P5": 48,
+            "P6": 0,
+            "P7": 36,
+            "P8": 8
+          }
+        }
+      },
+      "adaptation": {
+        "trials": 400,
+        "mean_feedback": 10.0,
+        "uniform": {
+          "accuracy": 0.7735135131414106,
+          "macro_f1": 0.6207184107017412,
+          "log_loss": 0.5058848188858908,
+          "minority_recall": 0.18924731182795698,
+          "abstain_recall": 0.0
+        },
+        "bayes_raw": {
+          "accuracy": 0.7820014621954301,
+          "macro_f1": 0.626887896908858,
+          "log_loss": 0.4916610152884292,
+          "minority_recall": 0.21935483870967742,
+          "abstain_recall": 0.0,
+          "accuracy_delta": 0.008487949054019521,
+          "trials_better": 90,
+          "trials_equal": 277,
+          "trials_worse": 33,
+          "actor_has_top_weight": 0.365,
+          "mean_top_weight": 0.2066370923435865,
+          "mean_actor_weight": 0.1751644112103825,
+          "accuracy_delta_by_persona": {
+            "P1": 0.010755708588983594,
+            "P2": 0.02237168001081044,
+            "P3": 0.01246829689507035,
+            "P4": 0.00812432799846987,
+            "P5": 0.008062592348498933,
+            "P6": -0.004007032733348523,
+            "P7": 0.007469132316958402,
+            "P8": 0.002658887006713091
+          }
+        },
+        "bayes_conditional": {
+          "accuracy": 0.7819265868895766,
+          "macro_f1": 0.6270596770928547,
+          "log_loss": 0.4914835580540091,
+          "minority_recall": 0.21935483870967742,
+          "abstain_recall": 0.0,
+          "accuracy_delta": 0.008413073748165955,
+          "trials_better": 89,
+          "trials_equal": 279,
+          "trials_worse": 32,
+          "actor_has_top_weight": 0.3625,
+          "mean_top_weight": 0.20518738715628185,
+          "mean_actor_weight": 0.17475945843496213,
+          "accuracy_delta_by_persona": {
+            "P1": 0.011708089541364548,
+            "P2": 0.020668781460085807,
+            "P3": 0.01246829689507035,
+            "P4": 0.00812432799846987,
+            "P5": 0.008971683257589845,
+            "P6": -0.004840366066681856,
+            "P7": 0.0066357989836250695,
+            "P8": 0.0035679779158040016
+          }
+        },
+        "oracle": {
+          "accuracy": 0.8173660622261258,
+          "macro_f1": 0.6631951201667049,
+          "log_loss": 0.4417201207874976,
+          "minority_recall": 0.4376344086021505,
+          "abstain_recall": 0.037162162162162164,
+          "accuracy_delta": 0.04385254908471525
+        }
+      },
+      "repeated_cv_mean": {
+        "accuracy": 0.8314315352697096,
+        "macro_f1": 0.5881405863544519,
+        "log_loss": 0.420275708088112,
+        "minority_recall": 0.46842105263157896,
+        "majority_recall": 0.8711162255466053,
+        "accuracy_on_disagreement_scenarios": 0.7435344827586207,
+        "abstain_f1": 0.075
+      },
+      "repeated_cv_sd": {
+        "accuracy": 0.0,
+        "macro_f1": 0.0,
+        "log_loss": 0.0,
+        "minority_recall": 0.0,
+        "majority_recall": 0.0,
+        "accuracy_on_disagreement_scenarios": 0.0,
+        "abstain_f1": 0.0
+      },
+      "cv_seeds": [
+        42
+      ]
+    }
+  },
+  "selection": {
+    "rule": "(written before this script was first run; uses development\nfolds only):\n  1. Guardrails against the additive model on the same folds\n       OOF accuracy  >= additive accuracy\n       OOF log loss  <= additive log loss + 0.02\n       OOF macro F1  >= additive macro F1 - 0.02\n       OOF abstain F1 >= additive abstain F1 - 0.15\n  2. Among candidates that pass, maximise minority-decision recall (rows whose\n     persona label differs from the scenario's majority label), averaged over\n     the repeated grouped CV seeds.\n  3. Candidates within 0.01 of the best are tied; prefer lower log loss, then\n     the smaller C (more shrinkage toward the shared model).\n  4. If nothing passes, keep the released additive model.",
+    "winner": "interaction_C0.1",
+    "audit": {
+      "interaction_C0.05": {
+        "guardrails": {
+          "accuracy": true,
+          "log_loss": true,
+          "macro_f1": false,
+          "abstain_f1": true
+        },
+        "passed": false,
+        "minority_recall": 0.6021052631578947,
+        "log_loss": 0.4457961951360427
+      },
+      "interaction_C0.1": {
+        "guardrails": {
+          "accuracy": true,
+          "log_loss": true,
+          "macro_f1": true,
+          "abstain_f1": true
+        },
+        "passed": true,
+        "minority_recall": 0.6231578947368421,
+        "log_loss": 0.4750497455424861
+      },
+      "interaction_C0.2": {
+        "guardrails": {
+          "accuracy": true,
+          "log_loss": true,
+          "macro_f1": true,
+          "abstain_f1": true
+        },
+        "passed": true,
+        "minority_recall": 0.6252631578947369,
+        "log_loss": 0.528883705729326
+      },
+      "interaction_C0.5": {
+        "guardrails": {
+          "accuracy": true,
+          "log_loss": false,
+          "macro_f1": true,
+          "abstain_f1": true
+        },
+        "passed": false,
+        "minority_recall": 0.6336842105263157,
+        "log_loss": 0.6484093164775302
+      },
+      "tied_within_tolerance": [
+        "interaction_C0.1",
+        "interaction_C0.2"
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.12.4",
+    "numpy": "2.3.5",
+    "sklearn": "1.8.0"
+  },
+  "limitations": [
+    "Development folds only; synthetic teacher labels; not a new independent test.",
+    "Repeated CV seeds and adaptation repeats reuse the same 215 groups and are not independent samples.",
+    "Adaptation uses synthetic counterparty feedback, not the user-view extrapolation used by the web UI."
+  ]
+}

@@ -85,6 +85,34 @@ the actor/session UI before claiming live personalization.
 
 Tests: `py -m unittest discover -s tests -v` with ML dependencies installed.
 
+## Model 2.0.0: persona × feature interactions (2026-12-13)
+
+`logistic_interaction` is a fourth candidate in `ml/models.py`. `PersonaInteraction`
+keeps the v1 inputs (imputed, standardised, with missing indicators) and appends,
+for each persona, the product of every non-persona column with that persona's
+0/1 indicator, so one multinomial Logistic Regression learns shared slopes plus
+L2-shrunk persona deviations: z(k,p) = (w_k + v_(k,p))·x + b_(k,p). The persona
+block must be the last `persona_count` columns and one-hot; anything else raises.
+
+```powershell
+# development-only comparison and the pre-declared selection rule (holdout excluded)
+py -m ml.persona_experiment --labels runs/full/synthetic_labels.jsonl --out runs/persona_experiment.json
+# train the chosen configuration; without --model the automatic macro-F1 rule still applies
+py -m ml.train --labels runs/full/synthetic_labels.jsonl --out runs/q5-v2-interaction --feature-selection --model logistic_interaction --feature-mode low_variance
+```
+
+`--model` / `--feature-mode` pin a choice made on development data; the report
+records `selection.policy = "pinned"` and says that the holdout is a re-used
+test set. `ml/inference.py` loads artifacts whose `model_version` is in
+`COMPATIBLE_MODEL_VERSIONS` ("1.0.0", "2.0.0"), so the v1 file still loads.
+The bundled files and their hashes are listed in `models/README.md`; the
+evidence for the choice is in `ml/EVALUATION.md` sections 4–6.
+
+Feedback likelihood: `ml.personalization.decision_likelihood` now conditions on
+a decision having been made, P(d) / (P(accept) + P(reject)), because the panel
+only offers accept or reject (`CONDITION_ON_DECISION`). Pass
+`condition_on_decision=False` to `bayesian_update` for the previous behaviour.
+
 ## Feature selection experiment
 
 Run full training with `--feature-selection` to compare all 12 model/feature

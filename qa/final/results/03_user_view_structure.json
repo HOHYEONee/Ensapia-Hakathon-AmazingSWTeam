@@ -1,0 +1,257 @@
+{
+ "note": "Label-free structure of the eight persona outputs. 'counterparty_view' is the trained direction; 'user_view' is the reversed request that the preference panel updates on.",
+ "models": {
+  "v2": {
+   "scenarios_counterparty_view": {
+    "proposals_used": 265,
+    "proposals_excluded_for_mandatory_conflict": 35,
+    "most_lenient_persona": {
+     "P1": 87,
+     "P2": 21,
+     "P3": 60,
+     "P4": 14,
+     "P5": 24,
+     "P6": 21,
+     "P7": 36,
+     "P8": 2
+    },
+    "gains_most_from_one_accept": {
+     "P1": 94,
+     "P2": 16,
+     "P3": 66,
+     "P4": 18,
+     "P5": 22,
+     "P6": 18,
+     "P7": 29,
+     "P8": 2
+    },
+    "gains_most_from_one_reject": {
+     "P1": 50,
+     "P2": 60,
+     "P3": 29,
+     "P4": 31,
+     "P5": 40,
+     "P6": 15,
+     "P7": 33,
+     "P8": 7
+    },
+    "largest_share_accept": 0.35471698113207545,
+    "largest_share_reject": 0.22641509433962265,
+    "distinct_persona_rankings": 256,
+    "mean_accept_probability_spread": 0.47257992220414424,
+    "mean_abstain_probability": 0.0385272494770659
+   },
+   "scenarios_user_view": {
+    "proposals_used": 265,
+    "proposals_excluded_for_mandatory_conflict": 35,
+    "most_lenient_persona": {
+     "P1": 80,
+     "P2": 30,
+     "P3": 25,
+     "P4": 17,
+     "P5": 12,
+     "P6": 33,
+     "P7": 68,
+     "P8": 0
+    },
+    "gains_most_from_one_accept": {
+     "P1": 82,
+     "P2": 29,
+     "P3": 22,
+     "P4": 25,
+     "P5": 11,
+     "P6": 35,
+     "P7": 61,
+     "P8": 0
+    },
+    "gains_most_from_one_reject": {
+     "P1": 74,
+     "P2": 44,
+     "P3": 83,
+     "P4": 23,
+     "P5": 24,
+     "P6": 9,
+     "P7": 1,
+     "P8": 7
+    },
+    "largest_share_accept": 0.30943396226415093,
+    "largest_share_reject": 0.3132075471698113,
+    "distinct_persona_rankings": 235,
+    "mean_accept_probability_spread": 0.41288696798619084,
+    "mean_abstain_probability": 0.00543889258382367
+   },
+   "presets_user_view": {
+    "proposals_used": 5,
+    "proposals_excluded_for_mandatory_conflict": 1,
+    "most_lenient_persona": {
+     "P1": 4,
+     "P2": 1,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_accept": {
+     "P1": 3,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_reject": {
+     "P1": 0,
+     "P2": 1,
+     "P3": 2,
+     "P4": 0,
+     "P5": 1,
+     "P6": 0,
+     "P7": 0,
+     "P8": 1
+    },
+    "largest_share_accept": 0.6,
+    "largest_share_reject": 0.4,
+    "distinct_persona_rankings": 5,
+    "mean_accept_probability_spread": 0.5369345642028129,
+    "mean_abstain_probability": 0.002628344500259612
+   }
+  },
+  "v1": {
+   "scenarios_counterparty_view": {
+    "proposals_used": 265,
+    "proposals_excluded_for_mandatory_conflict": 35,
+    "most_lenient_persona": {
+     "P1": 265,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_accept": {
+     "P1": 265,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_reject": {
+     "P1": 36,
+     "P2": 229,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "largest_share_accept": 1.0,
+    "largest_share_reject": 0.8641509433962264,
+    "distinct_persona_rankings": 10,
+    "mean_accept_probability_spread": 0.14148146460016614,
+    "mean_abstain_probability": 0.04077568978973102
+   },
+   "scenarios_user_view": {
+    "proposals_used": 265,
+    "proposals_excluded_for_mandatory_conflict": 35,
+    "most_lenient_persona": {
+     "P1": 265,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_accept": {
+     "P1": 265,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_reject": {
+     "P1": 41,
+     "P2": 224,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "largest_share_accept": 1.0,
+    "largest_share_reject": 0.8452830188679246,
+    "distinct_persona_rankings": 11,
+    "mean_accept_probability_spread": 0.1311040740802479,
+    "mean_abstain_probability": 0.011735235697523536
+   },
+   "presets_user_view": {
+    "proposals_used": 5,
+    "proposals_excluded_for_mandatory_conflict": 1,
+    "most_lenient_persona": {
+     "P1": 5,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_accept": {
+     "P1": 5,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "gains_most_from_one_reject": {
+     "P1": 0,
+     "P2": 5,
+     "P3": 0,
+     "P4": 0,
+     "P5": 0,
+     "P6": 0,
+     "P7": 0,
+     "P8": 0
+    },
+    "largest_share_accept": 1.0,
+    "largest_share_reject": 1.0,
+    "distinct_persona_rankings": 2,
+    "mean_accept_probability_spread": 0.20875434933562342,
+    "mean_abstain_probability": 0.002960831897549836
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "v1, own view: one accept always raises the same persona most (the structural limit found in QA)",
+   "ok": true
+  },
+  {
+   "name": "v2, own view: at least six personas gain most from an accept on some proposal, none on more than half",
+   "ok": true
+  },
+  {
+   "name": "v2, own view: at least six personas gain most from a reject on some proposal, none on more than half",
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+api_calls_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.85, 'page_errors': []}
+character_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.86, 'page_errors': []}
+api_calls_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.86, 'page_errors': []}
+character_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.85, 'page_errors': []}
+api_calls_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.86, 'page_errors': []}
+character_first {'presets_usable_s': 2.97, 'first_analysis_shown_s': 7.85, 'page_errors': []}
+{
+ "profile": "1.6 Mbit/s down, 750 kbit/s up, 150 ms latency, cold cache, 3 alternating loads each",
+ "on_disk": "api_calls_first",
+ "variants": {
+  "api_calls_first": {
+   "presets_usable_s": [
+    2.97,
+    2.97,
+    2.97
+   ],
+   "median_presets_usable_s": 2.97,
+   "median_first_analysis_shown_s": 7.86,
+   "page_errors": 0
+  },
+  "character_first": {
+   "presets_usable_s": [
+    2.97,
+    2.97,
+    2.97
+   ],
+   "median_presets_usable_s": 2.97,
+   "median_first_analysis_shown_s": 7.85,
+   "page_errors": 0
+  }
+ },
+ "median_gain_of_api_first_s": 0.0,
+ "conclusion": "no difference beyond 0.3 s: the request order does not matter at this link speed"
+}

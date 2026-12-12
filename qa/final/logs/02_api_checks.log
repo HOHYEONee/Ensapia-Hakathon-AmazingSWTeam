@@ -1,0 +1,29 @@
+PASS health is exactly {'status':'ok','mode':'model'} (the CI container assertion) :: {"status": "ok", "mode": "model"}
+PASS meta names the released model: logistic_interaction 2.0.0 (v2) :: {"name": "logistic_interaction", "version": "2.0.0", "release": "v2", "sha256": "065cdf3b6383af565de901f575a1a62227e57e96d960a67977e309356b5ae95e"}
+PASS six demo presets are served :: ["official", "rule_conflict", "similar", "tree_rule", "unknown", "wish_gap"]
+PASS every preset is analysed with eight persona distributions :: {"similar": {"status": 200, "score": 90, "assessment": "favorable", "official": "passed_on_inputs", "eligible": true, "personas": 8}, "wish_gap": {"status": 200, "score": 100, "assessment": "favorable", "official": "passed_on_inputs", "eligible": true, "personas": 8}, "tree_rule": {"status": 200, "score": 41, "assessment": "neutral", "official": "passed_on_inputs", "eligible": true, "personas": 8}, "rule_conflict": {"status": 200, "score": 0, "assessment": "unfavorable", "official": "passed_on_i
+PASS official-condition and required-rule presets: score 0, unfavorable, excluded from preference learning
+PASS preference feedback is offered exactly when the official checks passed and no required rule is broken :: {"similar": ["passed_on_inputs", true], "wish_gap": ["passed_on_inputs", true], "tree_rule": ["passed_on_inputs", true], "rule_conflict": ["passed_on_inputs", false], "unknown": ["unknown", false], "official": ["blocked", false]}
+PASS F-09 an evaluation time before the data snapshot is a 422 that says what to fix (was a 502) :: {"status": 422, "detail": "evaluated_at: 평가 시각(2026-11-01)이 아이템 데이터 기준일(2026-11-08)보다 앞서요. 기기의 날짜와 시간을 확인해 주세요."}
+PASS invalid inputs are rejected with 4xx and never reach the model (422, body over 256 KB -> 413) :: {"unknown item": 422, "empty object": 422, "text/plain": 422, "bad decision": 422, "oversized": 413}
+PASS accept feedback: observations 0 -> 1 and the eight weights change :: {"before": {"P1": 0.125, "P2": 0.125, "P3": 0.125, "P4": 0.125, "P5": 0.125, "P6": 0.125, "P7": 0.125, "P8": 0.125}, "after": {"P1": 0.1608319198192005, "P2": 0.13364081783669632, "P3": 0.10831972644994294, "P4": 0.12035888557875765, "P5": 0.1452521529474387, "P6": 0.12855693680849375, "P7": 0.11091115723567928, "P8": 0.09212840332379091}}
+PASS the same proposal cannot be counted twice :: "같은 교환 구성의 선호는 이미 기록했어요."
+PASS feedback on an older analysis is refused (stale token -> 422) :: {"detail": "이전 분석입니다. 현재 교환을 다시 분석해 주세요."}
+PASS reject feedback on a second proposal: observations 2
+PASS F-13 a blocked trade cannot train the preference state :: "공식 조건이 미확인되었거나 필수 조건에 어긋나므로 선호 학습에서는 제외해요."
+PASS reset returns to zero observations and uniform weights
+PASS one answer reorders the eight weights differently on different proposals (feature-dependent update) :: {"gains_most": {"accept": {"similar": "P1", "wish_gap": "P1", "tree_rule": "P1"}, "reject": {"similar": "P8", "wish_gap": "P3", "tree_rule": "P3"}}, "accept_orders": {"similar": ["P1", "P5", "P2", "P6", "P4", "P7", "P3", "P8"], "wish_gap": ["P1", "P7", "P4", "P5", "P8", "P6", "P2", "P3"], "tree_rule": ["P1", "P4", "P5", "P6", "P8", "P7", "P2", "P3"]}}
+PASS another browser session starts with zero observations and uniform weights
+PASS another browser session cannot use this session's token
+PASS F-19 result history is per browser session even when two sessions use the same trade ID :: {"a": 2, "b": 1}
+PASS F-19 the reaction is computed from the server's own analysis, not from a tampered client copy :: {"origin": "demo_simulated", "recorded_at": "2026-12-12T20:02:53.342460+00:00", "forwarded_to_personalization": false, "personalization_note": "교환 결과는 기록만 해요. 성향 학습은 별도의 본인 선호 입력으로 진행해요.", "analysis_source": "server_session"}
+PASS F-17 300 cookie-less analyses (more than the 256-session table) do not erase a session that holds feedback :: {"observations": 1, "flood_seconds": 71.62}
+PASS F-03 the reaction depends on the earlier assessment and the outcome (four distinct reactions; surprises are marked) :: {"wish_gap:favorable:completed": "이번 기록은 앞서 살펴본 가상 이용자 관점과 같은 방향이네요.", "wish_gap:favorable:rejected": "앗, 앞서 살펴본 가상 이용자 관점과 다른 결과네요. 실제 상대의 기준은 다를 수 있어요.", "wish_gap:favorable:pending": "공식 안내로는 상대 응답이 24시간 동안 없으면 요청이 자동으로 취소돼요.", "official:unfavorable:completed": "앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요.", "official:unfavorable:rejected": "교환 기준은 사람마다 달라서 이런 일은 자연스러워요. 원하시면 구성을 바꿔서 다시 살펴볼게요.", "official:unfavorable:pending": "공식 안내로는 상대 응답이 24시간 동안 없으면 요청이 자동으로 취소돼요."}
+PASS F-13 a completed trade that contradicted a confirmed condition is called out :: ["교환이 끝났다고 적어 뒀어요.", "이번에 어떤 점을 중요하게 보셨는지 기억해 두면 다음 제안을 살필 때 도움이 돼요.", "앞서 확인한 필수 조건과 다른 기록이에요. 게임의 실제 조건과 입력 정보를 다시 확인해 주세요."]
+PASS F-08 the receipt no longer says the personalisation module is missing; it says outcomes are only recorded :: "교환 결과는 기록만 해요. 성향 학습은 별도의 본인 선호 입력으로 진행해요."
+PASS security headers and cache policy are present :: {"page_csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", "page_cache": "no-cache", "script_cache": "no-cache", "api_cache": "no-store", "frame_cache": "public, max-age=86400", "nosniff": "nosniff", "frame_options": "DENY", "referrer": "same-origin"}
+PASS the session cookie is HttpOnly and SameSite=strict :: "HttpOnly; Max-Age=21600; Path=/; SameSite=strict"
+PASS analysis latency over HTTP stays interactive with v2 (median < 30 ms, P95 < 60 ms; v1 measured 6.27 / 6.93 ms) :: {"n": 200, "median_ms": 6.601, "p95_ms": 7.835, "max_ms": 10.009}
+PASS 200 concurrent analyses from 8 clients all succeed :: {"requests": 200, "non_200": 0, "seconds": 1.88, "requests_per_second": 106.2}
+
+27 passed, 0 failed -> qa\final\results\02_api_checks.json
