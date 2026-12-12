@@ -56,7 +56,8 @@ def _bundle(lines, catalog, day):
     for item_id, qty in sorted(counts.items()):
         item = catalog[item_id]
         if item["source_observed_date"] > day.isoformat():
-            raise ContractError("evaluated_at predates the catalog snapshot")
+            raise ContractError(f"evaluated_at: 평가 시각({day.isoformat()})이 아이템 데이터 기준일"
+                                f"({item['source_observed_date']})보다 앞서요. 기기의 날짜와 시간을 확인해 주세요.")
         result.append((item, qty))
     return result
 

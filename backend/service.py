@@ -23,7 +23,8 @@ CRITERIA_LABEL = {
     "initial_cost": "원래 가격", "purchase_limit": "구매 제한", "wish_count_trend": "위시 변화"}
 DECISION_LABEL = {"accept": "받아들이는 쪽", "reject": "사양하는 쪽", "abstain": "판단을 미루는 쪽"}
 MISSING_LABEL = {"counterparty_history": "상대의 과거 교환 이력", "counterparty.wishlist": "상대 위시리스트",
-                 "counterparty.rules": "상대 마이룰", "ml_model": "ML 모델 판단"}
+                 "counterparty.rules": "상대 마이룰", "ml_model": "ML 모델 판단",
+                 "personal_rules_unresolved": "자동으로 해석하지 못한 상대 마이룰", "wish_count": "위시 수 관측값"}
 
 
 class AnalysisError(RuntimeError):
@@ -52,6 +53,7 @@ class TradeService:
                                                  "analyzing": character.static_state("analyzing"),
                                                  "error": character.static_state("error")},
                 "contract_version": "1.1", "item_count": len(self.items),
+                "model": getattr(self.analyzer, "model", None),
                 "wish_observed_dates": observed,
                 "trade_mode": {"supported": "fixed_proposal",
                                "note": STATIC["policy.trade_mode"]["summary"]},
@@ -76,6 +78,8 @@ class TradeService:
 
         try:
             raw = self.analyzer.analyze(json.loads(json.dumps(trade_request)))
+        except ContractError:
+            raise  # the analyzer rejected the input itself (e.g. evaluated_at before the data snapshot): a 422, not an outage
         except Exception as exc:  # the model is a separate module; report, do not guess
             raise AnalysisError(f"analyzer failed: {type(exc).__name__}") from exc
         try:

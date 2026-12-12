@@ -1,7 +1,7 @@
 name: Release QA
 on:
   push:
-    branches: ['main', 'release/**', 'fix/final-qa']
+    branches: ['main', 'release/**', 'fix/final-qa', 'final/**']
   pull_request:
     branches: ['main']
 permissions:
@@ -28,6 +28,8 @@ jobs:
             sleep 1
           done
           python -c "import json; assert json.load(open('/tmp/health.json')) == {'status':'ok','mode':'model'}"
+          curl -fsS http://127.0.0.1:8765/api/meta > /tmp/meta.json
+          python -c "import json; m=json.load(open('/tmp/meta.json'))['model']; assert (m['release'],m['name'],m['version'])==('v2','logistic_interaction','2.0.0'), m"
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_release_smoke.py
       - if: always()
