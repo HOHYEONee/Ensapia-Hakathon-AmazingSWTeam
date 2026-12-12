@@ -101,3 +101,7 @@ inside the estimator. These thresholds are fixed experiment defaults.
 The submitted trained artifact was produced with the pinned ML dependencies
 below; use the same versions when loading it. The explicit SelectedModel
 wrapper avoids CatBoost incompatibility with recent sklearn Pipeline tags.
+
+## Explicit preference UI
+
+The Q6 analysis page includes a separate own-preference panel only when a compatible Analyzer is attached. Explicit 'I would choose / would not choose' feedback updates the reversed actor view, not the counterparty analysis. The browser receives an opaque HttpOnly SameSite cookie; server memory separates reported and demo modes. Only passed official checks with no confirmed mandatory conflicts are eligible. Repeated directional proposals are deduplicated. Sessions expire after six hours of inactivity or server restart; maximum 256 sessions and 200 observations per mode. This is single-process MVP state, not production account persistence. No automatic learning from ambiguous TradeResult status. Weights are mixture weights, not trade probabilities. Own wishlist is not collected in the current UI. User-side adaptation remains an unvalidated extrapolation from synthetic counterparty training.

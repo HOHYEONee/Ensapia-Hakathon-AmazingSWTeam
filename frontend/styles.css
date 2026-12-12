@@ -248,3 +248,9 @@ pre.json{background:#2a322c;color:#e9efe4;border-radius:12px;padding:12px;font-s
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
+
+/* Explicit own preference feedback, separated from outcome logging. */
+.pref-bars { display:grid; gap:.45rem; margin:1rem 0; }
+.pref-row { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr) 4.4rem; gap:.5rem; align-items:center; font-size:.85rem; }
+.pref-row progress { width:100%; height:.65rem; accent-color:#629478; }
+.pref-row span:last-child { text-align:right; font-variant-numeric:tabular-nums; }

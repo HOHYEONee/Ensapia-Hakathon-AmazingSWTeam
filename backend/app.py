@@ -4,7 +4,7 @@
 """
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -13,6 +13,7 @@ from contracts import ContractError
 from . import character
 from .presets import preset_list
 from .results import ResultRecorder
+from .preferences import PreferenceSessions, COOKIE, TTL
 from .service import AnalysisError, TradeService
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -23,6 +24,7 @@ def create_app(analyzer=None, recorder=None):
     service = TradeService(analyzer)
     recorder = recorder or ResultRecorder()
     app.state.service, app.state.recorder = service, recorder
+    preferences = PreferenceSessions(service)
 
     @app.exception_handler(ContractError)
     async def contract_error(_, exc):
@@ -42,7 +44,8 @@ def create_app(analyzer=None, recorder=None):
 
     @app.get("/api/meta")
     def meta():
-        return {**service.meta(), "personalization_connected": recorder.sink is not None}
+        return {**service.meta(), "personalization_connected": preferences.enabled or recorder.sink is not None,
+                "explicit_preference_feedback": preferences.enabled}
 
     @app.get("/api/items")
     def items():
@@ -53,8 +56,21 @@ def create_app(analyzer=None, recorder=None):
         return {"presets": preset_list(), "note": "시연용 합성 프로필입니다. 아이템은 실제 데이터셋의 100종입니다."}
 
     @app.post("/api/analyze")
-    def analyze(trade_request: dict = Body(...)):
-        return service.analyze(trade_request)
+    def analyze(request: Request, response: Response, trade_request: dict = Body(...)):
+        view = service.analyze(trade_request)
+        if preferences.enabled:
+            sid, personal = preferences.attach(request.cookies.get(COOKIE), view)
+            response.set_cookie(COOKIE, sid, max_age=TTL, httponly=True, samesite="strict",
+                                secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https")
+            view["personalization"] = personal
+        return view
+
+    @app.post("/api/preferences")
+    def preference_feedback(request: Request, payload: dict = Body(...)):
+        try:
+            return preferences.feedback(request.cookies.get(COOKIE), payload.get("token"), payload.get("decision"))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/results")
     def results(payload: dict = Body(...)):

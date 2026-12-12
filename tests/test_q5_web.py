@@ -68,3 +68,44 @@ class WebIntegrationTests(unittest.TestCase):
                             "trade_analysis":analysis,"trade_request":request})
                         self.assertEqual(receipt.status_code,200,receipt.text)
                         self.assertEqual(receipt.json()["character"]["state"],"result")
+
+                # Explicit own preference, separate from trade result and counterparty output.
+                preset = next(p for p in presets if p["id"]=="similar")
+                req = preset["trade_request"]
+                v = client.post("/api/analyze",json=req).json()
+                p = v["personalization"]
+                self.assertTrue(p["is_simulated"])
+                self.assertTrue(p["eligible"])
+                self.assertEqual(p["observations"],0)
+                self.assertAlmostEqual(sum(p["weights"].values()),1)
+                action={"token":p["token"],"decision":"accept"}
+                updated=client.post("/api/preferences",json=action).json()
+                self.assertTrue(updated["updated"])
+                self.assertEqual(updated["observations"],1)
+                duplicate=client.post("/api/preferences",json=action).json()
+                self.assertFalse(duplicate["updated"])
+                self.assertEqual(duplicate["observations"],1)
+                # New trade ID cannot bypass deduplication of the same proposal.
+                req["trade_id"]+="2"
+                latest=client.post("/api/analyze",json=req).json()["personalization"]
+                self.assertEqual(client.post("/api/preferences",json=action).status_code,422)
+                repeated=client.post("/api/preferences",json={"token":latest["token"],"decision":"reject"}).json()
+                self.assertFalse(repeated["updated"])
+                # No access across browser sessions.
+                with TestClient(client.app) as other:
+                    self.assertEqual(other.post("/api/preferences",json=action).status_code,422)
+                    self.assertEqual(other.post("/api/analyze",json=req).json()["personalization"]["observations"],0)
+                # Real reported and synthetic histories remain separate.
+                req["engine_request"]["profile_origin"]="user_reported"
+                real=client.post("/api/analyze",json=req).json()["personalization"]
+                self.assertFalse(real["is_simulated"])
+                self.assertEqual(real["observations"],0)
+                req["engine_request"]["profile_origin"]="synthetic"
+                demo=client.post("/api/analyze",json=req).json()["personalization"]
+                self.assertEqual(demo["observations"],1)
+                reset=client.post("/api/preferences",json={"token":demo["token"],"decision":"reset"}).json()
+                self.assertEqual(reset["observations"],0)
+                blocked=next(p for p in presets if p["id"]=="official")["trade_request"]
+                p=client.post("/api/analyze",json=blocked).json()["personalization"]
+                self.assertFalse(p["eligible"])
+                self.assertFalse(client.post("/api/preferences",json={"token":p["token"],"decision":"accept"}).json()["updated"])
