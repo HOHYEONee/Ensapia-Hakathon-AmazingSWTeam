@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e6">
+<title>리블리 교환 도우미 · 위대한솦웨팟</title>
+<meta name="description" content="교환 제안을 캐릭터와 함께 살펴보는 비공식 팬 프로젝트입니다. 최종 판단은 이용자가 합니다.">
+<link rel="icon" href="mascot/assets/frames/neutral.png">
+<link rel="stylesheet" href="mascot/mascot.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>교환 도우미</h1>
+      <p class="sub">리블리 아일랜드 교환 제안을 함께 살펴봐요 · 비공식 팬 프로젝트</p>
+    </div>
+    <button id="mode-badge" class="mode" type="button" aria-live="polite">연결 확인 중</button>
+  </div>
+</header>
+
+<div id="mode-notice" class="notice" hidden></div>
+
+<main class="layout">
+  <section class="buddy" id="buddy" aria-label="도우미 캐릭터">
+    <div class="buddy-card" data-state="greeting" id="buddy-card">
+      <div class="stage-wrap">
+        <div id="stage" aria-label="도우미 캐릭터"></div>
+        <span class="state-chip" id="state-chip">첫 인사</span>
+      </div>
+      <div class="bubble" id="bubble" aria-live="polite">
+        <div class="bubble-name" id="bubble-name">도우미</div>
+        <div class="bubble-lines" id="bubble-lines"><p>불러오는 중이에요…</p></div>
+        <div class="bubble-extra" id="bubble-extra"></div>
+      </div>
+      <div class="quick" id="quick" hidden></div>
+    </div>
+    <p class="principle">최종 판단은 언제나 이용자의 몫이에요. 위시 수는 가격이 아니고, 모르는 값은 추측하지 않아요.</p>
+  </section>
+
+  <section class="work">
+    <div class="card" id="preset-card">
+      <div class="card-head"><h2>시연용 프리셋</h2><span class="hint">누르면 입력을 채우고 바로 살펴봐요</span></div>
+      <div class="presets" id="presets"></div>
+      <p class="fine" id="preset-note"></p>
+    </div>
+
+    <form class="card" id="form" autocomplete="off">
+      <div class="card-head"><h2>교환 제안 입력</h2>
+        <button type="button" class="link" id="reset">처음부터</button></div>
+
+      <div class="sides">
+        <div class="side" data-side="give">
+          <div class="side-head"><h3>내가 줄 아이템</h3><button type="button" class="add" data-pick="give">+ 추가</button></div>
+          <div class="lines" id="lines-give"></div>
+        </div>
+        <div class="swap-mark" aria-hidden="true">⇄</div>
+        <div class="side" data-side="receive">
+          <div class="side-head"><h3>내가 받을 아이템</h3><button type="button" class="add" data-pick="receive">+ 추가</button></div>
+          <div class="lines" id="lines-receive"></div>
+        </div>
+      </div>
+
+      <fieldset class="block">
+        <legend>교환 방식</legend>
+        <div class="seg" role="group" aria-label="교환 방식">
+          <button type="button" class="seg-on" aria-pressed="true">아이템을 정한 제안</button>
+          <button type="button" id="free-mode" aria-pressed="false">자유 교환</button>
+        </div>
+        <p class="fine" id="mode-fine">지금은 주고받을 아이템이 정해진 제안만 살펴봐요.</p>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>상대 위시리스트 <span class="opt">선택</span></legend>
+        <div class="seg" data-tri="wishlist">
+          <button type="button" data-v="unknown">몰라요</button>
+          <button type="button" data-v="empty">비어 있어요</button>
+          <button type="button" data-v="list">직접 고를게요</button>
+        </div>
+        <div id="wishlist-box" hidden>
+          <div class="chips" id="wishlist-chips"></div>
+          <button type="button" class="add" data-pick="wishlist">+ 위시 아이템 추가</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>상대 마이룰 <span class="opt">선택</span></legend>
+        <div class="seg" data-tri="rules">
+          <button type="button" data-v="unknown">몰라요</button>
+          <button type="button" data-v="empty">없다고 했어요</button>
+          <button type="button" data-v="list">입력할게요</button>
+        </div>
+        <div id="rules-box" hidden>
+          <div class="rule" data-rule="same_rarity"><label><input type="checkbox"> 같은 희귀도끼리 교환</label>
+            <select aria-label="강도"><option value="required">필수</option><option value="preferred">선호</option></select></div>
+          <div class="rule" data-rule="same_quantity"><label><input type="checkbox"> 같은 수량끼리 교환</label>
+            <select aria-label="강도"><option value="required">필수</option><option value="preferred">선호</option></select></div>
+          <div class="rule" data-rule="wishlist_only"><label><input type="checkbox"> 위시리스트 아이템만 교환</label>
+            <select aria-label="강도"><option value="required">필수</option><option value="preferred">선호</option></select></div>
+          <div class="rule-col">
+            <div class="rule-title">받지 않는 아이템 <span class="opt">필수 조건으로 기록</span></div>
+            <div class="chips" id="forbid-chips"></div>
+            <button type="button" class="add" data-pick="forbid">+ 제외 아이템 추가</button>
+          </div>
+          <div class="rule-col">
+            <label class="rule-title" for="free-text">기타 자유 문구</label>
+            <div class="row">
+              <input id="free-text" type="text" maxlength="200" placeholder="예: 나무는 나무끼리만 교환해요">
+              <select id="free-strength" aria-label="강도"><option value="required">필수</option><option value="preferred">선호</option></select>
+            </div>
+            <p class="fine">자유 문구는 자동으로 해석하지 않고, 직접 확인할 항목으로 남겨요.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <details class="block official" id="official-input">
+        <summary>공식 교환 조건 정보 <span class="opt">선택 · 아는 만큼만</span></summary>
+        <p class="fine">비워 두면 ‘미확인’으로 남겨요. 게임 계정과 연동되지 않고, 입력한 값만 사용해요.</p>
+        <div class="grid2">
+          <label>친구 관계<select id="f-friends"><option value="">몰라요</option><option value="true">친구예요</option><option value="false">친구가 아니에요</option></select></label>
+          <label>요청 상태<select id="f-state"><option value="draft">아직 보내기 전</option><option value="awaiting_recipient">보내고 응답 대기 중</option><option value="responded">응답을 받았어요</option><option value="unknown">몰라요</option></select></label>
+          <label id="f-sent-wrap" hidden>요청을 보낸 시각<input id="f-sent" type="datetime-local"></label>
+        </div>
+        <h4>내 정보</h4>
+        <div class="grid2">
+          <label>호무 레벨<input id="u-level" type="number" min="0" max="10000" inputmode="numeric" placeholder="모름"></label>
+          <label>보유 GP<input id="u-gp" type="number" min="0" max="1000000000" inputmode="numeric" placeholder="모름"></label>
+          <label>인계 ID 등록<select id="u-transfer"><option value="">몰라요</option><option value="true">등록했어요</option><option value="false">안 했어요</option></select></label>
+        </div>
+        <div id="u-items" class="per-items"></div>
+        <h4>상대 정보 <span class="opt">대부분 알 수 없어요</span></h4>
+        <div class="grid2">
+          <label>호무 레벨<input id="c-level" type="number" min="0" max="10000" inputmode="numeric" placeholder="모름"></label>
+          <label>보유 GP<input id="c-gp" type="number" min="0" max="1000000000" inputmode="numeric" placeholder="모름"></label>
+          <label>인계 ID 등록<select id="c-transfer"><option value="">몰라요</option><option value="true">등록했어요</option><option value="false">안 했어요</option></select></label>
+        </div>
+        <div id="c-items" class="per-items"></div>
+      </details>
+
+      <div class="form-error" id="form-error" hidden></div>
+      <button class="primary" id="analyze" type="submit">도우미와 살펴보기</button>
+    </form>
+
+    <div id="results" class="results">
+      <div class="card empty" id="empty">
+        <p>아이템을 고르고 <b>도우미와 살펴보기</b>를 누르면, 규칙 확인과 아이템 비교, 근거를 여기에 정리해 드려요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>ENSAPIA AI 해커톤 · 위대한솦웨팟 · 비공식 팬 프로젝트이며 공식 서비스와 연동되지 않습니다.</p>
+  <p>아이템 데이터: Orca Games 위시 도감 공개 관측치(<span id="foot-observed">관측일 확인 중</span>). 공식 로고와 아이템 이미지는 사용하지 않습니다.</p>
+</footer>
+
+<div class="mini" id="mini" hidden>
+  <img src="mascot/assets/frames/neutral.png" alt="" width="44" height="58">
+  <button type="button" class="mini-text" id="mini-text" aria-label="도우미 말풍선으로 이동"></button>
+  <button type="button" class="mini-x" id="mini-x" aria-label="닫기">×</button>
+</div>
+
+<div class="sheet" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="picker-title">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="picker-title">아이템 고르기</h2><button type="button" class="link" id="picker-close">닫기</button></div>
+    <input id="picker-q" type="search" placeholder="이름, 카테고리, 획득 경로로 검색" aria-label="아이템 검색">
+    <div class="filters" id="picker-filters"></div>
+    <div class="picker-count" id="picker-count"></div>
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+</div>
+
+<script src="mascot/mascot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
