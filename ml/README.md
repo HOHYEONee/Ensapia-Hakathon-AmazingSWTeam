@@ -84,3 +84,16 @@ default counterparty view. User extrapolation is unvalidated. Q6 must connect
 the actor/session UI before claiming live personalization.
 
 Tests: `py -m unittest discover -s tests -v` with ML dependencies installed.
+
+## Feature selection experiment
+
+Run full training with `--feature-selection` to compare all 12 model/feature
+combinations on the same development folds before opening the holdout.
+The four modes are full, near-constant removal (mode frequency >=99.5%,
+including missingness), correlation pruning (abs Pearson >=0.98 with identical
+missingness), and RF importance (top 32 numeric features after near-constant
+removal). All preserve persona columns; ablation excludes those columns.
+Each selector is fitted only on fold training data and persisted inside the
+winning pipeline. The reported selected columns are from the development fit.
+The original feature vector is still supplied at inference; selection happens
+inside the estimator. These thresholds are fixed experiment defaults.

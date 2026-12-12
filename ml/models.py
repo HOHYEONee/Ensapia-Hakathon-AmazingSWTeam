@@ -8,6 +8,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .features import PERSONAS
+from .selection import ColumnSelector
 
 CLASSES = ("accept", "reject", "abstain")
 CANDIDATES = ("logistic", "random_forest", "catboost")
@@ -56,13 +57,15 @@ def estimator(name, seed, *, quick=False):
     raise ValueError(f"unknown model: {name}")
 
 
-def fit(name, x, y, seed, *, quick=False):
+def fit(name, x, y, seed, *, quick=False, selection="full", persona_count=8):
     # A very rare class can be confined to one group. Never invent its labels.
     if len(set(y)) < 2:
         model = DummyClassifier(strategy="prior")
         model.fit(np.nan_to_num(x, nan=0.0), y)
         return model
     model = estimator(name, seed, quick=quick)
+    if selection != "full":
+        model = make_pipeline(ColumnSelector(selection,persona_count,seed),model)
     model.fit(x, y)
     return model
 

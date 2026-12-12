@@ -18,6 +18,8 @@ from .data import load_rows
 from .features import FeatureExtractor, VERSION as FEATURE_VERSION, PERSONAS
 from .models import (CLASSES, CANDIDATES, MODEL_VERSION, feature_names, matrix, fit, probabilities)
 
+from .selection import MODES
+
 ROOT = Path(__file__).resolve().parent.parent
 SEED = 42
 
@@ -94,24 +96,25 @@ def metrics(y, p, personas=None):
     return result
 
 
-def evaluate_cv(name, x, y, folds, seed, *, quick=False):
+def evaluate_cv(name, x, y, folds, seed, *, quick=False, selection="full", persona_count=8):
     oof = np.zeros((len(y),len(CLASSES)))
     coverage = np.zeros(len(y), dtype=int)
     details = []
     for i,(tr,va) in enumerate(folds):
-        model = fit(name,x[tr],y[tr],seed+i,quick=quick)
+        model = fit(name,x[tr],y[tr],seed+i,quick=quick,selection=selection,persona_count=persona_count)
         oof[va] = probabilities(model,x[va])
         coverage[va] += 1
         details.append({"fold":i+1,"train_support":class_counts(y[tr]),
                         "validation_support":class_counts(y[va]),
                         "unlearned_classes":[c for c in CLASSES if c not in set(y[tr])],
+                        "selected_columns":int(len(model.steps[0][1].indices_)) if selection!="full" and hasattr(model,"steps") else x.shape[1],
                         "metrics":metrics(y[va],oof[va])})
     if not np.all(coverage==1):
         raise AssertionError("OOF coverage is not exactly once")
     return {"oof":metrics(y,oof),"folds":details}
 
 
-def train_rows(rows, seed=SEED, *, quick=False):
+def train_rows(rows, seed=SEED, *, quick=False, selection_modes=("full",)):
     xs = [r["x"] for r in rows]
     y = np.array([r["y"] for r in rows])
     groups = np.array([r["group_id"] for r in rows])
@@ -122,19 +125,21 @@ def train_rows(rows, seed=SEED, *, quick=False):
     folds = cv_splits(y[dev],groups[dev],seed)
     names = feature_names(xs[0])
     x = matrix(xs,names)
-    # Only development OOF metrics select the winner.
-    scores = {name:evaluate_cv(name,x[dev],y[dev],folds,seed,quick=quick)
-              for name in CANDIDATES}
-    winner = min(CANDIDATES,key=lambda name:(-scores[name]["oof"]["macro_f1"],
-                                            scores[name]["oof"]["log_loss"]))
-    model = fit(winner,x[dev],y[dev],seed,quick=quick)
-    test_metrics = metrics(y[test],probabilities(model,x[test]),personas[test])
-    # Same selected algorithm, identical groups and folds, remove persona only.
-    no_names = feature_names(xs[0],include_persona=False)
-    no_x = matrix(xs,no_names)
-    no_cv = evaluate_cv(winner,no_x[dev],y[dev],folds,seed,quick=quick)
-    no_model = fit(winner,no_x[dev],y[dev],seed,quick=quick)
-    no_test = metrics(y[test],probabilities(no_model,no_x[test]),personas[test])
+    # Same grouped folds for every combination; selectors fit on fold training data only.
+    experiments = {mode:{name:evaluate_cv(name,x[dev],y[dev],folds,seed,quick=quick,selection=mode)
+                         for name in CANDIDATES} for mode in selection_modes}
+    mode,winner = min(((mode,name) for mode in selection_modes for name in CANDIDATES),
+                     key=lambda pair:(-experiments[pair[0]][pair[1]]["oof"]["macro_f1"],
+                                      experiments[pair[0]][pair[1]]["oof"]["log_loss"]))
+    scores=experiments[mode]
+    model=fit(winner,x[dev],y[dev],seed,quick=quick,selection=mode)
+    selected_columns=[names[i] for i in model.steps[0][1].indices_] if mode!="full" else names
+    test_metrics=metrics(y[test],probabilities(model,x[test]),personas[test])
+    no_names=feature_names(xs[0],include_persona=False)
+    no_x=matrix(xs,no_names)
+    no_cv=evaluate_cv(winner,no_x[dev],y[dev],folds,seed,quick=quick,selection=mode,persona_count=0)
+    no_model=fit(winner,no_x[dev],y[dev],seed,quick=quick,selection=mode,persona_count=0)
+    no_test=metrics(y[test],probabilities(no_model,no_x[test]),personas[test])
     report = {"seed":seed,"rows":len(rows),"scenario_count":len({r["scenario_id"] for r in rows}),
               "group_count":len(set(groups)),"label_support":class_counts(y),
               "label_group_support":{c:len(set(groups[y==c])) for c in CLASSES},
@@ -143,7 +148,8 @@ def train_rows(rows, seed=SEED, *, quick=False):
                        "dev_support":class_counts(y[dev]),"test_support":class_counts(y[test]),
                        "cv_groups":[{"train":sorted(set(groups[dev][tr])),
                                      "validation":sorted(set(groups[dev][va]))} for tr,va in folds]},
-              "cv":scores,"selected_model":winner,"holdout":test_metrics,
+              "cv":scores,"feature_selection_experiments":experiments,"selected_model":winner,
+              "selected_feature_mode":mode,"selected_feature_columns":selected_columns,"holdout":test_metrics,
               "persona_ablation":{"model":winner,"without_persona_cv":no_cv,"without_persona_holdout":no_test,
                                    "holdout_macro_f1_delta":test_metrics["macro_f1"]-no_test["macro_f1"]},
               "feature_columns":names,
@@ -153,7 +159,7 @@ def train_rows(rows, seed=SEED, *, quick=False):
                              "Class distributions are uncalibrated model outputs, not actual acceptance probabilities.",
                              "The saved estimator uses development groups only; held-out labels never fit it.",
                              "Persona ablation measures predictive contribution on these synthetic labels only."]}
-    artifact = {"model":model,"model_name":winner,"columns":names,
+    artifact = {"model":model,"model_name":winner,"columns":names,"feature_selection":mode,
                 "feature_version":FEATURE_VERSION,"model_version":MODEL_VERSION,
                 "classes":list(CLASSES),"trained_classes":[str(c) for c in model.classes_],
                 "sklearn_version":sklearn.__version__}
@@ -177,6 +183,7 @@ def main(argv=None):
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--pilot",action="store_true",help="permit a complete 8-persona subset; not a final model")
     p.add_argument("--seed",type=int,default=SEED)
+    p.add_argument("--feature-selection",action="store_true",help="compare all four fold-local feature sets")
     args = p.parse_args(argv)
     args.out.mkdir(parents=True,exist_ok=True)
     if any((args.out/name).exists() for name in ("model.joblib","report.json")):
@@ -185,7 +192,7 @@ def main(argv=None):
     rows = load_rows(args.scenarios,args.labels,allow_partial=args.pilot,extractor=ex)
     if not args.pilot and len(rows)!=2400:
         p.error("final mode requires 300 scenarios and 2400 labels; use --pilot for subsets")
-    artifact,report = train_rows(rows,args.seed)
+    artifact,report = train_rows(rows,args.seed,selection_modes=MODES if args.feature_selection else ("full",))
     import catboost
     provenance = {"mode":"pilot" if args.pilot else "full",
                   "scenario_sha256":digest(args.scenarios),"labels_sha256":digest(args.labels),
@@ -200,7 +207,9 @@ def main(argv=None):
     _write(args.out/"report.json",lambda path:path.write_text(
         json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8"))
     print(json.dumps({"selected_model":report["selected_model"],"label_support":report["label_support"],
-                      "cv_macro_f1":{k:v["oof"]["macro_f1"] for k,v in report["cv"].items()},
+                      "selected_feature_mode":report["selected_feature_mode"],
+                      "selected_feature_count":len(report["selected_feature_columns"]),
+                      "cv_macro_f1":{mode:{k:v["oof"]["macro_f1"] for k,v in scores.items()} for mode,scores in report["feature_selection_experiments"].items()},
                       "holdout":{k:report["holdout"][k] for k in ("macro_f1","balanced_accuracy","log_loss","support")},
                       "persona_ablation_delta":report["persona_ablation"]["holdout_macro_f1_delta"],
                       "output":str(args.out)},ensure_ascii=False,indent=2))
