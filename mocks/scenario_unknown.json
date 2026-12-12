@@ -1,0 +1,67 @@
+{
+  "scenario_id": "S003",
+  "group_id": "b9d7b51286fdec2ce292d24e2bbe9310ad1880e2e2ece659658218d7292855c7",
+  "is_synthetic": true,
+  "tags": [
+    "1:1",
+    "wishlist_match",
+    "tradeability_unknown"
+  ],
+  "engine_request": {
+    "proposal": {
+      "give": [
+        {
+          "item_id": "island_tree/00229",
+          "quantity": 1
+        }
+      ],
+      "receive": [
+        {
+          "item_id": "hom_hair_set/00853",
+          "quantity": 1
+        }
+      ]
+    },
+    "user": {
+      "hom_level": 12,
+      "transfer_id_registered": true,
+      "gp_balance": 150,
+      "inventory": {
+        "island_tree/00229": 2
+      },
+      "tradeability": null,
+      "wishlist": [
+        "hom_hair_set/00853"
+      ]
+    },
+    "counterparty": {
+      "hom_level": 32,
+      "transfer_id_registered": true,
+      "gp_balance": 240,
+      "inventory": {
+        "hom_hair_set/00853": 2
+      },
+      "tradeability": {
+        "hom_hair_set/00853": true
+      },
+      "wishlist": [
+        "island_tree/00229"
+      ],
+      "rules": [
+        {
+          "id": "r1",
+          "kind": "same_rarity",
+          "strength": "preferred",
+          "profile_text": "동일 희귀도 교환 선호"
+        }
+      ]
+    },
+    "profile_origin": "synthetic",
+    "are_friends": true,
+    "evaluated_at": "2026-12-12T19:00:00+09:00",
+    "request_state": "draft",
+    "explanation_mode": "template"
+  },
+  "counterparty_rules_text": "동일 희귀도 교환 선호",
+  "counterparty_history": null
+}

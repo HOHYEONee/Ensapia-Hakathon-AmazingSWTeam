@@ -1,19 +1,7 @@
-"""Generate unlabeled TradeScenario v1.1 records from the real item dataset.
+"""Q1 balanced scenario generator; adapted from upstream commit 3c05a238fb68e161313cd9f41402774827d38f0f.
 
-Outputs (default directory: scenarios/):
-  scenarios.jsonl         normal trades that satisfy every official condition (prefix-stable)
-  sample_scenarios.jsonl  the first 20 normal trades (pilot)
-  edge_scenarios.jsonl    official rule violations and unresolved (null) inputs, kept apart
-  scenario_schema.json    whole-record JSON Schema (envelope + embedded engine request schema)
-
-No accept / reject / hold label, persona or answer is produced. Tags are for sampling only.
-
-Usage (repository root):
-  python3 scenarios/scenario_generator.py                    # 300 normal + 60 edge
-  python3 scenarios/scenario_generator.py --count 100 --out /tmp/s100
-  python3 scenarios/scenario_report.py                       # distribution report
-
-The first N normal records are identical for any --count >= N with the same seed and dataset.
+Produces the shared v1.1 envelope; no baseline engine or duplicate schema.
+See README for the original data migration and generation commands.
 """
 
 import argparse
@@ -24,18 +12,89 @@ import random
 import sys
 from collections import Counter
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT))
 
-from exchange_engine.catalog import load_catalog  # noqa: E402
-from exchange_engine.comparison import sale_state  # noqa: E402
-from exchange_engine.contract import SCHEMAS, timestamp, validate, validate_request  # noqa: E402
-from exchange_engine.rules import personal_predicate  # noqa: E402
+from contracts import ContractValidator, ContractError, canonical_group_id
+from contracts.validation import read_jsonl
 
-GENERATOR_VERSION = "2.0.0"
-SCHEMA_VERSION = "trade_scenario/1.1"
+KST = timezone(timedelta(hours=9))
+ROUTES = {"regular_gacha": "gacha", "limited_bazaar_nuts": "limited",
+          "yami_shop": "yami", "free_promo": "gift"}
+SALE = {"on_sale": "on_sale", "ended_under_1y": "ended",
+        "ended_over_1y": "ended", "non_standard_period": "not_applicable"}
+
+
+def timestamp(value):
+    moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if moment.tzinfo is None:
+        raise ValueError("evaluation timestamp needs a timezone")
+    return moment
+
+
+def sale_state(item, moment):
+    day = moment.astimezone(KST).date().isoformat()
+    if item["sale_status"] == "not_applicable":
+        return "not_applicable"
+    start, end = item["sale_start_on"], item["sale_end_on"]
+    if start and end:
+        return "upcoming" if day < start else "on_sale" if day <= end else "ended"
+    return item["sale_status"] if item["reference_date"] == day else None
+
+
+def load_catalog(path):
+    """Small sampling-only projection; the real catalog stays in dataset/items.json."""
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {r["item_id"]: {
+        "item_id": r["item_id"], "rarity": r["rarity"], "category_key": r["category_key"],
+        "wish_count": r["wish_count_current"], "wish_observed_on": r["wish_observed_date"],
+        "acquisition_route": ROUTES[r["acquisition_channel"]], "sale_status": SALE[r["sale_status"]],
+        "sale_start_on": r["sale_start_date"], "sale_end_on": r["sale_end_date"],
+        "reference_date": r["reference_date_for_calculations"],
+    } for r in rows}
+
+
+def personal_predicate(rule, profile, give, receive, moment):
+    """Q1 sampling classification only; not a Q2 judgment or a label."""
+    kind, value = rule["kind"], rule.get("value")
+    qty = lambda side: sum(x["quantity"] for x in side)
+    if kind == "same_quantity":
+        return qty(give) == qty(receive)
+    if kind == "same_rarity":
+        def rarity(side):
+            counts = Counter()
+            for line in side:
+                if line["item"]["rarity"] is None:
+                    return None
+                counts[line["item"]["rarity"]] += line["quantity"]
+            return counts
+        a, b = rarity(give), rarity(receive)
+        return None if a is None or b is None else a == b
+    if kind == "wishlist_only":
+        wl = profile.get("wishlist")
+        return None if wl is None else all(x["item_id"] in wl for x in give)
+    if kind == "max_wish_gap":
+        if qty(give) != 1 or qty(receive) != 1:
+            return None
+        a, b = give[0]["item"], receive[0]["item"]
+        if (a["wish_count"] is None or b["wish_count"] is None
+                or not a["wish_observed_on"] or a["wish_observed_on"] != b["wish_observed_on"]
+                or a["wish_observed_on"] > moment.astimezone(KST).date().isoformat()):
+            return None
+        return abs(a["wish_count"] - b["wish_count"]) <= value
+    if kind in ("received_sale_status", "received_acquisition_route"):
+        vals = [sale_state(x["item"], moment) if kind == "received_sale_status"
+                else x["item"]["acquisition_route"] for x in give]
+        return False if any(v is not None and v != value for v in vals) else None if None in vals else True
+    if kind == "forbid_received_item":
+        return all(x["item_id"] != value for x in give)
+    return None
+
+
+GENERATOR_VERSION = "2.1.0"
 DEFAULT_DATASET = ROOT / "dataset" / "items.json"
 DEFAULT_EVALUATED_AT = "2026-11-08T12:00:00+09:00"  # = wish observation date of items.json
 DEFAULT_SEED = 20261108
@@ -193,17 +252,9 @@ def shape_of(give, receive):
     return "1:1" if a == b == 1 else "1:N" if a == 1 else "N:1" if b == 1 else "N:M"
 
 
-def canonical(side):
-    acc = Counter()
-    for i, q in side:
-        acc[i] += q
-    return tuple(sorted(acc.items()))
-
-
 def group_key(give, receive):
-    """Same value for duplicates and for the direction-swapped version of one item combination."""
-    raw = json.dumps(sorted((canonical(give), canonical(receive))), separators=(",", ":"))
-    return "g-" + hashlib.sha1(raw.encode()).hexdigest()[:12]
+    return canonical_group_id({key: [{"item_id": i, "quantity": q} for i, q in side]
+                               for key, side in (("give", give), ("receive", receive))})
 
 
 def composition_tags(items, give, receive):
@@ -347,7 +398,7 @@ def finish_rules(rng, chosen):
 
 
 def make_rules(rng, items, give, receive, wishlist, state, counterparty, moment, strength_hint):
-    """0-2 local rules whose combined status equals `state` under the engine's own predicates."""
+    """0-2 local rules whose combined status equals `state` under sampling predicates."""
     if state == "none":
         return []
     gl, rl = engine_lines(items, give), engine_lines(items, receive)
@@ -507,7 +558,7 @@ class Balancer:
                 continue
             delta += self.w[key] * (2 * (self.count[key] - n1 * share) + 1)
         unused = sum(1 for i in set(item_ids) if self.item_use[i] == 0)
-        delta -= 6.0 * unused + 1.5 * sum(1 / (1 + self.item_use[i]) for i in set(item_ids)) / len(set(item_ids))
+        delta -= 6.0 * unused + 1.5 * sum(1 / (1 + self.item_use[i]) for i in sorted(set(item_ids))) / len(set(item_ids))
         return delta
 
     def add(self, keys, item_ids):
@@ -677,122 +728,128 @@ def edge_set(seed, items, moment, evaluated_at, n_violation=30, n_unknown=30):
 
 # ------------------------------------------------------------------ output
 
-def record(cand, scenario_id, provenance, track="valid", detail=None, pair_of=None):
+def record(cand, scenario_id, track="valid", detail=None, pair_of=None):
+    """One canonical v1.1 scenario; tags are for sampling/reporting only."""
     tags = {k: v for k, v in cand["tags"].items() if not k.startswith("_")}
-    tags["track"], tags["track_detail"] = track, detail
-    return {
-        "schema_version": SCHEMA_VERSION, "scenario_id": scenario_id, "group_id": cand["group_id"],
-        "orientation": cand["orientation"], "pair_of": pair_of, "track": track, "track_detail": detail,
-        "request": cand["request"], "tags": tags, "history": None, "provenance": provenance,
-    }
+    tags.update(track=track, track_detail=detail, orientation=cand["orientation"], pair_of=pair_of)
+    flat = sorted(f"{k}={x}" for k, v in tags.items() if v is not None
+                  for x in (v if isinstance(v, list) else [v]))
+    request = cand["request"]
+    rules = request["counterparty"]["rules"]
+    text = None if rules is None else "\n".join(r["profile_text"] for r in rules if r.get("profile_text"))
+    return {"scenario_id": scenario_id, "group_id": group_key(cand["give"], cand["receive"]),
+            "is_synthetic": True, "engine_request": request, "tags": flat,
+            "counterparty_rules_text": text, "counterparty_history": None}
 
 
 def generate(count=300, seed=DEFAULT_SEED, dataset=DEFAULT_DATASET, evaluated_at=DEFAULT_EVALUATED_AT,
              n_violation=30, n_unknown=30):
     moment = timestamp(evaluated_at)
     items = Items(dataset, moment)
-    provenance = {"generator": "scenarios/scenario_generator.py", "generator_version": GENERATOR_VERSION,
-                  "seed": seed, "evaluated_at": evaluated_at, "item_dataset": "dataset/items.json",
-                  "item_dataset_sha256": sha256_bytes(items.raw_bytes), "profiles": "synthetic"}
-    normal = [record(c, f"S{c['scenario_no']:04d}", provenance,
+    normal = [record(c, f"S{c['scenario_no']:04d}",
                      pair_of=f"S{c['pair_of']:04d}" if c["pair_of"] else None)
               for c in order_normal(count, seed, items, moment, evaluated_at)]
-    edges = [record(c, f"E{n:04d}", provenance, c["track"], c["track_detail"])
+    edges = [record(c, f"E{n:04d}", c["track"], c["track_detail"])
              for n, c in enumerate(edge_set(seed, items, moment, evaluated_at, n_violation, n_unknown), 1)]
     return normal, edges, items
 
 
-def scenario_schema():
-    request = copy.deepcopy(SCHEMAS["request"])
-    defs = request.pop("$defs")
-    request.pop("$schema", None)
-    tag_props = {
-        "shape": {"type": "string", "enum": list(SHAPES)},
-        "give_units": {"type": "integer", "minimum": 1}, "receive_units": {"type": "integer", "minimum": 1},
-        "rarity_relation": {"type": "string", "enum": ["same_composition", "same_rarity_diff_quantity", "different"]},
-        "wish_relation": {"type": "string", "enum": list(WISH_RELATIONS)},
-        "wish_direction": {"type": "string", "enum": ["even", "give_higher", "receive_higher"]},
-        "route_relation": {"type": "string", "enum": ["same", "different", "mixed"]},
-        "sale_relation": {"type": "string", "enum": ["both_on_sale", "both_ended", "on_sale_vs_ended",
-                                                     "non_period_only", "with_non_period"]},
-        "tree_mix": {"type": "string", "enum": ["tree_only", "general_only", "tree_and_general"]},
-        "bundle_pattern": {"type": "string", "enum": ["none", "low_bundle_vs_high_single"]},
-        "boundary": {"type": "array", "items": {"type": "string", "enum": list(BOUNDARY_TAGS)}, "uniqueItems": True},
-        "wishlist_state": {"type": "string", "enum": list(WISHLIST_STATES)},
-        "rule_status": {"type": "string", "enum": list(RULE_STATES)},
-        "rule_kinds": {"type": "array", "items": {"type": "string", "enum": list(RULE_KINDS)}, "uniqueItems": True},
-        "rule_strengths": {"type": "array", "items": {"type": "string", "enum": ["required", "preferred"]}, "uniqueItems": True},
-        "track": {"type": "string", "enum": ["valid", "official_violation", "official_unknown"]},
-        "track_detail": {"type": ["string", "null"], "enum": [None, *VIOLATIONS, *UNKNOWNS]},
-    }
-    defs["scenario_tags"] = {"type": "object", "description": "Sampling metadata only. Never a persona or an answer.",
-                             "properties": tag_props, "required": list(tag_props), "additionalProperties": False}
-    props = {
-        "schema_version": {"type": "string", "enum": [SCHEMA_VERSION]},
-        "scenario_id": {"type": "string", "pattern": "^[SE]\\d{4}$"},
-        "group_id": {"type": "string", "pattern": "^g-[0-9a-f]{12}$"},
-        "orientation": {"type": "string", "enum": ["base", "reversed"]},
-        "pair_of": {"type": ["string", "null"], "pattern": "^S\\d{4}$"},
-        "track": {"type": "string", "enum": ["valid", "official_violation", "official_unknown"]},
-        "track_detail": {"type": ["string", "null"], "enum": [None, *VIOLATIONS, *UNKNOWNS]},
-        "request": request,
-        "tags": {"$ref": "#/$defs/scenario_tags"},
-        "history": {"type": "null"},
-        "provenance": {"type": "object", "properties": {
-            "generator": {"type": "string"}, "generator_version": {"type": "string"}, "seed": {"type": "integer"},
-            "evaluated_at": {"type": "string", "format": "date-time"}, "item_dataset": {"type": "string"},
-            "item_dataset_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-            "profiles": {"type": "string", "enum": ["synthetic"]}},
-            "required": ["generator", "generator_version", "seed", "evaluated_at", "item_dataset",
-                         "item_dataset_sha256", "profiles"], "additionalProperties": False},
-    }
-    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "TradeScenario v1.1 (envelope + engine request v1)",
-            "description": "One unlabeled trade situation. history is reserved for later and is null for now.",
-            "type": "object", "properties": props, "required": list(props), "additionalProperties": False,
-            "$defs": defs}
+def tag_value(record, key):
+    prefix = key + "="
+    return next((v[len(prefix):] for v in record["tags"] if v.startswith(prefix)), None)
 
 
-def check(records, items, schema):
-    """Problems list; empty means every record is valid."""
+def official_status(request):
+    """Q1-only eligibility classification; official rules never run in Q2."""
+    checks = [request.get("are_friends")]
+    proposal = request["proposal"]
+    totals = [sum(l["quantity"] for l in proposal[k]) for k in ("give", "receive")]
+    checks.append(False if max(totals) > ITEM_LIMIT else True if sum(totals) <= ITEM_LIMIT else None)
+    for scope, side, total in (("user", "give", totals[0]), ("counterparty", "receive", totals[1])):
+        profile = request.get(scope) or {}
+        level, gp = profile.get("hom_level"), profile.get("gp_balance")
+        checks.extend([None if level is None else level >= MIN_LEVEL,
+                       profile.get("transfer_id_registered"),
+                       None if gp is None else gp >= POSTAGE_GP * total])
+        counts = Counter()
+        for line in proposal[side]:
+            counts[line["item_id"]] += line["quantity"]
+        for item, quantity in counts.items():
+            held = (profile.get("inventory") or {}).get(item)
+            checks.extend([None if held is None else held >= quantity + 1,
+                           (profile.get("tradeability") or {}).get(item)])
+    state = request.get("request_state", "draft")
+    if state == "awaiting_recipient":
+        sent = request.get("requested_at")
+        checks.append(None if sent is None else timestamp(request["evaluated_at"]) - timestamp(sent) < timedelta(hours=24))
+    elif state == "unknown":
+        checks.append(None)
+    return "official_violation" if False in checks else "official_unknown" if None in checks else "valid"
+
+
+def check(records, items):
+    """Validate all records against the one shared contract, then Q1 tracks and tags."""
+    validator = ContractValidator(catalog_path=items.path)
     problems = []
+    seen = set()
     for rec in records:
-        sid = rec["scenario_id"]
+        sid = rec.get("scenario_id", "?")
         try:
-            validate(rec, schema)
-            validate_request(rec["request"])
-        except Exception as exc:  # noqa: BLE001
-            problems.append(f"{sid}: {getattr(exc, 'path', '$')} {exc}")
+            validator.validate("trade_scenario", rec)
+            if sid in seen:
+                raise ContractError("duplicate scenario_id")
+            seen.add(sid)
+        except ContractError as exc:
+            problems.append(f"{sid}: {exc}")
             continue
-        req, p = rec["request"], rec["request"]["proposal"]
-        give = {x["item_id"] for x in p["give"]}
-        recv = {x["item_id"] for x in p["receive"]}
-        if not (give | recv) <= set(items.catalog):
-            problems.append(f"{sid}: unknown item_id")
-        if give & recv:
-            problems.append(f"{sid}: same item on both sides")
+        req = rec["engine_request"]
+        track = tag_value(rec, "track")
+        if official_status(req) != track:
+            problems.append(f"{sid}: official track mismatch")
+        if track != "valid":
+            continue
         cp = req["counterparty"]
-        banned = {r["value"] for r in cp["rules"] or [] if r["kind"] == "forbid_received_item"}
-        if rec["track"] == "valid" and banned & set(cp["wishlist"] or []):
-            problems.append(f"{sid}: banned item is also on the counterparty wishlist")
-        if rec["track"] == "valid":
-            if req["are_friends"] is not True or sum(x["quantity"] for x in p["give"] + p["receive"]) > ITEM_LIMIT:
-                problems.append(f"{sid}: friends / 8-item limit")
-            for side, prof in ((p["give"], req["user"]), (p["receive"], cp)):
-                if prof["hom_level"] < MIN_LEVEL or prof["transfer_id_registered"] is not True:
-                    problems.append(f"{sid}: level / transfer ID")
-                if prof["gp_balance"] < POSTAGE_GP * sum(x["quantity"] for x in side):
-                    problems.append(f"{sid}: GP")
-                for x in side:
-                    if prof["inventory"].get(x["item_id"], 0) < x["quantity"] + 1:
-                        problems.append(f"{sid}: holding below quantity + 1")
-                    if prof["tradeability"].get(x["item_id"]) is not True:
-                        problems.append(f"{sid}: tradeability")
-            if not isinstance(req["user"]["wishlist"], list):
-                problems.append(f"{sid}: user wishlist missing")
-        if len(cp["rules"] or []) > 2:
-            problems.append(f"{sid}: more than two local rules")
+        rules = cp["rules"]
+        banned = {r["value"] for r in rules or [] if r["kind"] == "forbid_received_item"}
+        if banned & set(cp["wishlist"] or []):
+            problems.append(f"{sid}: forbidden item also in wishlist")
+        if len(rules or []) > 2:
+            problems.append(f"{sid}: too many local rules")
+        if not isinstance(req["user"]["wishlist"], list):
+            problems.append(f"{sid}: user wishlist missing")
+        p = req["proposal"]
+        gl, rl = (engine_lines(items, [[x["item_id"], x["quantity"]] for x in p[k]])
+                  for k in ("give", "receive"))
+        states = [personal_predicate(rule, cp, gl, rl, items.moment) for rule in rules or []]
+        actual = ("unknown" if rules is None else "none" if not rules else
+                  "violated" if False in states else "unknown" if None in states else "satisfied")
+        if actual != tag_value(rec, "rule_status"):
+            problems.append(f"{sid}: sampling rule tag mismatch")
     return problems
+
+
+def make_report(normal, edges, items, seed, evaluated_at, digests):
+    dimensions = ("shape", "wishlist_state", "rule_status", "wish_relation",
+                  "wish_direction", "rarity_relation", "route_relation", "sale_relation",
+                  "tree_mix", "bundle_pattern")
+    prefixes = sorted(set(n for n in (20, 100, len(normal)) if n <= len(normal)))
+    ids = lambda records: {x["item_id"] for r in records for key in ("give", "receive")
+                            for x in r["engine_request"]["proposal"][key]}
+    return {
+        "generator_version": GENERATOR_VERSION, "seed": seed, "evaluated_at": evaluated_at,
+        "item_dataset_sha256": sha256_bytes(items.raw_bytes),
+        "files": {name: {"records": n, "sha256": digests[name]} for name, n in
+                  (("scenarios.jsonl", len(normal)), ("sample_scenarios.jsonl", min(PILOT, len(normal))),
+                   ("edge_scenarios.jsonl", len(edges)))},
+        "distribution_by_prefix": {key: {str(n): dict(Counter(tag_value(r, key) for r in normal[:n]))
+                                         for n in prefixes} for key in dimensions},
+        "items": {"catalog": len(items.ids), "used": len(ids(normal)),
+                  "used_in_first_100": len(ids(normal[:100]))},
+        "groups": len({r["group_id"] for r in normal}),
+        "reversed_pairs": sum(tag_value(r, "orientation") == "reversed" for r in normal),
+        "edge_track_detail": dict(Counter(tag_value(r, "track_detail") for r in edges)),
+        "labels_included": False,
+    }
 
 
 def write_jsonl(records, path):
@@ -814,19 +871,19 @@ def main(argv=None):
 
     normal, edges, items = generate(args.count, args.seed, args.dataset, args.evaluated_at,
                                     args.violations, args.unknowns)
-    schema = scenario_schema()
-    problems = check(normal + edges, items, schema)
+    problems = check(normal + edges, items)
     if problems:
         print("\n".join(problems[:30]), file=sys.stderr)
         raise SystemExit(f"{len(problems)} invalid records")
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "scenario_schema.json").write_text(
-        json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     digests = {
         "scenarios.jsonl": write_jsonl(normal, args.out / "scenarios.jsonl"),
         "sample_scenarios.jsonl": write_jsonl(normal[:PILOT], args.out / "sample_scenarios.jsonl"),
         "edge_scenarios.jsonl": write_jsonl(edges, args.out / "edge_scenarios.jsonl"),
     }
+    report = make_report(normal, edges, items, args.seed, args.evaluated_at, digests)
+    (args.out / "scenario_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for name, digest in digests.items():
         print(f"{name}: sha256 {digest}")
     print(f"{len(normal)} normal, {len(edges)} edge scenarios -> {args.out}")

@@ -1,0 +1,16 @@
+{
+  "trade_id": "trade_001",
+  "suitability_score": 20,
+  "assessment": "unfavorable",
+  "confidence": "low",
+  "positive_factors": [],
+  "negative_factors": [
+    "상대 선호와 불일치"
+  ],
+  "rule_conflicts": [],
+  "risk_level": "medium",
+  "suggestion": "교환 조건을 다시 확인해 보세요.",
+  "missing_information": [
+    "counterparty_history"
+  ]
+}

@@ -1,0 +1,144 @@
+[
+  {
+    "persona_id": "P1",
+    "name": "희귀도 우선형",
+    "primary_criteria": [
+      "rarity",
+      "quantity"
+    ],
+    "secondary_criteria": [
+      "wish_count",
+      "acquisition_channel"
+    ],
+    "decision_policy": "평소에는 희귀도별 수량 구성을 중요하게 여긴다. 비슷하거나 유리한 구성이 매력적이지만, 희귀도가 불리해도 원하는 품목, 높은 수요, 획득 조건, 교환 구성 자체의 매력에 따라 기꺼이 받아들일 수 있다. 고정 환산비는 없다.",
+    "exceptions": [
+      "위시와 획득 조건은 동점 해소에 한정하지 않고 희귀도 차이를 넘어서는 동기가 될 수 있다.",
+      "희귀도가 유리하더라도 내가 내주는 아이템을 더 보존하고 싶다면 거절할 수 있다. 단, 개인 취향의 구체적 사실은 지어내지 않는다."
+    ]
+  },
+  {
+    "persona_id": "P2",
+    "name": "위시 카운트 우선형",
+    "primary_criteria": [
+      "wish_count",
+      "wish_percentile_in_rarity"
+    ],
+    "secondary_criteria": [
+      "rarity",
+      "acquisition_channel"
+    ],
+    "decision_policy": "평소 위시 수와 희귀도 내 백분위를 수요 단서로 눈여겨본다. 높은 위시가 매력적이지만 수요가 낮아도 원하는 아이템이나 획득 경로, 희귀도 구성 등이 더 중요하게 느껴질 수 있다. 묶음의 합계와 개별 품질을 구분하되 숫자만으로 결정하지 않는다.",
+    "exceptions": [
+      "위시 정보가 부족해도 다른 근거로 판단할 수 있다.",
+      "위시가 높더라도 다른 교환 조건 때문에 거절할 수 있다."
+    ]
+  },
+  {
+    "persona_id": "P3",
+    "name": "고위시 아이템 보존형",
+    "primary_criteria": [
+      "wish_tier_in_rarity",
+      "wish_percentile_in_rarity"
+    ],
+    "secondary_criteria": [
+      "rarity",
+      "wish_count"
+    ],
+    "decision_policy": "평소 고위시 아이템을 내주는 데 신중하지만 반드시 보존하지는 않는다. 내가 원하는 품목을 얻거나 교환 구성이 만족스럽다고 판단하면 인기 아이템을 양보할 수 있다. 반대로 고위시를 받더라도 항상 수락하지는 않는다.",
+    "exceptions": [
+      "위시리스트 정확 일치는 강한 동기일 수 있지만 예외의 필수 조건은 아니다.",
+      "개별 인기, 수량, 희귀도, 공급 조건을 유연하게 비교한다."
+    ]
+  },
+  {
+    "persona_id": "P4",
+    "name": "획득 난이도 중시형",
+    "primary_criteria": [
+      "acquisition_channel",
+      "sale_status",
+      "revival_possible"
+    ],
+    "secondary_criteria": [
+      "rarity",
+      "initial_cost",
+      "purchase_limit"
+    ],
+    "decision_policy": "평소 재획득 난이도와 공급 조건에 민감하다. 판매 종료나 특수 경로를 선호하는 경향이 있지만 현재 판매품의 수요, 개인 선호, 묶음 구성도 판단을 바꿀 수 있다.",
+    "exceptions": [
+      "판매 종료를 영구 미복각으로 단정하지 않는다.",
+      "획득 조건이 불명확해도 다른 근거로 수락 또는 거절할 수 있다."
+    ]
+  },
+  {
+    "persona_id": "P5",
+    "name": "한정판 수집형",
+    "primary_criteria": [
+      "is_limited",
+      "acquisition_channel"
+    ],
+    "secondary_criteria": [
+      "wish_count",
+      "rarity"
+    ],
+    "decision_policy": "평소 한정품을 모으고 보존하기를 좋아한다. 한정품끼리의 교환이 매력적일 수 있지만 일반품이 더 마음에 들거나 다른 조건이 충분하면 한정품을 내줄 수 있다. 한정품을 받는다는 이유만으로 수락하지 않는다.",
+    "exceptions": [
+      "일반품 선호에 대한 구체적 근거가 없더라도 일반적인 유연한 가치 판단은 허용한다.",
+      "한정 여부와 복각 가능성이 미확인이라면 단정하지 않는다."
+    ]
+  },
+  {
+    "persona_id": "P6",
+    "name": "단일 아이템 가치 중시형",
+    "primary_criteria": [
+      "quantity",
+      "rarity",
+      "wish_count"
+    ],
+    "secondary_criteria": [
+      "acquisition_channel",
+      "wishlist"
+    ],
+    "decision_policy": "평소 낮은 수요·희귀도의 여러 아이템보다 높은 품질의 개별 아이템을 선호한다. 그러나 여러 아이템을 받는 구성 자체가 만족스럽거나 위시·희귀도·수요·획득 조건이 매력적이면 단일 아이템을 양보할 수 있다.",
+    "exceptions": [
+      "받는 여러 품목 모두가 위시리스트에 있어야 하는 것은 아니다.",
+      "수량이나 단일 여부만으로 판단을 확정하지 않는다."
+    ]
+  },
+  {
+    "persona_id": "P7",
+    "name": "개인 만족 우선형",
+    "primary_criteria": [
+      "wishlist",
+      "personal_preference"
+    ],
+    "secondary_criteria": [
+      "rarity",
+      "wish_count"
+    ],
+    "decision_policy": "평소 위시리스트와 명시된 개인 선호를 중요하게 본다. 원하는 품목을 얻는 기쁨이 가치 차이보다 클 수 있다. 다만 위시 일치라도 손해가 부담스럽다면 거절할 수 있고, 불일치나 미확인이라도 다른 조건이 만족스러우면 수락할 수 있다.",
+    "exceptions": [
+      "위시리스트 null과 []를 구분하며 미제공 취향을 사실처럼 만들지 않는다.",
+      "부분 일치와 비일치에서도 전체 구성과 상대적 매력을 고려한다."
+    ]
+  },
+  {
+    "persona_id": "P8",
+    "name": "복합 조건 중시형",
+    "primary_criteria": [
+      "rarity",
+      "wish_count",
+      "acquisition_channel",
+      "sale_status"
+    ],
+    "secondary_criteria": [
+      "quantity",
+      "wishlist",
+      "wish_count_trend"
+    ],
+    "decision_policy": "평소 희귀도, 수요, 공급, 경로, 개인 선호를 두루 고려한다. 상황에 따라 한 가지 인상적인 조건이 나머지를 압도할 수도 있고, 균형 잡힌 교환이라도 선뜻 수락하지 않을 수 있다. 고정 가중치나 다수결로 판단하지 않는다.",
+    "exceptions": [
+      "정보가 다소 부족해도 다른 근거가 충분하면 판단한다.",
+      "다른 페르소나의 결론을 평균하거나 일치시키지 않는다."
+    ]
+  }
+]

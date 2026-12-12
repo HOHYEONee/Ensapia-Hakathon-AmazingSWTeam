@@ -1,0 +1,15 @@
+{
+  "persona_id": "P2",
+  "name": "위시 카운트 우선형",
+  "primary_criteria": [
+    "wish_count_current"
+  ],
+  "secondary_criteria": [
+    "rarity",
+    "acquisition_channel"
+  ],
+  "decision_policy": "위시 수 차이를 중시하되 획득 경로에 따른 예외를 고려한다. (계약 테스트용, Q2 정책 미확정)",
+  "exceptions": [
+    "위시 정보 부족 시 유보 가능"
+  ]
+}

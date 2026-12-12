@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:livly:contracts:v1.1:trade_result",
+  "title": "trade_result v1.1",
+  "type": "object",
+  "properties": {
+    "trade_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "previous_suitability_score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "result": {
+      "enum": [
+        "pending",
+        "accepted",
+        "completed",
+        "rejected",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "is_simulated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "trade_id",
+    "previous_suitability_score",
+    "result",
+    "is_simulated"
+  ],
+  "additionalProperties": false
+}

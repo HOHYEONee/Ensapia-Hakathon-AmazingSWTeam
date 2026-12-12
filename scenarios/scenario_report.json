@@ -1,39 +1,23 @@
 {
+  "source_commit": "3c05a238fb68e161313cd9f41402774827d38f0f",
+  "source_generator_version": "2.0.0",
+  "integration_version": "2.1.0",
   "seed": 20261108,
   "evaluated_at": "2026-11-08T12:00:00+09:00",
-  "generator_version": "2.0.0",
   "item_dataset_sha256": "c86341f7229a07541afbd6330d81ce7291cfbd8db372d0fbc913246014fa7f13",
   "files": {
     "scenarios.jsonl": {
       "records": 300,
-      "sha256": "ed270a1c36e9e73f05efce1ee57407ce917a5d0dcc8e03b79b7ace08c6c32514"
+      "sha256": "217bd10f4068d47a8b5b02f0f706fdf47be9df087496eba3ee87734e574bbd1a"
     },
     "sample_scenarios.jsonl": {
       "records": 20,
-      "sha256": "56597dbc475ee45c4b5b680f3a7a4138b7771fc90ec9779fc16def2ca6f5e351"
+      "sha256": "2470d57281f32597d3fdacd7afa7ec00dc0dbb54b9e3bdef21dbddd5a18e40ba"
     },
     "edge_scenarios.jsonl": {
       "records": 60,
-      "sha256": "f1e5494c066952d4362a849363d1d396c6c6c67c981f17888069d37e4a824c67"
+      "sha256": "e165918a48ef6a6b51e9d0fdf8e165eaaa00e39413bd79965d219ce8d474bd8e"
     }
-  },
-  "commands": [
-    "python3 scenarios/scenario_generator.py",
-    "python3 scenarios/scenario_generator.py --count 100 --out /tmp/s100",
-    "python3 scenarios/scenario_report.py",
-    "python3 -m unittest discover -s scenarios -p \"test_*.py\" -v"
-  ],
-  "validity": {
-    "problems": 0,
-    "examples": [],
-    "pilot_equals_first_20": true,
-    "forbid_vs_wishlist_contradictions": 0
-  },
-  "engine_consistency": {
-    "checked": 360,
-    "mismatches": 0,
-    "examples": [],
-    "note": "Inputs behave as designed under the engine's deterministic checks. Not a label."
   },
   "distribution_by_prefix": {
     "shape": {
@@ -378,20 +362,6 @@
     "preferred": 41,
     "required": 35
   },
-  "rules_per_scenario": {
-    "0": 107,
-    "1": 90,
-    "2": 103
-  },
-  "unparsed_phrases": {
-    "나무는 나무끼리만 교환해요": 18,
-    "위시 차이가 크면 사양할게요": 5,
-    "폐반 우대해요": 5,
-    "같은 테마끼리 우선이에요": 4,
-    "야미는 dd 기준으로 봐요": 4,
-    "구성 보고 판단할게요": 4,
-    "바자 아이템은 바자끼리 우선": 3
-  },
   "items": {
     "catalog": 100,
     "used_in_300": 100,
@@ -422,24 +392,6 @@
     "official_violation / over_8_one_side": 4,
     "official_violation / transfer_not_registered": 4
   },
-  "null_fields_normal": {
-    "$.counterparty.rules": 32,
-    "$.counterparty.wishlist": 77,
-    "$.requested_at": 300
-  },
-  "null_fields_edge": {
-    "$.are_friends": 5,
-    "$.counterparty.gp_balance": 4,
-    "$.counterparty.hom_level": 2,
-    "$.counterparty.inventory": 3,
-    "$.counterparty.rules": 2,
-    "$.counterparty.tradeability": 2,
-    "$.counterparty.wishlist": 15,
-    "$.requested_at": 60,
-    "$.user.gp_balance": 1,
-    "$.user.hom_level": 3,
-    "$.user.inventory": 2,
-    "$.user.tradeability": 3
-  },
-  "labels_included": false
+  "labels_included": false,
+  "notes": "Original proposals/profiles/order retained; envelope and canonical group IDs migrated. Upstream report distribution preserved; new validation is exercised in tests."
 }
