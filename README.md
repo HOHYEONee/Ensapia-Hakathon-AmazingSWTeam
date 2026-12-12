@@ -16,6 +16,7 @@ Ensapia 가천대학교 해커톤에서 [위대한숲웨팟]으로 참여
 |---|---|
 | [`dataset/`](dataset/) | Orca Games 공개 데이터에서 균형 표본 추출한 실제 아이템 100종과 수집·검증 파이프라인 |
 | [`engine/`](engine/) | 교환 분석 엔진 (Python 표준 라이브러리, JSON HTTP API, 테스트·평가 데이터). 자세한 내용은 [`engine/README.md`](engine/README.md) |
+| [`scenarios/`](scenarios/) | 페르소나 평가용 교환 시나리오: 정상 300건(Pilot 20건 포함), 예외 60건, 생성기·보고서·테스트. 레이블 없음. 자세한 내용은 [`scenarios/README.md`](scenarios/README.md) |
 
 엔진의 기본 카탈로그 `engine/data/orca_items.json`은 `dataset/items.json`(v2)에서 변환한 것입니다. `engine/exchange_engine/catalog.py`의 `from_dataset_v2`가 v2 형식을 그대로 읽을 수도 있습니다.
 
