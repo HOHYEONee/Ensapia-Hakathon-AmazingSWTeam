@@ -1,0 +1,66 @@
+name: Release model and container verification
+on:
+  push:
+    branches: ['test/q6-release']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r ml/requirements-runtime.txt -r backend/requirements-dev.txt
+      - run: python -m unittest discover -s tests -p test_release_model.py -v
+      - run: node --check frontend/app.js
+      - run: docker build -t livly-release .
+      - name: Verify container with actual trained model
+        run: |
+          docker run -d --name livly -p 8765:7860 livly-release
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8765/api/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          python -c "import json; assert json.load(open('/tmp/health.json')) == {'status':'ok','mode':'model'}"
+          docker logs livly
+      - name: Install Chromium for browser test
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Actual browser smoke
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright,expect
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(viewport={'width':1440,'height':1000})
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://localhost:8765/',wait_until='networkidle')
+              expect(page.locator('#mode-badge')).to_have_text('ML 모델 연결됨')
+              page.locator('[data-preset="similar"]').click()
+              expect(page.locator('#sec-preference')).to_be_visible()
+              expect(page.locator('#analyze')).to_be_enabled()
+              page.locator('[data-pref="accept"]').click()
+              expect(page.locator('#sec-preference .count')).to_have_text('1건')
+              page.locator('[data-preset="wish_gap"]').click()
+              expect(page.locator('#sec-preference')).to_be_visible()
+              expect(page.locator('#analyze')).to_be_enabled()
+              page.locator('[data-pref="reject"]').click()
+              expect(page.locator('#sec-preference .count')).to_have_text('2건')
+              page.locator('[data-outcome="completed"]').click()
+              expect(page.locator('#outcome-log')).to_contain_text('시연용')
+              page.locator('[data-preset="official"]').click()
+              expect(page.locator('#sec-preference')).to_be_visible()
+              expect(page.locator('#analyze')).to_be_enabled()
+              expect(page.locator('[data-pref="accept"]')).to_be_disabled()
+              page.locator('[data-pref="reset"]').click()
+              expect(page.locator('#sec-preference .count')).to_have_text('0건')
+              assert not errors,errors
+              b.close()
+          PY
+      - if: always()
+        run: docker logs livly || true
