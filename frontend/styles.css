@@ -236,6 +236,7 @@ pre.json{background:#2a322c;color:#e9efe4;border-radius:12px;padding:12px;font-s
   .cmp{grid-template-columns:1fr 1fr}
   .personas{grid-template-columns:1fr 1fr}
   .outcomes{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #sec-preference .outcomes{grid-template-columns:repeat(3,minmax(0,1fr))}   /* three buttons, not six */
   .grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sheet{align-items:center}.sheet-in{border-radius:22px;max-height:80dvh}
 }
@@ -244,6 +245,9 @@ pre.json{background:#2a322c;color:#e9efe4;border-radius:12px;padding:12px;font-s
   .buddy{position:sticky;top:74px}
   #stage{height:240px;--mascot-width:160px}
   .mini{display:none!important}
+  /* All six demo presets stay visible on a desktop; phones keep the horizontal strip. */
+  .presets{flex-wrap:wrap;overflow-x:visible;scroll-snap-type:none}
+  .preset{flex:1 1 190px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -254,3 +258,7 @@ pre.json{background:#2a322c;color:#e9efe4;border-radius:12px;padding:12px;font-s
 .pref-row { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr) 4.4rem; gap:.5rem; align-items:center; font-size:.85rem; }
 .pref-row progress { width:100%; height:.65rem; accent-color:#629478; }
 .pref-row span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+
+/* Results that describe an earlier proposal than the form. */
+.stale-note { background:var(--warn-bg); color:var(--warn); font-size:13.5px; font-weight:650; line-height:1.5; }
+.results.stale > .card:not(.stale-note), .results.stale > details { opacity:.5; }
