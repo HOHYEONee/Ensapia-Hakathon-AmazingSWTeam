@@ -180,7 +180,7 @@
       facts([
         ['프로필 출처', `${trace.source.label || ''} (${trace.source.kind}) · 게임 연동 ${trace.source.connected_to_game ? '있음' : '없음'}`],
         ['닉네임 / ID', `${raw.nickname} / ${raw.user_id}`],
-        ['호무 레벨', String(raw.hom_level)],
+        ['홈 레벨', String(raw.hom_level)],
         ['친구 관계', t.profile.are_friends === true ? '친구' : t.profile.are_friends === false ? '친구 아님' : '미확인'],
         ['GP / 인계 ID', `${raw.gp_balance} GP / ${raw.transfer_id_registered ? '등록' : '미등록'}`],
         ['가방', `${Object.keys(raw.inventory || {}).length}종 (교환 불가 표시 ${(raw.not_tradeable || []).length}종)`],

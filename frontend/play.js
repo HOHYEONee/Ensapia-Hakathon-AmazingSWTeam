@@ -104,7 +104,7 @@
     $('#me').replaceChildren(
       el('span', {class: 'avatar', 'aria-hidden': 'true', text: me.avatar || '🐾'}),
       el('div', {}, el('strong', {text: `${me.nickname}님의 섬`}),
-         el('span', {class: 'me-meta', text: `호무 Lv ${me.hom_level} · 가방 ${me.inventory.length}종 · ${me.gp_balance} GP`})));
+         el('span', {class: 'me-meta', text: `홈 Lv ${me.hom_level} · 가방 ${me.inventory.length}종 · ${me.gp_balance} GP`})));
     $('#friend-grid').replaceChildren(...S.boot.partners.map(friend => {
       const tags = [];
       if (friend.is_friend === false) tags.push(el('span', {class: 'tag off', text: '친구 아님'}));
@@ -152,7 +152,7 @@
     const p = S.partner;
     $('#partner-avatar').textContent = p.avatar || '🙂';
     $('#partner-name').textContent = `${p.nickname}님`;
-    $('#partner-meta').textContent = [`호무 Lv ${p.hom_level}`, p.is_friend === false ? '친구 아님' : p.is_friend ? '친구' : null]
+    $('#partner-meta').textContent = [`홈 Lv ${p.hom_level}`, p.is_friend === false ? '친구 아님' : p.is_friend ? '친구' : null]
       .filter(Boolean).join(' · ');
     $('#tray-receive-title').textContent = `${p.nickname}님에게 받을 것`;
     $('#bag-theirs-title').textContent = `${p.nickname}님의 가방`;
