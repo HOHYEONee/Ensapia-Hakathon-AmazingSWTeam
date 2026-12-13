@@ -1,17 +1,99 @@
-"""Real browser regression; run against a release server on localhost."""
+"""Real browser regression; run against a release server on localhost.
+
+Covers the three pages: the earlier analysis dashboard (/classic), the game-native general
+mode (/) on a desktop and a phone viewport, and the technical demo mode (/tech).
+LIVLY_BROWSER_CHANNEL=msedge uses an installed Edge instead of the bundled Chromium.
+"""
 import os
 from playwright.sync_api import sync_playwright, expect
 
-url=os.environ.get("LIVLY_TEST_URL","http://127.0.0.1:8765")
+url=os.environ.get("LIVLY_TEST_URL","http://127.0.0.1:8765").rstrip("/")
+# Words that belong to the technical mode only. The general screen must never show them.
+HIDDEN=("적합도","가중치","페르소나","확률","점수","%")
+
+
+def tap(page,side,item):
+    tab=page.locator(f"#tab-{side}")
+    if tab.is_visible():          # phones show one bag at a time
+        tab.click()
+    page.locator(f'#tiles-{side} [data-item="{item}"]').click()
+
+
+def general_and_tech(browser,errors,name,options):
+    context=browser.new_context(locale="ko-KR",**options)
+    game=context.new_page()
+    game.on("pageerror",lambda e:errors.append(f"{name} /: {e}"))
+    game.on("console",lambda m:errors.append(f"{name} /: {m.text}") if m.type=="error" else None)
+    game.goto(url+"/",wait_until="networkidle")
+    expect(game.locator("#demo-pill")).to_contain_text("합성 프로필")
+    expect(game.locator("[data-partner]")).to_have_count(9)
+    # Choosing a partner loads their my-rule and wishlist: nothing is typed in.
+    game.locator('[data-partner="demo-u01"]').click()
+    expect(game.locator("#myrule")).to_contain_text("같은 레어도끼리 교환해요!")
+    expect(game.locator("#wish-chips .wish-chip")).to_have_count(3)
+    assert game.locator("textarea, input[type=text]").count()==0
+    expect(game.locator("#send")).to_be_disabled()
+    tap(game,"mine","island_tree/00304")
+    tap(game,"theirs","island_tree/00229")
+    expect(game.locator("#send")).to_be_enabled()
+    expect(game.locator("#bubble-lines")).to_contain_text("위시템")
+    assert game.locator("#bubble-lines p").count()<=2
+    # The preference question comes from the buddy, after the request is sent.
+    game.locator("#send").click()
+    expect(game.locator('[data-answer="like"]')).to_be_visible()
+    expect(game.locator("[data-answer]")).to_have_count(3)
+    game.locator('[data-answer="like"]').click()
+    expect(game.locator("#bubble-lines")).to_contain_text("취향")
+    game.locator('[data-result="completed"]').click()
+    expect(game.locator("#after")).to_be_visible()
+    # A required my-rule violation is said out loud, and the request stays the player's call.
+    game.locator("#again").click()
+    tap(game,"mine","hom_makeup_eye/00679")
+    tap(game,"theirs","island_tree/00316")
+    expect(game.locator("#buddy")).to_have_attribute("data-tone","care")
+    expect(game.locator("#bubble-lines")).to_contain_text("레어도")
+    expect(game.locator(".clause.pointed")).to_have_count(1)
+    expect(game.locator("#send")).to_be_enabled()
+    shown=game.locator("body").inner_text()
+    assert not [w for w in HIDDEN if w in shown],[w for w in HIDDEN if w in shown]
+    assert game.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"),f"{name}: page scrolls sideways"
+    said=game.locator("#bubble-lines p").first.inner_text()
+
+    tech=context.new_page()
+    tech.on("pageerror",lambda e:errors.append(f"{name} /tech: {e}"))
+    tech.on("console",lambda m:errors.append(f"{name} /tech: {m.text}") if m.type=="error" else None)
+    tech.goto(url+"/tech",wait_until="networkidle")
+    expect(tech.locator("#detail")).to_be_visible()
+    expect(tech.locator("#model-badge")).to_contain_text("logistic_interaction")
+    expect(tech.locator("#limits li")).to_have_count(4)
+    expect(tech.locator(".said")).to_contain_text(said)          # the same words, with the reasons behind them
+    expect(tech.locator("#personal")).to_contain_text("불충족")
+    expect(tech.locator("#model .seg")).to_have_count(8)
+    expect(tech.locator("#bayes .bar-row")).to_have_count(8)
+    expect(tech.locator("#bayes")).to_contain_text("마음에 들어요!")
+    expect(tech.locator("#contract")).to_contain_text("TradeRequest v1.1")
+    tech.locator('[data-scenario="tree_conflict"]').click()
+    expect(tech.locator("#flow-lead")).to_contain_text("밤나무집사")
+    expect(tech.locator("#myrule")).to_contain_text("나무끼리 교환")
+    tech.locator("#rule-text").fill("위시템만 받아요\n분위기 맞는 것만요")
+    tech.locator("#rule-run").click()
+    expect(tech.locator("#rule-out")).to_contain_text("wishlist_only")
+    expect(tech.locator("#rule-out")).to_contain_text("미확인")
+    context.close()
+
+
 with sync_playwright() as p:
     launch={"headless":True}
     if os.environ.get("CHROMIUM_PATH"):
         launch["executable_path"]=os.environ["CHROMIUM_PATH"]
+    if os.environ.get("LIVLY_BROWSER_CHANNEL"):
+        launch["channel"]=os.environ["LIVLY_BROWSER_CHANNEL"]
     browser=p.chromium.launch(**launch)
     page=browser.new_page(viewport={"width":1440,"height":1000})
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
-    page.goto(url,wait_until="networkidle")
+    # The earlier analysis dashboard moved from / to /classic; its behaviour is unchanged.
+    page.goto(url+"/classic",wait_until="networkidle")
     expect(page.locator("#mode-badge")).to_have_text("ML 모델 연결됨")
     def preset(name):
         page.locator(f'[data-preset="{name}"]').click()
@@ -41,6 +123,11 @@ with sync_playwright() as p:
     expect(page.locator("#analyze")).to_be_enabled()
     expect(page.locator('[data-preset="similar"]')).to_have_attribute("aria-pressed","true")
     expect(page.locator('[data-preset="wish_gap"]')).to_have_attribute("aria-pressed","false")
+    assert not errors,errors
+    page.close()
+    general_and_tech(browser,errors,"desktop",{"viewport":{"width":1280,"height":800}})
+    general_and_tech(browser,errors,"mobile",{"viewport":{"width":390,"height":844},"device_scale_factor":2,
+                                             "is_mobile":True,"has_touch":True})
     assert not errors,errors
     browser.close()
 print("Release browser regression passed")
