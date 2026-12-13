@@ -207,12 +207,16 @@ tests), `node --check` of the three page scripts, and
 console error (screenshots under qa/final-submission/). The only change to the
 service is wording: wherever a player or a reader of the technical demo sees
 the avatar's name, it is now the Korean game term 홈. Internal names
-(`hom_level`, the `hom_*` category keys), the contract documents and schemas,
-the model files and the training inputs are unchanged. The demo video was
-recorded from this tree with the scripts in qa/final-submission/video/; the
-video file itself is not in the repository. Not verified on that PC:
-`docker build` and the hosted URL. The tree submitted to the hackathon is
-tagged `v2.0-final-submission`.
+(`hom_level`, the `hom_*` category keys), the contract schemas and the model
+files are unchanged. The demo video was recorded at commit `c2fcf18`, tagged
+`v2.0-final-submission`, with the scripts in qa/final-submission/video/; the
+video file itself is not in the repository. The branch was then merged with
+main, which had added the introduction report under report/ and made the same
+wording fix, there also in the contract note (contracts/eligibility.md) and in
+one source summary of agents/domain_knowledge.json (text listed as evidence;
+the frozen models do not read it). Both unit suites and the browser run were
+repeated on the merged tree. Not verified on that PC: `docker build` and the
+hosted URL.
 
 No human validity or real acceptance probability is claimed. See
 ml/EVALUATION.md for evaluation details.

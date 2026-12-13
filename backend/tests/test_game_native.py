@@ -756,8 +756,7 @@ class BuddyVoice(Flow):
     def test_the_avatar_goes_by_its_korean_game_name(self):
         # The Korean game writes the avatar as 홈 (official help: "홈 레벨 10 이상"); 호무 is the
         # Japanese reading. Nothing a user sees may carry the old word: the screens, what the buddy
-        # says, the rule checks and the evidence list. (The contract note and the pinned
-        # community-knowledge file keep their own wording and are rewritten only for display.)
+        # says, the rule checks and the evidence list, which is read from the community-knowledge file.
         old = "호무"
         self.assertIn("홈 레벨이 아직 10이 안 돼서", self.advice("low_level")["companion"]["lines"][0])
         for page in ("play.html", "play.js", "tech.html", "tech.js", "index.html", "app.js"):
@@ -773,9 +772,7 @@ class BuddyVoice(Flow):
             self.assertNotIn(old, json.dumps(body, ensure_ascii=False))
         for table in (companion.OFFICIAL_LINES, companion.INTRO_LINES):
             self.assertNotIn(old, json.dumps([lines for lines in table.values()], ensure_ascii=False))
-        knowledge = load_knowledge()
-        self.assertIn(old, json.dumps(knowledge, ensure_ascii=False), "the pinned file is expected to keep its wording")
-        self.assertNotIn(old, json.dumps({**STATIC, **knowledge_sources(knowledge)}, ensure_ascii=False))
+        self.assertNotIn(old, json.dumps({**STATIC, **knowledge_sources(load_knowledge())}, ensure_ascii=False))
 
     def test_a_bundle_is_not_blamed_as_a_whole(self):
         # Two wishlist items and one that is not: only "one of them" breaks "위시템만 받아요".
