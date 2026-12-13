@@ -19,12 +19,13 @@ KIND_LABEL = {"official": "공식 규칙", "community": "커뮤니티 관행", "
               "dataset": "관측 데이터", "input": "입력한 정보", "policy": "프로젝트 해석",
               "model": "모델 판단"}
 
-# Transcribed from contracts/eligibility.md (owner: Q1). Not edited here.
+# Transcribed from contracts/eligibility.md (owner: Q1). Not edited here, except that the screen
+# writes the avatar term the Korean game uses (홈); the contract note keeps its own wording.
 STATIC = {
     "official.eligibility": {
         "kind": "official", "title": "리블리 공식 도움말 · 교환 조건", "url": HELP_URL,
         "verified_on": "2026-12-11",
-        "summary": "인계 ID 등록, 호무 레벨 10 이상, 친구 관계, 중복 아이템, 아이템 한 개당 30 GP가 필요하다."},
+        "summary": "인계 ID 등록, 홈 레벨 10 이상, 친구 관계, 중복 아이템, 아이템 한 개당 30 GP가 필요하다."},
     "official.limit": {
         "kind": "official", "title": "리블리 공식 도움말 · 최대 수량", "url": HELP_URL,
         "verified_on": "2026-12-11",
@@ -64,9 +65,15 @@ def load_knowledge(path=None):
     return json.loads((path or ROOT / "agents/domain_knowledge.json").read_text(encoding="utf-8"))
 
 
+def shown(text):
+    """The knowledge file is a pinned model input and keeps its wording; the screen uses the
+    Korean game term for the avatar (홈)."""
+    return text.replace("호무", "홈")
+
+
 def knowledge_sources(knowledge):
-    return {row["id"]: {"kind": _KNOWLEDGE_KIND.get(row["kind"], "opinion"), "title": row["title"],
-                        "url": row["url"], "verified_on": row["verified_on"], "summary": row["summary"]}
+    return {row["id"]: {"kind": _KNOWLEDGE_KIND.get(row["kind"], "opinion"), "title": shown(row["title"]),
+                        "url": row["url"], "verified_on": row["verified_on"], "summary": shown(row["summary"])}
             for row in knowledge["sources"]}
 
 
