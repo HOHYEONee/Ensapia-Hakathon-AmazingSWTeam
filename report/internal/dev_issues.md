@@ -62,3 +62,10 @@
 - 2번(Windows의 JavaScript MIME 형식): 그대로 남아 있다. 이번에도 보정 후 실행했다.
 - 4번(위시 수와 판매 상태 안내 한 줄): PR #8에서 구현되었다. 두 나무에서 위시 수 차이가 둘째 문장에, 판매 종료 안내가 펼친 설명에 나온다.
 - 5번(개인화 응답 뒤 대사 변화 없음, 내 관점 방향 설명): 그대로다.
+
+## 3차 (홈 표기 수정)
+- "호무"를 "홈"으로 바꿨다. 10개 파일 23곳: agents/domain_knowledge.json, backend/checks.py, backend/companion.py, backend/demo_profiles.json, backend/sources.py, contracts/eligibility.md, frontend/index.html, frontend/play.js, frontend/tech.js, README.md.
+- 수정 뒤 자동 테스트 212건 통과(88건 묶음 3회 연속 통과, 백엔드 124건 통과), 브라우저 회귀 테스트 통과.
+- 저장소 화면 qa/final-presentation/screenshots 35장을 저장소의 capture.py로 다시 찍었다(Edge, 이 PC). README가 이 화면을 쓴다.
+- qa/ux-redesign, qa/final-polish, qa/final의 예전 화면은 그 시점의 기록이라 다시 찍지 않았다. 예전 화면에는 "호무"가 남아 있다.
+- README.md 3행의 팀명 "위대한숲웨팟"은 그대로다.
