@@ -4,10 +4,19 @@ Covers the three pages: the earlier analysis dashboard (/classic), the game-nati
 mode (/) on a desktop and a phone viewport, and the technical demo mode (/tech).
 LIVLY_BROWSER_CHANNEL=msedge uses an installed Edge instead of the bundled Chromium.
 """
+from datetime import date, datetime, timedelta, timezone
 import os
 from playwright.sync_api import sync_playwright, expect
 
 url=os.environ.get("LIVLY_TEST_URL","http://127.0.0.1:8765").rstrip("/")
+# Sale states are read on the day of the request and the model follows them. While the
+# representative tree's gacha is on sale (until 2027-01-29, KST) the eight views split over the
+# bundle; afterwards they agree, and the buddy names the same two differences and no more.
+# LIVLY_TEST_DAY (YYYY-MM-DD) is the server's day when it does not run on today's date.
+DAY=date.fromisoformat(os.environ["LIVLY_TEST_DAY"]) if os.environ.get("LIVLY_TEST_DAY") else datetime.now(timezone(timedelta(hours=9))).date()
+VIEWS_SPLIT=DAY<=date(2027,1,29)
+BUNDLE_MEANING=("레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어서 생각이 갈릴 수 있겠어요." if VIEWS_SPLIT
+                else "레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어요.")
 # Words that belong to the technical mode only. The general screen must never show them.
 HIDDEN=("적합도","가중치","페르소나","확률","점수","%")
 
@@ -38,9 +47,9 @@ def general_and_tech(browser,errors,name,options):
     expect(game.locator("#send")).to_be_enabled()
     expect(game.locator("#tray-give .tray-item")).to_have_count(1)
     expect(game.locator("#tray-receive .tray-item")).to_have_count(3)
-    expect(game.locator("#buddy")).to_have_attribute("data-tone","calm")      # views differ: not a cheer
+    expect(game.locator("#buddy")).to_have_attribute("data-tone","calm")      # a point to think over: not a cheer
     expect(game.locator("#bubble-lines")).to_contain_text("하루치님이 찾던 나무")
-    expect(game.locator("#bubble-lines")).to_contain_text("레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어서 생각이 갈릴 수 있겠어요.")
+    expect(game.locator("#bubble-lines")).to_contain_text(BUNDLE_MEANING)
     assert game.locator("#bubble-lines p").count()==2
     bundle=game.locator("#bubble-lines p").first.inner_text()
     bundle_meaning=game.locator("#bubble-lines p").nth(1).inner_text()
@@ -114,7 +123,9 @@ def general_and_tech(browser,errors,name,options):
     expect(tech.locator("#voice")).to_contain_text("분석을 한 문장으로 옮긴 근거")
     expect(tech.locator("#voice")).to_contain_text("가장 높은 희귀도: 보내는 쪽 SR, 받는 쪽 R")
     expect(tech.locator("#voice")).to_contain_text("확인된 한정 아이템이 받는 쪽에만 있음")
-    expect(tech.locator("#voice .tag.on",has_text="방향 일치")).to_have_count(2)
+    # While the views split, both differences are backed by the views that look at them first.
+    # Once they agree, only the rarity one is: nobody leans away over the limited item any more.
+    expect(tech.locator("#voice .tag.on",has_text="방향 일치")).to_have_count(2 if VIEWS_SPLIT else 1)
     expect(tech.locator("#voice")).to_contain_text("기여도 계산이 아닙니다")
     expect(tech.locator("#personal")).to_contain_text("통과")
     expect(tech.locator("#model .seg")).to_have_count(8)
