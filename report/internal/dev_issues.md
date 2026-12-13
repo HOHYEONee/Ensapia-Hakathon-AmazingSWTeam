@@ -2,10 +2,9 @@
 
 보고서 작업 중에는 저장소 코드를 고치지 않았다. 아래는 검증 중 발견한 것과 제안이다.
 
-## 1. 팀명 표기가 두 가지다
-- README.md와 보고서: 위대한숲웨팟
-- frontend/index.html, play.html, tech.html의 title과 푸터: 위대한솦웨팟
-- 프로토타입 화면 사진의 푸터에도 "위대한솦웨팟"이 보인다. 확정 표기를 정해 한쪽으로 맞춰야 한다.
+## 1. README의 팀명 표기가 다르다
+- 확정 표기: 위대한솦웨팟 (보고서, frontend/index.html, play.html, tech.html의 title과 푸터)
+- README.md 3행만 다른 글자(숲)로 적혀 있다. README를 "솦"으로 고쳐야 한다.
 
 ## 2. Windows에서 JavaScript가 text/plain으로 전달되어 화면이 멈출 수 있다
 - 증상: 이 PC에서 `python -m uvicorn backend.release:app`으로 띄우면 `/app.js`, `/play.js`, `/mascot/mascot.js`의 Content-Type이 text/plain이다. 서버가 `X-Content-Type-Options: nosniff`를 함께 보내므로 Edge와 Chrome이 스크립트 실행을 거부하고, /classic은 "연결 확인 중"에서 멈춘다. `tests/browser_release_smoke.py`도 같은 지점에서 실패한다.
