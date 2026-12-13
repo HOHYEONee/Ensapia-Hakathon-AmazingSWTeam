@@ -78,9 +78,9 @@ OFFICIAL_ORDER = ("friends", "hom_level", "transfer_registered", "item_tradeabil
                   "duplicate_inventory", "quantity_limit", "postage", "request_expiry")
 OFFICIAL_LINES = {     # said plainly: the first sentence always states what cannot be done
     ("friends", "trade"): ["아쉽지만 {nick}님과는 아직 친구가 아니라서 교환을 신청할 수 없어요.", "먼저 친구가 되어 볼까요?"],
-    ("hom_level", "counterparty"): ["아쉽지만 {nick}님은 호무 레벨이 아직 10이 안 돼서 교환할 수 없어요.",
+    ("hom_level", "counterparty"): ["아쉽지만 {nick}님은 홈 레벨이 아직 10이 안 돼서 교환할 수 없어요.",
                                      "레벨이 오르면 그때 같이 해 봐요!"],
-    ("hom_level", "user"): ["{player} 호무 레벨이 10이 되어야 교환할 수 있어요.", "조금만 더 힘내 봐요!"],
+    ("hom_level", "user"): ["{player} 홈 레벨이 10이 되어야 교환할 수 있어요.", "조금만 더 힘내 봐요!"],
     ("transfer_registered", "user"): ["인계 ID를 등록해야 교환할 수 있어요.", "게임 설정에서 먼저 등록해 볼까요?"],
     ("transfer_registered", "counterparty"): ["아쉽지만 {nick}님이 아직 인계 ID를 등록하지 않아서 교환할 수 없어요."],
     ("item_tradeability", "user"): ["앗, {item}{은는} 교환할 수 없는 아이템이에요.", "다른 아이템으로 골라 볼까요?"],
@@ -291,7 +291,7 @@ RESULT_LINES = {
 }
 INTRO_LINES = {
     "not_friends": ("sorry", ["{nick}님과는 아직 친구가 아니에요.", "친구가 되어야 교환을 신청할 수 있어요."]),
-    "low_level": ("sorry", ["{nick}님은 아직 호무 레벨이 10이 안 돼요.", "레벨 10부터 교환할 수 있어요."]),
+    "low_level": ("sorry", ["{nick}님은 아직 홈 레벨이 10이 안 돼요.", "레벨 10부터 교환할 수 있어요."]),
     "wish_hits": ("happy", ["{nick}님을 만났어요!", "{player} 가방에 {nick}님이 찾던 아이템이 {count}개 있어요!"]),
     "empty": ("calm", ["{nick}님은 위시리스트랑 마이룰을 비워 두셨네요.", "편하게 골라 봐요!"]),
     "default": ("hello", ["{nick}님을 만났어요!", "위시리스트랑 마이룰은 제가 먼저 읽어 뒀어요."]),

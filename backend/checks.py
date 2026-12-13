@@ -85,10 +85,10 @@ def official_checks(request, give, receive, moment):
         profile = profiles[scope]
         src = ["official.eligibility", f"input.{scope}"]
         level, registered, gp = (profile.get(k) for k in ("hom_level", "transfer_id_registered", "gp_balance"))
-        add("hom_level", scope, None if level is None else level >= MIN_LEVEL, f"{who} 호무 레벨", {
-            "pass": f"입력한 {who} 호무 레벨: {level}. 공식 안내 기준인 10 이상이에요.",
-            "fail": f"입력한 {who} 호무 레벨: {level}. 공식 안내에서는 10 이상이 필요해요.",
-            "unknown": f"{who} 호무 레벨을 알 수 없어요."}, src, reported=level, minimum=MIN_LEVEL)
+        add("hom_level", scope, None if level is None else level >= MIN_LEVEL, f"{who} 홈 레벨", {
+            "pass": f"입력한 {who} 홈 레벨: {level}. 공식 안내 기준인 10 이상이에요.",
+            "fail": f"입력한 {who} 홈 레벨: {level}. 공식 안내에서는 10 이상이 필요해요.",
+            "unknown": f"{who} 홈 레벨을 알 수 없어요."}, src, reported=level, minimum=MIN_LEVEL)
         add("transfer_registered", scope, registered, f"{who} 인계 ID 등록", {
             "pass": f"{who} 인계 ID가 등록되어 있다고 입력했어요.",
             "fail": f"{who} 인계 ID가 등록되지 않았다고 입력했어요. 공식 안내에서는 등록이 필요해요.",

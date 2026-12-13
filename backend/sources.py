@@ -24,7 +24,7 @@ STATIC = {
     "official.eligibility": {
         "kind": "official", "title": "리블리 공식 도움말 · 교환 조건", "url": HELP_URL,
         "verified_on": "2026-12-11",
-        "summary": "인계 ID 등록, 호무 레벨 10 이상, 친구 관계, 중복 아이템, 아이템 한 개당 30 GP가 필요하다."},
+        "summary": "인계 ID 등록, 홈 레벨 10 이상, 친구 관계, 중복 아이템, 아이템 한 개당 30 GP가 필요하다."},
     "official.limit": {
         "kind": "official", "title": "리블리 공식 도움말 · 최대 수량", "url": HELP_URL,
         "verified_on": "2026-12-11",

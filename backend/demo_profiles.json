@@ -136,7 +136,7 @@
      "give": [{"item_id": "hom_onepiece/00871", "quantity": 1}], "receive": [{"item_id": "island_tree/00296", "quantity": 1}]},
     {"id": "single_copy", "title": "공식 조건: 하나뿐인 아이템", "partner_id": "demo-u02", "expect": "official_fail",
      "give": [{"item_id": "island_tree/00311", "quantity": 1}], "receive": [{"item_id": "island_tree/00313", "quantity": 1}]},
-    {"id": "low_level", "title": "공식 조건: 상대 호무 레벨 10 미만", "partner_id": "demo-u08", "expect": "official_fail",
+    {"id": "low_level", "title": "공식 조건: 상대 홈 레벨 10 미만", "partner_id": "demo-u08", "expect": "official_fail",
      "give": [{"item_id": "livly_all/00416", "quantity": 1}], "receive": [{"item_id": "island_rug/00039", "quantity": 1}]},
     {"id": "not_friends", "title": "공식 조건: 친구가 아님", "partner_id": "demo-u09", "expect": "official_fail",
      "give": [{"item_id": "island_tree/00304", "quantity": 1}], "receive": [{"item_id": "island_background/00045", "quantity": 1}]}
