@@ -113,7 +113,7 @@ def register(app, service, preferences, recorder, set_cookie, provider=None):
         session = games.find(request.cookies.get(COOKIE))
         record = session["trades"].get(trade_id) if session and isinstance(trade_id, str) else None
         if record is None:
-            raise HTTPException(409, "이전 구성이에요. 아이템을 다시 골라 주세요.")
+            raise HTTPException(409, "앗, 그사이 아이템이 바뀌었어요. 다시 골라 주세요.")
         return session, record
 
     def log(record, kind, line, **extra):
@@ -208,9 +208,9 @@ def register(app, service, preferences, recorder, set_cookie, provider=None):
     def send(request: Request, payload: dict = Body(...)):
         session, record = record_for(request, payload.get("trade_id"))
         if session["latest"] != record["trade_id"] or record["status"] != "draft":
-            raise HTTPException(409, "이전 구성이에요. 아이템을 다시 골라 주세요.")
+            raise HTTPException(409, "앗, 그사이 아이템이 바뀌었어요. 다시 골라 주세요.")
         if not record["trace"]["can_send"]:
-            raise HTTPException(409, "지금은 교환을 신청할 수 없는 구성이에요.")
+            raise HTTPException(409, "지금은 이 교환을 신청할 수 없어요.")
         partner = builder.loaded(record["partner_id"])
         record_result(request.cookies.get(COOKIE), record, "pending")
         record["status"] = "sent"
@@ -334,9 +334,12 @@ def register(app, service, preferences, recorder, set_cookie, provider=None):
         for profile in [viewer, *builder.partners()]:
             rows.append({"raw": profile["raw"], "wishlist": profile["wishlist"], "myrule": profile["myrule"],
                          "is_viewer": profile["user_id"] == viewer["user_id"]})
+        def names(lines):       # "이름 ×2": a bundle is not legible without its quantities
+            return [display_name(service.items[x["item_id"]]) + (f" ×{x['quantity']}" if x["quantity"] > 1 else "")
+                    for x in lines]
+
         scenarios = [{**s, "partner": builder.loaded(s["partner_id"])["nickname"],
-                      "give_names": [display_name(service.items[x["item_id"]]) for x in s["give"]],
-                      "receive_names": [display_name(service.items[x["item_id"]]) for x in s["receive"]]}
+                      "give_names": names(s["give"]), "receive_names": names(s["receive"])}
                      for s in getattr(builder.provider, "scenarios", [])]
         return {"source": source, "notice": builder.provider.notice, "profiles": rows, "scenarios": scenarios,
                 "provider_env": "LIVLY_PROFILE_PROVIDER"}

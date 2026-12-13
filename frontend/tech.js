@@ -39,7 +39,10 @@
   const RESULT = {pending: '응답 대기', accepted: '상대 수락', completed: '교환 성사', rejected: '거절', cancelled: '신청 취소', expired: '만료'};
   const CLASSES = [['accept', '수락', 'var(--series-1)'], ['reject', '거절', 'var(--series-2)'], ['abstain', '보류', 'var(--series-3)']];
   const EXAMPLES = ['같은 레어도끼리 교환해요!', '위시템 우선이에요~', '위시템만 받아요', '나무는 나무끼리 부탁드려요', '1:1 교환만 해요',
-                    '같은 레어도끼리 교환해요. 단, 위시템이면 레어도 상관없어요!', '레어도는 상관없어요', '분위기 맞는 아이템이면 환영이에요'];
+                    '같은 레어도끼리 교환해요. 단, 위시템이면 레어도 상관없어요!', '레어도는 상관없어요', '분위기 맞는 아이템이면 환영이에요',
+                    // Two negations that must not become the opposite rule (both stay 미확인),
+                    // and a compound sentence whose second half must not be lost.
+                    '위시템은 안 받아요', '레어도가 다르면 좋아요', '레어도는 상관없지만 수량은 맞춰 주세요'];
 
   const S = {trace: null, selected: null, personas: {}};
 
@@ -255,7 +258,7 @@
         ['긍정 요인', t.model_view.positive_factors.join(' / ') || '없음'],
         ['부담 요인', t.model_view.negative_factors.join(' / ') || '없음'],
         ['부족한 정보', t.model_view.missing_information.join(' / ') || '없음']]) : null,
-      note('일반 모드의 캐릭터는 이 숫자를 읽지 않습니다. 집계 방향만 “교환 스타일에 따라…” 수준의 한 문장으로 옮깁니다.'));
+      note('일반 모드의 캐릭터는 이 숫자를 읽지 않습니다. 집계 방향만 “집사님마다 생각이 조금 갈릴 수 있어요” 수준의 한 문장으로 옮깁니다.'));
   }
 
   function weightBars(current, before) {

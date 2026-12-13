@@ -43,9 +43,10 @@
       "transfer_id_registered": true, "gp_balance": 660, "friends": ["demo-me"],
       "myrule_text": "위시템만 받아요! 죄송해요 ㅠㅠ\n레어도는 상관없어요",
       "wishlist": [{"name": "야미 모치하무"}, {"item_id": "island_ceiling_deco/00486"},
-                   {"name": "티켓 레플리카"}, {"item_id": "hom_hair_set/00853"}],
+                   {"name": "티켓 레플리카"}, {"item_id": "hom_hair_set/00853"},
+                   {"name": "아치에 피는 밤나팔꽃 나무"}],
       "inventory": {"island_rumble/00044": 2, "hom_tops/00228": 2, "hom_acc_head/00095": 2,
-                    "hom_hair_set/00243": 2, "livly_all/00332": 3},
+                    "hom_hair_set/00243": 2, "livly_all/00332": 3, "island_deco_left_front/00066": 2},
       "not_tradeable": []
     },
     {
@@ -102,6 +103,13 @@
     }
   ],
   "scenarios": [
+    {"id": "one_for_many", "title": "대표 사례 · 1:N 교환(SR 1개 ↔ R 1개 + N 2개)", "partner_id": "demo-u03", "expect": "partner_wish",
+     "give": [{"item_id": "island_tree/00304", "quantity": 1}],
+     "receive": [{"item_id": "hom_acc_head/00095", "quantity": 1}, {"item_id": "hom_hair_set/00243", "quantity": 1},
+                 {"item_id": "island_deco_left_front/00066", "quantity": 1}]},
+    {"id": "many_for_one", "title": "N:1 교환(N 3개 ↔ SR 1개, 서로의 위시템)", "partner_id": "demo-u03", "expect": "mutual_wish",
+     "give": [{"item_id": "hom_hair_set/00853", "quantity": 2}, {"item_id": "island_ceiling_deco/00486", "quantity": 1}],
+     "receive": [{"item_id": "island_rumble/00044", "quantity": 1}]},
     {"id": "mutual_wish", "title": "서로의 위시템", "partner_id": "demo-u01", "expect": "mutual_wish",
      "give": [{"item_id": "island_tree/00304", "quantity": 1}], "receive": [{"item_id": "island_tree/00229", "quantity": 1}]},
     {"id": "rarity_conflict", "title": "필수 마이룰(같은 레어도)과 어긋남", "partner_id": "demo-u01", "expect": "required_conflict",
