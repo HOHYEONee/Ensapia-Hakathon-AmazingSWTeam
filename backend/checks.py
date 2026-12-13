@@ -174,7 +174,63 @@ def personal_predicate(rule, profile, give, receive, moment):
     return None  # unparsed free text is never interpreted automatically
 
 
-def rule_label(rule, items):
+NOT_APPLICABLE = "not_applicable"
+
+
+def in_group(item, dimension, value, moment):
+    """Whether a catalog item belongs to a group named in a my-rule. None means unknown."""
+    if dimension == "category":
+        return value in (item.get("category_key"), item.get("normalized_category"))
+    if dimension == "route":
+        return ROUTES.get(item["acquisition_channel"]) == value
+    if dimension == "rarity":
+        return None if item["rarity"] is None else item["rarity"] == value
+    if dimension == "sale":
+        state = sale_state(item, moment)
+        return None if state is None else state == value
+    return None
+
+
+def extended_predicate(extension, rule, profile, give, receive, moment):
+    """Rules the contract cannot express (read by backend/myrules.py). The counterparty
+    receives `give`. Returns (True | False | None | NOT_APPLICABLE, exception applied)."""
+    op = extension["op"]
+    if op == "contract":            # a contract rule that carries an exception
+        base = {**rule, "kind": extension["base"]["kind"], "value": extension["base"].get("value")}
+        result = personal_predicate(base, profile, give, receive, moment)
+    else:
+        marks = [[in_group(x["item"], extension["dimension"], extension["value"], moment) for x in side]
+                 for side in (give, receive)]
+        got, sent = marks
+        if op == "group_match":     # "나무는 나무끼리"
+            if None in got + sent:
+                result = None
+            elif not any(got) and not any(sent):
+                result = NOT_APPLICABLE
+            elif all(got) and all(sent):
+                result = True
+            elif any(got) != any(sent):
+                result = False
+            else:
+                result = None       # mixed bundles: the wording does not settle it
+        elif op == "only_group":    # "나무만 받아요"
+            result = _all_match(got, True)
+        elif op == "forbid_group":  # "야미템은 안 받아요"
+            result = False if True in got else None if None in got else True
+        else:
+            result = None
+    if result is False and extension.get("unless_wishlist"):
+        wishlist = profile.get("wishlist")
+        if wishlist is None:
+            return None, False
+        if all(x["item_id"] in wishlist for x in give):
+            return True, True
+    return result, False
+
+
+def rule_label(rule, items, extension=None):
+    if extension:
+        return extension.get("label") or "확장 해석 규칙"
     kind, value = rule["kind"], rule.get("value")
     if kind == "same_rarity":
         return "같은 희귀도 구성끼리 교환"
@@ -194,7 +250,12 @@ def rule_label(rule, items):
     return f"자유 문구: “{rule.get('profile_text') or '내용 없음'}”"
 
 
-def personal_checks(request, give, receive, moment, items):
+def personal_checks(request, give, receive, moment, items, extensions=None):
+    """`extensions` (optional, from the profile layer) = {"rules": {rule_id: extension},
+    "wishlist_uncertain": [item_id]}. Without it the behaviour is the contract-only one."""
+    extensions = extensions or {}
+    extended = extensions.get("rules") or {}
+    uncertain = set(extensions.get("wishlist_uncertain") or ())
     profile = request.get("counterparty") or {}
     rules = profile.get("rules")
     if rules is None:
@@ -209,26 +270,51 @@ def personal_checks(request, give, receive, moment, items):
                         "received_sale_status": received, "received_acquisition_route": received}
     findings = []
     for rule in rules:
-        status = outcome(personal_predicate(rule, profile, give, receive, moment))
+        extension, excepted = extended.get(rule["id"]), False
+        if extension:
+            result, excepted = extended_predicate(extension, rule, profile, give, receive, moment)
+        else:
+            result = personal_predicate(rule, profile, give, receive, moment)
+        wishlist = profile.get("wishlist")
+        base_kind = extension["base"]["kind"] if extension and extension["op"] == "contract" else rule["kind"]
+        ambiguous = False
+        if result is False and uncertain and wishlist is not None and (
+                base_kind == "wishlist_only" or (extension or {}).get("unless_wishlist")):
+            # A wishlist entry that matched several catalog items may be one of the offered
+            # items: that is unknown, not a confirmed mismatch.
+            outside = [x["item_id"] for x in give if x["item_id"] not in wishlist]
+            if outside and all(item_id in uncertain for item_id in outside):
+                result, ambiguous = None, True
+        status = NOT_APPLICABLE if result == NOT_APPLICABLE else outcome(result)
         required = rule["strength"] == "required"
         if status == "fail" and not required:
             status = "preference_mismatch"
-        label = rule_label(rule, items)
+        label = rule_label(rule, items, extension)
         tone = "필수 조건" if required else "선호"
-        if rule["kind"] == "unparsed":
+        if rule["kind"] == "unparsed" and not extension:
             message = "자유 문구는 자동으로 해석하지 않아요. 이번 제안이 해당하는지 직접 확인해 주세요."
-        elif rule["kind"] == "wishlist_only" and status == "unknown":
+        elif ambiguous:
+            message = ("상대 위시리스트에 적힌 이름이 여러 아이템과 겹쳐서, 이 아이템이 위시리스트에 있는지 "
+                       "하나로 정하지 않았어요. 상대에게 확인해 주세요.")
+        elif base_kind == "wishlist_only" and status == "unknown":
             message = "상대 위시리스트를 몰라서 확인할 수 없어요."
+        elif excepted:
+            message = "위시리스트에 있는 아이템이라 상대가 적어 둔 예외에 해당해요."
+        elif status == NOT_APPLICABLE:
+            message = "이번 제안에는 해당하는 아이템이 없어서 이 조건은 적용되지 않아요."
         else:
             message = {"pass": f"이번 제안은 상대의 {tone}과 어긋나지 않아요.",
                        "fail": f"이번 제안은 상대의 {tone}과 어긋나요.",
                        "preference_mismatch": "이번 제안은 상대의 선호와 달라요. 필수 조건은 아니에요.",
                        "unknown": "지금 정보로는 확인할 수 없어요."}[status]
+        evidence = all_items if extension else catalog_evidence.get(rule["kind"], [])
+        details = dict(rule_id=rule["id"], strength=rule["strength"], strength_label=tone,
+                       value=rule.get("value"), profile_text=rule.get("profile_text"))
+        if extension:               # how the natural-language reader understood this sentence
+            details.update(interpreted_as=extension["op"], extension=extension, exception_applied=excepted,
+                           base_kind=base_kind, wishlist_ambiguous=ambiguous)
         findings.append(_check(rule["kind"], "personal", status, "counterparty", label, message,
-                               ["input.counterparty", *catalog_evidence.get(rule["kind"], [])],
-                               suffix=f".{rule['id']}", rule_id=rule["id"], strength=rule["strength"],
-                               strength_label=tone, value=rule.get("value"),
-                               profile_text=rule.get("profile_text")))
+                               ["input.counterparty", *evidence], suffix=f".{rule['id']}", **details))
     statuses = {f["status"] for f in findings}
     for test, summary in (("fail", "required_mismatch"), ("unknown", "unknown"),
                           ("preference_mismatch", "preference_mismatch")):
@@ -237,12 +323,12 @@ def personal_checks(request, give, receive, moment, items):
     return findings, "matched"
 
 
-def run_checks(request, items):
+def run_checks(request, items, extensions=None):
     moment = timestamp(request["evaluated_at"])
     give = resolve(request["proposal"]["give"], items)
     receive = resolve(request["proposal"]["receive"], items)
     official = official_checks(request, give, receive, moment)
-    personal, preference = personal_checks(request, give, receive, moment, items)
+    personal, preference = personal_checks(request, give, receive, moment, items, extensions)
     status = {f["status"] for f in official}
     summary = "blocked" if "fail" in status else "unknown" if "unknown" in status else "passed_on_inputs"
     return {"moment": moment, "give": give, "receive": receive,

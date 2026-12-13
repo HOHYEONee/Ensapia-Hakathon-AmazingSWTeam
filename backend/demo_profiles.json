@@ -1,0 +1,136 @@
+{
+  "notice": "시연용 합성 프로필입니다. 실제 게임 이용자의 데이터가 아니며 게임 서버와 연동되어 있지 않습니다.",
+  "source": {"kind": "synthetic_demo", "connected_to_game": false,
+             "description": "팀이 직접 작성한 가상 이용자 9명과 시연용 내 프로필. 아이템 ID는 dataset/items.json의 실제 아이템 100종을 가리킵니다."},
+  "viewer_id": "demo-me",
+  "profiles": [
+    {
+      "user_id": "demo-me", "nickname": "모카", "avatar": "🐾", "hom_level": 14,
+      "transfer_id_registered": true, "gp_balance": 840, "myrule_text": "",
+      "friends": ["demo-u01", "demo-u02", "demo-u03", "demo-u04", "demo-u05", "demo-u06", "demo-u07", "demo-u08"],
+      "wishlist": [{"item_id": "island_tree/00229"}, {"item_id": "island_background/00882"},
+                   {"name": "시나모롤 후드티"}, {"item_id": "island_rumble/00044"}],
+      "inventory": {
+        "island_tree/00304": 2, "island_tree/00299": 2, "island_tree/00311": 1,
+        "island_background/00918": 2, "island_background/00937": 3,
+        "island_rumble/00036": 2, "island_deco_right_front/00215": 2, "hom_hair_ext/00030": 2,
+        "hom_makeup_eye/00679": 2, "hom_makeup_eye/00736": 2,
+        "hom_hair_set/00853": 4, "hom_hair_set/00849": 2, "hom_onepiece/00871": 2,
+        "island_ceiling_deco/00486": 3, "livly_all/00416": 2, "livly_all/00175": 2
+      },
+      "not_tradeable": ["livly_all/00175"]
+    },
+    {
+      "user_id": "demo-u01", "nickname": "솜사탕구름", "avatar": "🍬", "hom_level": 34,
+      "transfer_id_registered": true, "gp_balance": 1280, "friends": ["demo-me"],
+      "myrule_text": "같은 레어도끼리 교환해요!\n위시템 우선이에요~",
+      "wishlist": [{"item_id": "island_tree/00304"}, {"name": "딸기 모던 기모노"}, {"item_id": "island_background/00918"}],
+      "inventory": {"island_tree/00229": 2, "island_tree/00316": 2, "island_background/00882": 2,
+                    "hom_makeup_eye/00226": 2, "island_deco_left_back/00401": 3, "hom_outer/00409": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u02", "nickname": "밤나무집사", "avatar": "🌳", "hom_level": 52,
+      "transfer_id_registered": true, "gp_balance": 2100, "friends": ["demo-me"],
+      "myrule_text": "나무는 나무끼리 부탁드려요 🌳\n1:1 교환만 해요",
+      "wishlist": [{"item_id": "island_tree/00299"}, {"name": "프로스트 트리"}, {"item_id": "island_tree/00311"}],
+      "inventory": {"island_tree/00209": 2, "island_tree/00276": 2, "island_tree/00291": 3,
+                    "island_tree/00313": 2, "island_background/00930": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u03", "nickname": "하루치", "avatar": "🍙", "hom_level": 21,
+      "transfer_id_registered": true, "gp_balance": 660, "friends": ["demo-me"],
+      "myrule_text": "위시템만 받아요! 죄송해요 ㅠㅠ\n레어도는 상관없어요",
+      "wishlist": [{"name": "야미 모치하무"}, {"item_id": "island_ceiling_deco/00486"},
+                   {"name": "티켓 레플리카"}, {"item_id": "hom_hair_set/00853"}],
+      "inventory": {"island_rumble/00044": 2, "hom_tops/00228": 2, "hom_acc_head/00095": 2,
+                    "hom_hair_set/00243": 2, "livly_all/00332": 3},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u04", "nickname": "별사탕", "avatar": "⭐", "hom_level": 45,
+      "transfer_id_registered": true, "gp_balance": 3050, "friends": ["demo-me"],
+      "myrule_text": "야미템만 받아요~\n위시 차이는 5천 이내로 부탁드려요",
+      "wishlist": [{"item_id": "island_deco_right_front/00059"}, {"item_id": "hom_hair_ext/00030"}],
+      "inventory": {"island_rumble/00047": 2, "island_rumble/00064": 2, "island_deco_right_back/00062": 2,
+                    "hom_acc_head/00095": 2, "hom_onepiece/00773": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u05", "nickname": "느긋한보프", "avatar": "☁️", "hom_level": 12,
+      "transfer_id_registered": true, "gp_balance": 300, "friends": ["demo-me"],
+      "myrule_text": "",
+      "wishlist": [],
+      "inventory": {"livly_all/00152": 2, "island_background/00915": 2, "hom_makeup_eyebrow/00008": 2,
+                    "island_deco_left_back/00227": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u06", "nickname": "달빛토끼", "avatar": "🌙", "hom_level": 27,
+      "transfer_id_registered": true, "gp_balance": 990, "friends": ["demo-me"],
+      "myrule_text": "꾸미기 좋아하는 집사예요 :)\n분위기 맞는 아이템이면 환영이에요!\n교환 전에 메시지 한 번 주세요",
+      "wishlist": [{"item_id": "island_background/00937"}, {"item_id": "hom_makeup_eye/00736"}, {"name": "무지개 솜사탕 나무"}],
+      "inventory": {"island_background/00363": 2, "hom_hair_set/00757": 2, "island_ambient/00047": 2,
+                    "hom_onepiece/00943": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u07", "nickname": "은방울", "avatar": "🔔", "hom_level": 38,
+      "transfer_id_registered": true, "gp_balance": 1500, "friends": ["demo-me"],
+      "myrule_text": "같은 레어도끼리 교환해요. 단, 위시템이면 레어도 상관없어요!\n수량은 안 맞아도 괜찮아요",
+      "wishlist": [{"item_id": "hom_makeup_eye/00679"}, {"name": "그린 메쉬 보브 헤어"}],
+      "inventory": {"island_tree/00296": 2, "hom_onepiece/01039": 2, "hom_makeup_eye/00667": 2,
+                    "island_background/00932": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u08", "nickname": "새싹집사", "avatar": "🌱", "hom_level": 8,
+      "transfer_id_registered": true, "gp_balance": 120, "friends": ["demo-me"],
+      "myrule_text": "교환 처음이에요! 잘 부탁드려요",
+      "wishlist": [{"item_id": "livly_all/00416"}],
+      "inventory": {"island_background/00203": 2, "hom_bottoms/00021": 2, "island_rug/00039": 2},
+      "not_tradeable": []
+    },
+    {
+      "user_id": "demo-u09", "nickname": "파도소리", "avatar": "🌊", "hom_level": 30,
+      "transfer_id_registered": true, "gp_balance": 800, "friends": [],
+      "myrule_text": "1:1 교환만 해요",
+      "wishlist": [{"item_id": "island_tree/00304"}],
+      "inventory": {"island_background/00045": 2, "hom_onepiece/00443": 2, "island_deco_left_front/00082": 2},
+      "not_tradeable": []
+    }
+  ],
+  "scenarios": [
+    {"id": "mutual_wish", "title": "서로의 위시템", "partner_id": "demo-u01", "expect": "mutual_wish",
+     "give": [{"item_id": "island_tree/00304", "quantity": 1}], "receive": [{"item_id": "island_tree/00229", "quantity": 1}]},
+    {"id": "rarity_conflict", "title": "필수 마이룰(같은 레어도)과 어긋남", "partner_id": "demo-u01", "expect": "required_conflict",
+     "give": [{"item_id": "hom_makeup_eye/00679", "quantity": 1}], "receive": [{"item_id": "island_tree/00316", "quantity": 1}]},
+    {"id": "preferred_mismatch", "title": "선호 마이룰(위시템 우선)과 다름", "partner_id": "demo-u01", "expect": "preferred_mismatch",
+     "give": [{"item_id": "hom_hair_set/00853", "quantity": 1}], "receive": [{"item_id": "island_deco_left_back/00401", "quantity": 1}]},
+    {"id": "tree_for_tree", "title": "확장 해석 규칙 통과(나무는 나무끼리)", "partner_id": "demo-u02", "expect": "partner_wish",
+     "give": [{"item_id": "island_tree/00299", "quantity": 1}], "receive": [{"item_id": "island_tree/00313", "quantity": 1}]},
+    {"id": "tree_conflict", "title": "확장 해석 규칙 위반(나무 ↔ 배경)", "partner_id": "demo-u02", "expect": "required_conflict",
+     "give": [{"item_id": "island_background/00918", "quantity": 1}], "receive": [{"item_id": "island_tree/00291", "quantity": 1}]},
+    {"id": "wish_gap", "title": "위시템이지만 인기 차이가 큼", "partner_id": "demo-u03", "expect": "mutual_wish",
+     "give": [{"item_id": "island_rumble/00036", "quantity": 1}], "receive": [{"item_id": "island_rumble/00044", "quantity": 1}]},
+    {"id": "wishlist_only_conflict", "title": "필수 마이룰(위시템만)과 어긋남", "partner_id": "demo-u03", "expect": "required_conflict",
+     "give": [{"item_id": "island_background/00937", "quantity": 1}], "receive": [{"item_id": "livly_all/00332", "quantity": 1}]},
+    {"id": "gap_rule_conflict", "title": "위시 차이 5천 이내 위반", "partner_id": "demo-u04", "expect": "required_conflict",
+     "give": [{"item_id": "island_rumble/00036", "quantity": 1}], "receive": [{"item_id": "island_rumble/00047", "quantity": 1}]},
+    {"id": "info_scarce", "title": "위시리스트·마이룰이 없는 상대", "partner_id": "demo-u05", "expect": "info_scarce",
+     "give": [{"item_id": "island_background/00918", "quantity": 1}], "receive": [{"item_id": "island_background/00915", "quantity": 1}]},
+    {"id": "unparsed_rule", "title": "해석하지 못한 마이룰", "partner_id": "demo-u06", "expect": "partner_wish",
+     "give": [{"item_id": "island_background/00937", "quantity": 1}], "receive": [{"item_id": "island_ambient/00047", "quantity": 1}]},
+    {"id": "exception_applies", "title": "예외 조건 적용(위시템이면 레어도 무관)", "partner_id": "demo-u07", "expect": "partner_wish",
+     "give": [{"item_id": "hom_makeup_eye/00679", "quantity": 1}], "receive": [{"item_id": "island_tree/00296", "quantity": 1}]},
+    {"id": "exception_not_met", "title": "예외에 해당하지 않아 필수 마이룰 위반", "partner_id": "demo-u07", "expect": "required_conflict",
+     "give": [{"item_id": "hom_onepiece/00871", "quantity": 1}], "receive": [{"item_id": "island_tree/00296", "quantity": 1}]},
+    {"id": "single_copy", "title": "공식 조건: 하나뿐인 아이템", "partner_id": "demo-u02", "expect": "official_fail",
+     "give": [{"item_id": "island_tree/00311", "quantity": 1}], "receive": [{"item_id": "island_tree/00313", "quantity": 1}]},
+    {"id": "low_level", "title": "공식 조건: 상대 호무 레벨 10 미만", "partner_id": "demo-u08", "expect": "official_fail",
+     "give": [{"item_id": "livly_all/00416", "quantity": 1}], "receive": [{"item_id": "island_rug/00039", "quantity": 1}]},
+    {"id": "not_friends", "title": "공식 조건: 친구가 아님", "partner_id": "demo-u09", "expect": "official_fail",
+     "give": [{"item_id": "island_tree/00304", "quantity": 1}], "receive": [{"item_id": "island_background/00045", "quantity": 1}]}
+  ]
+}
