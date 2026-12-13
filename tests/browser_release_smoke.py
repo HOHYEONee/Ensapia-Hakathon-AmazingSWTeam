@@ -27,8 +27,9 @@ def general_and_tech(browser,errors,name,options):
     game.goto(url+"/",wait_until="networkidle")
     expect(game.locator("#demo-pill")).to_contain_text("합성 프로필")
     expect(game.locator("[data-partner]")).to_have_count(9)
-    # The representative trade is a bundle: one SR for an R and two N. The buddy still says one
-    # short thing about it, and keeps the rest for "조금 더 알려 줘".
+    # The representative trade is a bundle: one SR for an R and two N. The buddy reacts to the
+    # wishlist match in a few words and adds what the analysis means, in one sentence; which item
+    # is behind it waits for "조금 더 알려 줘".
     game.locator('[data-partner="demo-u03"]').click()
     expect(game.locator("#myrule")).to_contain_text("위시템만 받아요")
     tap(game,"mine","island_tree/00304")
@@ -37,13 +38,14 @@ def general_and_tech(browser,errors,name,options):
     expect(game.locator("#send")).to_be_enabled()
     expect(game.locator("#tray-give .tray-item")).to_have_count(1)
     expect(game.locator("#tray-receive .tray-item")).to_have_count(3)
-    expect(game.locator("#buddy")).to_have_attribute("data-tone","good")
-    expect(game.locator("#bubble-lines")).to_contain_text("하루치님")
-    expect(game.locator("#bubble-lines")).to_contain_text("아치에 피는 밤나팔꽃 나무")
-    assert game.locator("#bubble-lines p").count()<=2
+    expect(game.locator("#buddy")).to_have_attribute("data-tone","calm")      # views differ: not a cheer
+    expect(game.locator("#bubble-lines")).to_contain_text("하루치님이 찾던 나무")
+    expect(game.locator("#bubble-lines")).to_contain_text("레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어서 생각이 갈릴 수 있겠어요.")
+    assert game.locator("#bubble-lines p").count()==2
     bundle=game.locator("#bubble-lines p").first.inner_text()
+    bundle_meaning=game.locator("#bubble-lines p").nth(1).inner_text()
     game.locator("#more-chip").click()
-    expect(game.locator("#bubble-more")).to_contain_text("생각이 조금 갈릴 수")
+    expect(game.locator("#bubble-more")).to_contain_text("‘도토리 숲의 작은 나뭇가지’는 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요.")
     assert not [w for w in HIDDEN if w in game.locator("body").inner_text()]
     # The other way round, three N for one SR: quantities come from the tray stepper.
     game.locator("#clear").click()
@@ -53,6 +55,7 @@ def general_and_tech(browser,errors,name,options):
     tap(game,"theirs","island_rumble/00044")
     expect(game.locator('#tray-give [data-item="hom_hair_set/00853"] .qty')).to_have_text("2")
     expect(game.locator("#bubble-lines")).to_contain_text("서로 갖고 싶었던 아이템이네요")
+    expect(game.locator("#bubble-lines")).to_contain_text("레어도는 받는 쪽이 높아서 생각이 갈릴 수 있겠어요")
     expect(game.locator("#send")).to_be_enabled()
     game.locator("#back").click()
     # Choosing a partner loads their my-rule and wishlist: nothing is typed in.
@@ -106,6 +109,13 @@ def general_and_tech(browser,errors,name,options):
     expect(tech.locator("#flow-lead")).to_contain_text("하루치")
     expect(tech.locator("#flow-lead")).to_contain_text("도토리 숲의 작은 나뭇가지")
     expect(tech.locator(".said")).to_contain_text(bundle)
+    expect(tech.locator(".said")).to_contain_text(bundle_meaning)
+    # … and why that sentence: the two facts, and the views that look at each of them first.
+    expect(tech.locator("#voice")).to_contain_text("분석을 한 문장으로 옮긴 근거")
+    expect(tech.locator("#voice")).to_contain_text("가장 높은 희귀도: 보내는 쪽 SR, 받는 쪽 R")
+    expect(tech.locator("#voice")).to_contain_text("확인된 한정 아이템이 받는 쪽에만 있음")
+    expect(tech.locator("#voice .tag.on",has_text="방향 일치")).to_have_count(2)
+    expect(tech.locator("#voice")).to_contain_text("기여도 계산이 아닙니다")
     expect(tech.locator("#personal")).to_contain_text("통과")
     expect(tech.locator("#model .seg")).to_have_count(8)
     expect(tech.locator("#bayes .bar-row")).to_have_count(8)
