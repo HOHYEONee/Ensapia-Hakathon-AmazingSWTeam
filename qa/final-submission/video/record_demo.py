@@ -190,7 +190,7 @@ class Hand:
     def __init__(self, page, seed=7):
         self.page = page
         self.random = random.Random(seed)
-        self.x, self.y = 760.0, 330.0
+        self.x, self.y = 1010.0, 500.0           # starts over empty space, not on a card
 
     async def rest(self, low, high=None):
         await asyncio.sleep(low if high is None else self.random.uniform(low, high))
