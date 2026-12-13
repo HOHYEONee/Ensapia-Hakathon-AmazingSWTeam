@@ -4,11 +4,13 @@ the general / technical mode split. Run from the repository root:
     python -m unittest discover -s backend/tests -t . -v
 """
 import copy
+from datetime import datetime
 import importlib.util
 import json
 from pathlib import Path
 import re
 import unittest
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -35,6 +37,22 @@ HIDDEN_KEYS = {"suitability_score", "assessment", "confidence", "risk_level", "w
                "perspectives", "model_view", "official", "personal", "trace", "candidates"}
 PERSONA_NAMES = ("희귀도 우선형", "위시 카운트 우선형", "고위시 아이템 보존형", "획득 난이도 중시형", "한정판 수집형",
                  "단일 아이템 가치 중시형", "개인 만족 우선형", "복합 조건 중시형")
+# Things the data cannot support: how hard an item is to get, what it is worth, how a trade will end.
+UNGROUNDED = ("구하기 어려", "구하기 힘", "구하기 쉽", "얻기 어려", "얻기 힘", "희귀한", "가치가", "값어치", "좋은 교환",
+              "나쁜 교환", "받아 줄", "수락할", "거절할", "성사")
+PERSONAS = json.loads((ROOT / "agents/personas.json").read_text(encoding="utf-8"))
+# The model reads sale states on the day of the request. The representative tree's gacha is on
+# sale until 2027-01-29, so the tests on the released model fix the day instead of drifting with it.
+DAY = "2026-12-13"
+
+
+def on(day):
+    """The request clock (backend.profiles) fixed at noon KST on that day."""
+    class Fixed(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(f"{day}T12:00:00+09:00").astimezone(tz)
+    return mock.patch("backend.profiles.datetime", Fixed)
 
 
 def kinds(text):
@@ -825,6 +843,263 @@ class BuddyVoice(Flow):
         self.assertLessEqual(len(advice["companion"]["lines"]), 2)
 
 
+def row(name, rarity="N", wish=1000, sale="on_sale", limited=False, category="Hom - 의상", quantity=1):
+    """One line of the comparison table, with only the facts the buddy reads."""
+    return {"item_id": name, "name": name, "rarity": rarity, "wish_count": wish, "wish_observed_date": "2026-11-08",
+            "sale_state": sale, "sale_label": sale, "is_limited": limited, "category": category, "quantity": quantity}
+
+
+TREE = row("밤나무", "SR", 7500, category="Island - 나무")                       # a gacha tree, on sale
+SKULL = row("해골", "R", 3000, sale="not_applicable", limited=None)             # 야미 상점: no sale period
+DOLL = row("인형 머리", "N", 5400, sale="not_applicable", limited=None)
+TWIG = row("나뭇가지", "N", 600, sale="ended", limited=True)                     # limited, sale over
+# accept − reject per view, from the partner's seat (who receives what the player sends)
+SPLIT = {"P1": .9, "P2": -.4, "P3": -.3, "P4": -.7, "P5": -.3, "P6": .9, "P7": .7, "P8": .1}
+ALL_FOR = {p: .8 for p in SPLIT}
+ALL_AGAINST = {p: -.8 for p in SPLIT}
+
+
+def made_view(give, receive, leans, assessment="neutral", mode="model", conflicts=()):
+    results = [{"persona_id": p, "probabilities": {"accept": (1 + lean) / 2, "reject": (1 - lean) / 2, "abstain": 0.0}}
+               for p, lean in leans.items()]
+    return {"mode": {"kind": mode}, "official": {"checks": []}, "personal": {"checks": []},
+            "analysis": {"assessment": assessment, "rule_conflicts": list(conflicts), "agent_results": results},
+            "comparison": {"give": give, "receive": receive, "signals": []},
+            "trade_request": {"engine_request": {"counterparty": {"rules": [{"id": "r1"}]}}}}
+
+
+def said(view, wanted=(), mine=(), personal=None, feedback=(), **kwargs):
+    partner = {"nickname": "하루치", "wishlist": {"item_ids": list(wanted), "entries": []}}
+    viewer = {"wishlist": {"item_ids": list(mine)}}
+    spoken, trace = companion.advise(view, partner, viewer, ITEMS, seed="t", personas=PERSONAS,
+                                     personalization=personal, feedback=feedback, **kwargs)
+    return spoken, trace
+
+
+class LineSelectionPolicy(unittest.TestCase):
+    """What the buddy chooses to say. The analysis is kept simple in the telling, not replaced by
+    one fact the screen already shows; and nothing is said that the data and the model do not carry."""
+
+    def test_camps_come_from_the_persona_definitions(self):
+        # First primary criterion; a view that weighs three or more differences explains none of them.
+        self.assertEqual(companion.camps(PERSONAS), {"P1": "rarity", "P2": "demand", "P3": "demand",
+                                                     "P4": "supply", "P5": "supply", "P7": "wishlist"})
+        self.assertEqual(companion.camps(None), {})
+
+    def test_differences_are_dataset_facts_only(self):
+        found = lambda give, receive: {(c["dimension"], c["side"], c["what"]) for c in companion.contrasts(give, receive)}
+        gacha = row("가챠", "N", 1000)
+        self.assertEqual(found([TREE], [SKULL]), {("rarity", "give", None), ("demand", "give", "sought")})
+        # A route alone says nothing: a 야미 상점 item is not called scarce, and "sale ended" is
+        # only set against items that are on sale.
+        self.assertEqual(found([gacha], [row("야미", "N", 1000, sale="not_applicable", limited=None)]), set())
+        self.assertEqual(found([row("끝난 가챠", "N", 1000, sale="ended")],
+                               [row("야미", "N", 1000, sale="not_applicable", limited=None)]), set())
+        self.assertEqual(found([row("끝난 가챠", "N", 1000, sale="ended")], [gacha]), {("supply", "give", "ended")})
+        self.assertEqual(found([gacha], [row("모름", "N", 1000, sale=None)]), set())
+        self.assertEqual(found([gacha], [row("한정", "N", 1000, sale="ended", limited=True)]),
+                         {("supply", "receive", "limited_ended")})
+        self.assertEqual(found([row("한정A", "N", 1000, sale="ended", limited=True)],
+                               [row("한정B", "N", 1000, sale="ended", limited=True)]), set())
+        # "Sought by far more": twice as many wishes as any single item across. Never a sum of a bundle.
+        self.assertEqual(found([row("a", wish=1999)], [row("b", wish=1000)]), set())
+        self.assertEqual(found([row("a", wish=2000)], [row("b", wish=1000)]), {("demand", "give", "sought")})
+        three = [row(n, wish=3000) for n in "abc"]
+        self.assertEqual(found(three, [row("d", wish=5000)]), set())                   # 9,000 in all, yet no item stands out
+        self.assertEqual(found(three, [row("d", wish=6000)]), {("demand", "receive", "sought")})
+        self.assertEqual(found([row("a", wish=None)], [row("b", wish=9000)]), set())   # unknown stays unknown
+        self.assertEqual(found([row("a", rarity=None)], [row("b", rarity="SR")]), set())
+        # Quantities are not a difference the buddy talks about.
+        self.assertEqual(found([row("a", quantity=3)], [row("b")]), set())
+
+    def test_split_views_are_explained_by_what_differs(self):
+        spoken, trace = said(made_view([TREE], [SKULL, DOLL, TWIG], SPLIT), wanted=["밤나무"])
+        self.assertEqual(spoken["topic"], "partner_wish")
+        self.assertEqual(spoken["lines"][1], "레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어서 "
+                                             "생각이 갈릴 수 있겠어요.")
+        self.assertIn("찾던 나무", spoken["lines"][0])
+        self.assertEqual((spoken["tone"], spoken["mood"]), ("calm", "curious"))
+        self.assertEqual(spoken["more"], ["‘나뭇가지’는 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요."])
+        reading = trace["reading"]
+        self.assertEqual((reading["kind"], reading["views"]["state"]), ("tension", "differ"))
+        self.assertEqual(reading["views"]["accept"], ["P1", "P6", "P7"])
+        self.assertEqual(reading["views"]["reject"], ["P2", "P3", "P4", "P5"])
+        self.assertEqual([(c["dimension"], c["side"], c["camp"], c["backed"], c["spoken"]) for c in reading["contrasts"]],
+                         [("rarity", "give", ["P1"], True, True), ("supply", "receive", ["P4", "P5"], True, True)])
+        self.assertEqual(trace["aside"], "styles_mixed")
+        self.assertIn("기여도 계산이 아닙니다", reading["note"])
+        # One-to-one, the same point reads "받는 건 …".
+        spoken, _ = said(made_view([TREE], [TWIG], SPLIT), wanted=["밤나무"])
+        self.assertEqual(spoken["lines"][1], "레어도는 보내는 쪽이 높지만, 받는 건 판매가 끝난 한정 아이템이라서 "
+                                             "생각이 갈릴 수 있겠어요.")
+
+    def test_a_difference_is_a_reason_only_when_the_views_back_it(self):
+        # The limited item is a fact, but the views that look at it first do not lean on it here:
+        # it is not offered as the reason, only as something to look at when asked.
+        unbacked = {**SPLIT, "P4": .1, "P5": 0.0, "P2": -.6, "P3": -.6}
+        spoken, trace = said(made_view([TREE], [SKULL, DOLL, TWIG], unbacked), wanted=["밤나무"])
+        self.assertEqual(spoken["lines"][1], "다만 레어도는 보내는 쪽이 높아서 생각이 갈릴 수 있겠어요.")
+        self.assertEqual(trace["reading"]["kind"], "reason")
+        self.assertIn("‘나뭇가지’는 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요.", spoken["more"])
+        # No difference the views back: the split is still told, without a made-up reason.
+        plain = {"P1": 0.0, "P2": -.5, "P3": -.5, "P4": .5, "P5": .5, "P6": 0.0, "P7": 0.0, "P8": 0.0}
+        spoken, trace = said(made_view([row("a")], [row("b")], plain), wanted=["a"])
+        self.assertEqual(spoken["lines"][1], companion.SPLIT_ASIDE)
+        self.assertEqual((trace["reading"]["kind"], trace["reading"]["contrasts"]), ("differ", []))
+
+    def test_split_views_are_never_called_a_good_trade(self):
+        # Scored "favorable" overall, yet two views lean away: no praise, and not the cheering tone.
+        leans = {**ALL_FOR, "P2": -.6, "P3": -.6}
+        for wanted in (["a"], []):
+            spoken, trace = said(made_view([row("a")], [row("b")], leans, "favorable"), wanted=wanted,
+                                 personal={"assessment": "favorable", "eligible": True})
+            text = " ".join(spoken["lines"])
+            self.assertEqual(trace["reading"]["views"]["state"], "differ")
+            self.assertIn("생각이 갈릴", text)
+            self.assertNotIn("걸리는 데", text)
+            self.assertNotEqual(spoken["tone"], "good")
+        self.assertEqual(spoken["lines"], ["딱히 걸리는 점은 없어요.", companion.SPLIT_ASIDE])       # nothing else to lead with
+
+    def test_most_views_leaning_away_is_said_gently_and_with_its_reason(self):
+        give, receive = [row("a", "R", 1500, sale="ended")], [row("b", "SR", 4400, category="Island - 나무")]
+        spoken, trace = said(made_view(give, receive, {**ALL_AGAINST, "P7": .9, "P4": 0.0, "P5": 0.0}, "unfavorable"),
+                             wanted=["a"])
+        self.assertEqual(spoken["lines"][1], "다만 레어도는 받는 쪽이 높아서 조금 망설이는 분도 있을 것 같아요.")
+        self.assertEqual((trace["reading"]["kind"], spoken["tone"]), ("hesitant_reason", "calm"))
+        for line in spoken["lines"] + spoken["more"]:            # hedged: nobody is told what the partner will do
+            self.assertIsNone(re.search(r"거절|안 받|받지 않을", line), line)
+        spoken, _ = said(made_view([row("a")], [row("b")], ALL_AGAINST, "unfavorable"))
+        self.assertEqual(spoken["topic"], "styles_hesitant")
+        self.assertEqual(spoken["lines"], [companion.render(line, nick="하루치") for line in companion.TOPIC_LINES["styles_hesitant"][0]])
+
+    def test_agreement_with_nothing_to_add_stays_a_light_reaction(self):
+        both_seats = {"assessment": "favorable", "eligible": True}
+        agree = made_view([row("a", category="Island - 나무")], [row("b")], ALL_FOR, "favorable")
+        spoken, trace = said(agree, wanted=["a"], personal=both_seats)
+        self.assertIn("여러모로 떠올려 봐도 걸리는 데가 없어요!", spoken["lines"])
+        self.assertEqual((spoken["tone"], trace["reading"]["kind"]), ("good", "welcome"))
+        # Agreed from the partner's seat only: praise would be one-sided, so the reaction stands alone.
+        spoken, trace = said(agree, wanted=["a"], personal={"assessment": "unfavorable", "eligible": True})
+        self.assertEqual(len(spoken["lines"]), 1)
+        self.assertIn("찾던 나무", spoken["lines"][0])
+        self.assertIsNone(trace["reading"]["kind"])
+        # No wishlist match and nothing to read: a light line, or nothing more.
+        spoken, _ = said(made_view([row("a")], [row("b")], {p: 0.0 for p in SPLIT}))
+        self.assertEqual(spoken["topic"], "all_clear")
+        # A reaction to a mutual wish keeps its own second sentence when nothing needs adding.
+        spoken, _ = said(made_view([row("a")], [row("b")], ALL_FOR, "favorable"), wanted=["a"], mine=["b"], personal=both_seats)
+        self.assertEqual(spoken["topic"], "mutual_wish")
+        self.assertIn(spoken["lines"], [list(v) for v in companion.TOPIC_LINES["mutual_wish"]])
+
+    def test_what_the_player_sends_more_of_is_a_plain_remark(self):
+        # Everyone would take it — because the player sends the item far more people look for.
+        view = made_view([row("a", "SR", 28000)], [row("b", "SR", 13500)], ALL_FOR, "favorable")
+        spoken, trace = said(view, wanted=["a"], mine=["b"], personal={"assessment": "favorable", "eligible": True})
+        self.assertEqual(spoken["topic"], "mutual_wish")
+        self.assertEqual(spoken["lines"][1], "다만 보내는 건 찾는 분이 훨씬 많은 아이템이에요.")
+        self.assertEqual((trace["reading"]["kind"], trace["aside"], spoken["tone"]), ("heads_up", "balance", "calm"))
+        # It is a fact about the items and claims nothing about views, so it needs no backing.
+        spoken, trace = said(made_view([row("a", "SR")], [row("b", "N")], {p: 0.0 for p in SPLIT}))
+        self.assertEqual(spoken["lines"], ["레어도는 보내는 쪽이 더 높아요.", "집사님이 괜찮다면 저도 좋아요!"])
+        self.assertFalse(trace["reading"]["contrasts"][0]["backed"])
+        # Differences both ways and no split: the two facts side by side, and the choice left open.
+        view = made_view([row("a", "SR")], [row("b", "N", sale="ended", limited=True)], {p: 0.0 for p in SPLIT})
+        spoken, trace = said(view)
+        self.assertEqual(spoken["lines"], ["레어도는 보내는 쪽이 높지만, 받는 건 판매가 끝난 한정 아이템이에요.",
+                                           "집사님 마음이 가는 쪽으로 골라 봐요!"])
+        self.assertEqual(trace["reading"]["kind"], "both_ways")
+        self.assertNotIn("갈릴", " ".join(spoken["lines"]))
+
+    def test_violations_come_before_any_reading(self):
+        fail = {"id": "c1", "code": "friends", "scope": "trade", "status": "fail", "title": "친구", "details": {}}
+        view = made_view([TREE], [SKULL, DOLL, TWIG], SPLIT)
+        view["official"]["checks"] = [fail]
+        spoken, trace = said(view, wanted=["밤나무"])
+        self.assertEqual((spoken["topic"], trace["can_send"]), ("official_fail", False))
+        self.assertNotIn("갈릴", " ".join(spoken["lines"]))
+        broken = {"id": "p1", "code": "same_rarity", "status": "fail", "details": {"rule_id": "r1"}}
+        view = made_view([TREE], [SKULL, DOLL, TWIG], SPLIT, "unfavorable", conflicts=["r1"])
+        view["personal"]["checks"] = [broken]
+        spoken, trace = said(view, wanted=["밤나무"])
+        self.assertEqual(spoken["topic"], "required_conflict")
+        self.assertIn("같은 레어도끼리만", spoken["lines"][0])
+        self.assertIsNone(trace["reading"])                       # a broken rule is not weighed against anything
+        self.assertEqual(spoken["highlight_rules"], ["r1"])
+
+    def test_what_the_partner_wrote_comes_before_the_reading(self):
+        prefers = {"id": "p2", "code": "same_rarity", "status": "preference_mismatch", "details": {"rule_id": "r2"}}
+        view = made_view([TREE], [SKULL, DOLL, TWIG], SPLIT)
+        view["personal"]["checks"] = [prefers]
+        spoken, trace = said(view, wanted=["밤나무"])
+        self.assertEqual(spoken["lines"][1], "다만 하루치님은 같은 레어도를 더 좋아하신대요.")
+        self.assertEqual(trace["aside"], "preferred_mismatch")
+        # The reading is not lost: it waits, whole, for "조금 더 알려 줘".
+        self.assertEqual(spoken["more"][:3], ["레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어요.",
+                                              "‘나뭇가지’는 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요.",
+                                              "집사님마다 생각이 조금 갈릴 수 있는 교환이에요."])
+        self.assertNotEqual(spoken["tone"], "good")
+        self.assertEqual(trace["reading"]["said"], "요청 시에만(‘조금 더 알려 줘’)")
+
+    def test_an_empty_profile_is_not_all_there_is_to_say(self):
+        view = made_view([row("a", "SR")], [row("b", "SR", 9000)], {**ALL_AGAINST, "P7": 0.0}, "unfavorable")
+        view["trade_request"]["engine_request"]["counterparty"]["rules"] = []
+        spoken, _ = said(view)
+        self.assertEqual(spoken["topic"], "info_scarce")
+        self.assertEqual(spoken["lines"], ["하루치님은 위시리스트랑 마이룰을 비워 두셨네요.",
+                                           "받는 건 찾는 분이 훨씬 많은 아이템이라서 조금 망설이는 분도 있을 것 같아요."])
+        # … but a split with no reason to name does not push its own second sentence out.
+        view = made_view([row("a")], [row("b")], {**ALL_FOR, "P2": -.6, "P3": -.6})
+        view["trade_request"]["engine_request"]["counterparty"]["rules"] = []
+        spoken, _ = said(view)
+        self.assertEqual(spoken["lines"][1], "그럼 집사님 마음에 드는 걸로 골라 봐요!")
+        self.assertIn("집사님마다 생각이 조금 갈릴 수 있는 교환이에요.", spoken["more"])
+
+    def test_the_players_own_answers_are_woven_in(self):
+        likes = [{"answer": "like", "updated": True}] * 3
+        liked = {"assessment": "favorable", "eligible": True, "observations": 3}
+        view = made_view([TREE], [SKULL, DOLL, TWIG], SPLIT)
+        spoken, trace = said(view, wanted=["밤나무"], personal=liked, feedback=likes)
+        self.assertEqual(spoken["lines"][1], companion.TASTE_SPLIT_ASIDES["like"])
+        self.assertEqual(trace["aside"], "taste_like")
+        # What differs is still there for the asking, without the conclusion said twice.
+        self.assertEqual(spoken["more"], ["레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어요.",
+                                          "‘나뭇가지’는 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요."])
+        # Two answers are not enough to speak of taste: the reading itself is said.
+        spoken, _ = said(view, wanted=["밤나무"], personal=liked, feedback=likes[:2])
+        self.assertIn("생각이 갈릴 수 있겠어요.", spoken["lines"][1])
+        # A player who keeps liking such trades is asked about that instead of being reminded again.
+        gap = made_view([row("a", "SR", 28000)], [row("b", "SR", 13500)], ALL_FOR, "favorable")
+        spoken, _ = said(gap, wanted=["a"], mine=["b"], personal=liked, feedback=likes)
+        self.assertEqual(spoken["lines"][1], companion.TASTE_ASIDES["like"])
+        spoken, _ = said(gap, wanted=["a"], mine=["b"], personal=liked, feedback=[])
+        self.assertEqual(spoken["lines"][1], "다만 보내는 건 찾는 분이 훨씬 많은 아이템이에요.")
+        for line in list(companion.TASTE_ASIDES.values()) + list(companion.TASTE_SPLIT_ASIDES.values()):
+            self.assertTrue(line.endswith("?"), line)              # asked back, never stated
+
+    def test_without_a_model_nothing_is_read_into_the_trade(self):
+        view = made_view([TREE], [SKULL, DOLL, TWIG], SPLIT, mode="mock")
+        self.assertIsNone(companion.read(view, PERSONAS))
+        spoken, trace = said(view, wanted=["밤나무"])
+        self.assertEqual(len(spoken["lines"]), 1)                  # the reaction, and no more
+        self.assertIsNone(trace["reading"])
+        self.assertFalse([line for line in spoken["lines"] + spoken["more"] if "갈릴" in line or "망설" in line])
+
+    def test_every_sentence_it_can_put_together_keeps_the_voice(self):
+        lines = companion.insight_templates()
+        self.assertGreater(len(lines), 150)
+        self.assertTrue(set(lines) <= set(companion.all_templates()))
+        for line in lines:
+            self.assertTrue(one_sentence(line), line)
+            self.assertLessEqual(len(line), 70, line)
+            self.assertIsNone(re.search(r"\d", line), line)
+            for word in companion.FORBIDDEN + companion.STIFF + PERSONA_NAMES + UNGROUNDED:
+                self.assertNotIn(word, line)
+        # "Sale ended" never stands as "cannot be had again".
+        for what, line in companion.DETAIL.items():
+            if "ended" in what:
+                self.assertIn("다시 판매될지는 저도 몰라요", line)
+
+
 HERO = "one_for_many"
 
 
@@ -885,8 +1160,9 @@ class RepresentativeTrade(Flow):
         lines = advice["companion"]["lines"]
         self.assertEqual(advice["companion"]["topic"], "partner_wish")
         self.assertTrue(1 <= len(lines) <= 2, lines)
-        self.assertIn("하루치님", lines[0])
-        self.assertIn("아치에 피는 밤나팔꽃 나무", lines[0])
+        # The wishlist match is a short reaction, not the item name read back from the screen.
+        self.assertIn(lines[0], ("하루치님이 찾던 나무네요!", "와, 하루치님이 찾던 나무예요!"))
+        self.assertNotIn("아치에 피는 밤나팔꽃 나무", " ".join(lines))
         self.assertIsNone(re.search(r"\d|SR|대\s*\d|개씩", " ".join(lines)), lines)    # no counting, no ratio
         sent = self.post("/api/game/send", {"trade_id": advice["trade_id"]})
         self.assertTrue(sent["ask"]["lines"][-1].endswith("집사님은 이번 교환이 마음에 드세요?"), sent["ask"]["lines"])
@@ -958,6 +1234,9 @@ class WithTheReleasedModel(Flow):
         cls.analyzer = Analyzer(V2)
 
     def setUp(self):
+        clock = on(DAY)
+        clock.start()
+        self.addCleanup(clock.stop)
         self.app = create_app(analyzer=ModelAnalyzer("v2", self.analyzer.analyze))
         self.client = TestClient(self.app)
         self.addCleanup(self.client.close)
@@ -996,16 +1275,93 @@ class WithTheReleasedModel(Flow):
 
     def test_the_representative_bundle_divides_the_eight_views(self):
         advice = self.advice(HERO)
-        self.assertEqual(advice["companion"]["topic"], "partner_wish")          # simple outside …
-        self.assertEqual(len(advice["companion"]["lines"]), 1)
-        self.assertIn("집사님마다 생각이 조금 갈릴 수 있는 교환이에요.", advice["companion"]["more"])
-        analysis = self.trace()["trade"]["analysis"]                            # … complex inside
+        spoken = advice["companion"]
+        self.assertEqual(spoken["topic"], "partner_wish")
+        # Simple outside: a reaction, then what the analysis means in one sentence. (The model
+        # reads sale states on the day of the request, so this is the line while the tree's
+        # gacha is on sale; the limited twig's sale ended in 2022.)
+        self.assertEqual(spoken["lines"][1:], ["레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어서 "
+                                               "생각이 갈릴 수 있겠어요."])
+        self.assertIn(spoken["lines"][0], ("하루치님이 찾던 나무네요!", "와, 하루치님이 찾던 나무예요!"))
+        self.assertNotEqual(spoken["tone"], "good")                             # split views are not cheered on
+        self.assertEqual(spoken["more"][0], "‘도토리 숲의 작은 나뭇가지’는 판매가 끝난 한정 아이템인데, "
+                                            "다시 판매될지는 저도 몰라요.")
+        trade = self.trace()["trade"]                                           # … complex inside
+        analysis, reading = trade["analysis"], trade["companion"]["trace"]["reading"]
         verdicts = self.verdicts()
         self.assertEqual(len(verdicts), 8)
         self.assertGreaterEqual(verdicts.count("accept"), 3, verdicts)
         self.assertGreaterEqual(verdicts.count("reject"), 3, verdicts)
         self.assertEqual(analysis["assessment"], "neutral")
         self.assertFalse(analysis["rule_conflicts"])
+        # Each half of the sentence is a fact in the data and is backed by the views that look at it first.
+        self.assertEqual((reading["kind"], reading["views"]["state"]), ("tension", "differ"))
+        said = {(c["dimension"], c["side"]): c for c in reading["contrasts"] if c["spoken"]}
+        self.assertEqual(set(said), {("rarity", "give"), ("supply", "receive")})
+        self.assertTrue(all(c["backed"] for c in said.values()))
+        self.assertGreater(said["rarity", "give"]["camp_lean"], 0)             # the partner would receive the SR
+        self.assertLess(said["supply", "receive"]["camp_lean"], 0)             # … and part with the limited item
+
+    def test_the_same_bundle_is_read_again_when_the_analysis_changes(self):
+        # The day after the tree's gacha ends the model no longer splits on this trade. The two facts
+        # are the same, so they are still said, but nothing claims that views differ: the sentence is
+        # composed from the analysis of the day, not stored for the representative case.
+        with on("2027-01-30"):
+            spoken = self.advice(HERO)["companion"]
+            reading = self.trace()["trade"]["companion"]["trace"]["reading"]
+        self.assertIn(spoken["lines"][0], ("하루치님이 찾던 나무네요!", "와, 하루치님이 찾던 나무예요!"))
+        self.assertEqual(spoken["lines"][1:], ["레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정 아이템도 있어요."])
+        self.assertEqual((reading["kind"], reading["views"]["state"]), ("both_ways", "welcome"))
+        self.assertFalse([line for line in spoken["lines"] + spoken["more"] if "갈릴" in line or "망설" in line])
+
+    def test_the_line_follows_the_analysis_over_many_trades(self):
+        # Bundles and single items across every partner: whatever is said has its ground in the trace.
+        import random
+        rng = random.Random(20261213)
+        builder = TradeBuilder(ITEMS, PROVIDER)
+        mine = sorted(builder.viewer()["inventory"])
+        bags = {p["user_id"]: sorted(builder.loaded(p["user_id"])["inventory"]) for p in builder.partners()}
+        kinds_seen, checked = set(), 0
+        for _ in range(400):
+            partner = rng.choice(sorted(bags))
+            give = rng.sample(mine, rng.choice((1, 1, 2, 3)))
+            receive = rng.sample(bags[partner], rng.choice((1, 1, 2, 3)))
+            reply = self.client.post("/api/game/advice", json={
+                "partner_id": partner, "give": [{"item_id": i, "quantity": 1} for i in give],
+                "receive": [{"item_id": i, "quantity": 1} for i in receive]})
+            if reply.status_code != 200:
+                continue
+            spoken = reply.json()["companion"]
+            trade = self.trace()["trade"]
+            reading = trade["companion"]["trace"]["reading"]
+            text = " ".join(spoken["lines"])
+            self.assertTrue(1 <= len(spoken["lines"]) <= 2, spoken["lines"])
+            self.assertTrue(all(one_sentence(line) for line in spoken["lines"]), spoken["lines"])
+            self.assertLessEqual(len(spoken["more"]), 5)
+            if spoken["topic"] in ("official_fail", "required_conflict"):
+                self.assertIsNone(reading)                 # a violation is never softened by other talk
+                self.assertNotIn("갈릴", text)
+                continue
+            checked += 1
+            state = reading["views"]["state"]
+            kinds_seen.add(reading["kind"])
+            if "생각이 갈릴" in text:                       # only when the views really are split
+                self.assertEqual(state, "differ", text)
+            if "망설" in text:                              # only when most of them lean away
+                self.assertEqual(state, "hesitant", text)
+            if "걸리는 데가 없어요" in text or "걸리는 데 없이" in text:     # only when they agree, from both seats
+                self.assertEqual((state, reading["views"]["player_side"]), ("welcome", "favorable"), text)
+            if state in ("differ", "hesitant"):
+                self.assertNotEqual(spoken["tone"], "good", text)
+            for contrast in reading["contrasts"]:
+                if contrast["spoken"] and reading["kind"] in ("tension", "reason", "hesitant_reason"):
+                    self.assertTrue(contrast["backed"], (text, contrast))      # a reason needs its backing
+            for line in spoken["lines"] + spoken["more"]:
+                for word in companion.FORBIDDEN + PERSONA_NAMES + UNGROUNDED:
+                    self.assertNotIn(word, line)
+        self.assertGreater(checked, 60)
+        self.assertGreaterEqual(len(kinds_seen & {"tension", "reason", "differ", "hesitant_reason", "heads_up",
+                                                  "both_ways", "welcome", None}), 6, kinds_seen)
 
     def test_an_answer_about_the_representative_bundle_moves_the_weights(self):
         # Seen from the player's side the eight views disagree as well, so one answer is informative.

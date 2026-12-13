@@ -27,8 +27,19 @@
                  mutual_wish: '서로의 위시템', partner_wish: '상대 위시템', partner_wish_some: '상대 위시템(일부)', my_wish: '내 위시템',
                  wishlist_ambiguous: '위시리스트 이름 모호', preferred_mismatch: '선호 마이룰과 다름', unparsed_rule: '해석하지 못한 마이룰',
                  rules_unknown: '마이룰 미제공', info_scarce: '상대 정보 부족', give_higher_rarity: '보내는 쪽 희귀도가 높음',
-                 give_higher_wish: '보내는 쪽 위시 수가 많음', styles_positive: '성향 집계 긍정', styles_mixed: '성향 집계 중립',
-                 styles_hesitant: '성향 집계 부정', all_clear: '특이 사항 없음'};
+                 give_higher_wish: '보내는 쪽 위시 수가 많음', styles_positive: '성향 판단이 대체로 수락 방향',
+                 styles_mixed: '성향 판단이 엇갈림', styles_hesitant: '성향 판단이 대체로 거절 방향',
+                 balance: '양쪽의 차이(사실만)', side_facts: '양쪽의 차이(요청 시에만)', all_clear: '특이 사항 없음',
+                 taste_like: '취향 질문(마음에 든 교환과 닮음)', taste_dislike: '취향 질문(취향이 아니던 교환과 닮음)'};
+  // How the analysis was turned into one sentence (companion.read).
+  const READ_KIND = {tension: '양쪽으로 엇갈리는 차이 + 관점에 따른 엇갈림', reason: '한쪽 차이 + 관점에 따른 엇갈림',
+                     differ: '관점에 따른 엇갈림(이유로 댈 차이 없음)', hesitant_reason: '망설일 수 있음 + 그 이유',
+                     hesitant: '망설일 수 있음', heads_up: '보내는 쪽이 더 큰 차이(사실만)', both_ways: '양쪽의 차이를 나란히(사실만)',
+                     welcome: '양쪽 입장 모두 걸리는 데 없음'};
+  const VIEW_STATE = {differ: '엇갈림', welcome: '대체로 수락 방향', hesitant: '대체로 거절 방향', unclear: '뚜렷하지 않음'};
+  const DIMENSION = {rarity: '희귀도', supply: '한정·판매 상태', demand: '위시 수'};
+  const SIDE = {give: '보내는 쪽이 큼', receive: '받는 쪽이 큼'};
+  const SEAT = {favorable: '긍정', neutral: '중립', unfavorable: '부정', unknown: '판단 불가'};
   const CLAUSE = {parsed: '규칙으로 해석', partial: '일부만 해석', unparsed: '미확인', note: '인사·소개', no_constraint: '제한 없음', exception: '예외 조건'};
   const VIA = {contract: '계약 규칙', extension: '확장 규칙', unresolved: '미해석(unparsed)'};
   const MATCH = {item_id: '아이템 ID', exact_name: '이름 완전 일치', unique_partial_name: '이름 일부(후보 1개)',
@@ -111,6 +122,29 @@
       el('li', {}, el('span', {class: 'step-no', text: String(i + 1)}), el('strong', {text: title}), el('span', {text}))));
   }
 
+  function renderReading(reading) {
+    // Returns the blocks themselves, not a wrapper: each must be a direct child of the card's grid,
+    // so that on a phone the wide table scrolls inside its own frame instead of widening the card.
+    if (!reading) return [note('모델이 연결되지 않았거나 공식 조건·필수 마이룰 위반이 있어, 분석을 문장으로 옮기지 않았습니다.')];
+    const names = ids => ids.length ? ids.map(id => (S.personas[id] || {name: id}).name).join(', ') : '없음';
+    const views = reading.views;
+    return [
+      facts([
+        ['8개 성향의 방향', `${VIEW_STATE[views.state] || views.state} · 수락 쪽 ${views.accept.length}개(${names(views.accept)}) · 거절 쪽 ${views.reject.length}개(${names(views.reject)})`],
+        ['내 입장에서 본 집계', views.player_side ? `${SEAT[views.player_side] || views.player_side} (방향을 뒤집은 외삽)` : '없음'],
+        ['문장 유형', reading.kind ? el('span', {}, tag(READ_KIND[reading.kind] || reading.kind, 'on'), ' ', code(reading.kind)) : '덧붙일 것이 없어 가벼운 반응만'],
+        ['일반 화면 반영', reading.said],
+      ]),
+      table(['차이', '데이터의 사실', '이 차이를 먼저 보는 성향', '그 성향의 방향 (수락 − 거절)', '이유로 인정', '대사'],
+        reading.contrasts.map(c => [
+          `${DIMENSION[c.dimension] || c.dimension} · ${SIDE[c.side] || c.side}`, c.fact, names(c.camp),
+          c.camp_lean == null ? '–' : signed(c.camp_lean),
+          c.backed ? tag('방향 일치', 'on') : tag('불일치'),
+          c.spoken ? tag('사용', 'on') : tag('요청 시에만')]),
+        `방향이 ±${views.margin} 이상일 때만 기울었다고 봅니다. 상대는 내가 보내는 것을 받으므로, 보내는 쪽이 클 때는 수락(+), 받는 쪽이 클 때는 거절(−) 방향이어야 일치입니다.`),
+      note(reading.note)];
+  }
+
   function renderVoice(t) {
     const spoken = t.companion.spoken, trace = t.companion.trace;
     $('#voice').replaceChildren(
@@ -126,10 +160,12 @@
         ['취향 언급', trace.taste.reason],
       ]),
       note(trace.policy),
+      el('h3', {text: '분석을 한 문장으로 옮긴 근거'}),
+      ...renderReading(trace.reading),
       el('h3', {text: '후보 주제와 우선순위'}),
       table(['순위', '주제', '근거', '처리'], trace.candidates.map(c => [
         String(c.rank), el('span', {}, TOPIC[c.topic] || c.topic, el('br'), code(c.topic)), c.reason,
-        c.spoken ? tag('말함', 'on') : c.skipped ? tag('이미 말해서 건너뜀') : tag('요청 시에만')])),
+        c.spoken ? tag('말함', 'on') : c.added ? tag('덧붙임', 'on') : c.skipped ? tag('이미 말해서 건너뜀') : tag('요청 시에만')])),
       el('h3', {text: '‘조금 더 알려 줘’를 눌렀을 때만 나오는 말'}),
       spoken.more.length ? el('ul', {class: 'plain'}, spoken.more.map(text => el('li', {text}))) : note('없습니다.'),
       el('h3', {text: '이 교환에서 캐릭터가 한 말 전체'}),
@@ -258,7 +294,7 @@
         ['긍정 요인', t.model_view.positive_factors.join(' / ') || '없음'],
         ['부담 요인', t.model_view.negative_factors.join(' / ') || '없음'],
         ['부족한 정보', t.model_view.missing_information.join(' / ') || '없음']]) : null,
-      note('일반 모드의 캐릭터는 이 숫자를 읽지 않습니다. 집계 방향만 “집사님마다 생각이 조금 갈릴 수 있어요” 수준의 한 문장으로 옮깁니다.'));
+      note('일반 모드의 캐릭터는 이 숫자를 읽지 않습니다. 판단이 어느 쪽으로 기울었는지, 그 방향이 양쪽 아이템의 어떤 차이와 맞는지만 한 문장으로 옮깁니다(‘캐릭터 대사와 선택 근거’의 표).'));
   }
 
   function weightBars(current, before) {
