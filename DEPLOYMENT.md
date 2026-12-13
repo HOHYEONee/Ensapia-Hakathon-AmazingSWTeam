@@ -79,26 +79,50 @@ without clearly labeling it.
 General mode (`/`), then the technical demo mode (`/tech`) in a second tab of
 the same browser. The technical tab follows the general tab by itself.
 
-1. `/`: point out the "시연용 합성 프로필" label. Choose 솜사탕구름: the my-rule
-   and wishlist appear without typing anything.
-2. Pick 아치에 피는 밤나팔꽃 나무 and 폭신폭신 꽃구름 나무. The buddy says one or
-   two sentences (both are wishlist items). "조금 더 알려 줘" shows the rest.
-3. Send the request. The buddy asks "이번 교환 구성은 마음에 드세요?"; answer
+The representative case is a 1:N trade: one SR item for one R and two N items.
+Rarity alone does not settle it, so the wish counts, the partner's wishlist and
+my-rule, the make-up of the bundle and the eight views all come into play.
+
+1. `/`: point out the "시연용 합성 프로필" label. Choose 하루치: the my-rule
+   ("위시템만 받아요! 죄송해요 ㅠㅠ / 레어도는 상관없어요") and the wishlist appear
+   without typing anything.
+2. From 내 가방 pick 아치에 피는 밤나팔꽃 나무 (SR). From 하루치's bag pick 수상한
+   해골 (R), 벽장에 잠든 히나 인형의 머리카락 (N) and 도토리 숲의 작은 나뭇가지 (N).
+   The buddy says one sentence: the tree is on 하루치's wishlist. Nothing is
+   blocked: the official conditions pass and the required my-rule is met.
+   "조금 더 알려 줘" adds that players may see this trade differently, and the
+   postage. No score, no ratio, no item-count arithmetic.
+3. Send the request. The buddy asks "집사님은 이번 교환이 마음에 드세요?"; answer
    "마음에 들어요!". Choose the partner's reply (demo only) and see the reaction.
-4. "다른 교환 해 보기": pick 웨딩 룰렛 아이 and 비취덩굴 나무. The buddy says the
-   required my-rule (same rarity) is not met, highlights that sentence, and
-   leaves the decision to the player.
-5. Back to the friend list, choose 새싹집사 (Hom level 8) and pick 스노우 캠프
+4. `/tech` (second tab): the same trade. The 8-persona table is split, four
+   leaning to accept and four to decline, and the Bayesian panel shows the
+   weights before and after the answer from step 3. Also shown: the line the
+   buddy said and why, the raw profile, wishlist matching, my-rule clauses and
+   structured rules, rule checks, the contract JSON and the recorded
+   TradeResult.
+5. Back on `/`, "다른 교환 해 보기": the other direction. Send 바람에 흩날리는
+   여행자의 숏헤어 ×2 (the + button) and 스트라이프 현수막·레드, receive 야미
+   요요타마 (SR). Both sides are wishlist items: "앗! 서로 갖고 싶었던
+   아이템이네요!". A bundle is not good or bad because of its size.
+6. Replace 스트라이프 현수막·레드 with 새 떼가 지나가는 낮 하늘. The buddy says
+   plainly that 하루치 only takes wishlist items and that one of the chosen
+   items is not on the wishlist, highlights that my-rule sentence, and leaves
+   the decision to the player.
+7. Back to the friend list, choose 새싹집사 (Hom level 8) and pick 스노우 캠프
    폼폼 and 소복이 쌓인 눈: an official condition blocks the request and the
    send button is disabled.
-6. `/tech`: the same lines with the reason they were chosen; the raw profile,
-   wishlist matching, my-rule clauses and structured rules, rule checks, the
-   8-persona distribution, the weights before/after the answer, the contract
-   JSON and the recorded TradeResult. The scenario buttons run the other cases
-   (exception clause, unreadable my-rule, ambiguous wishlist name) through the
-   same API. The my-rule playground parses any sentence.
-7. `/classic` is the earlier dashboard, if the previous flow (presets, manual
+8. `/tech`: the scenario buttons run every case through the same API. The
+   first two are the bundle trades above; the fifteen 1:1 cases (mutual
+   wishlist, same-rarity rule, exception clause, unreadable my-rule, ambiguous
+   wishlist name, official conditions) are unchanged. The my-rule playground
+   parses any sentence, including the ones the reader declines to confirm
+   ("위시템은 안 받아요", "레어도가 다르면 좋아요").
+9. `/classic` is the earlier dashboard, if the previous flow (presets, manual
    input, own-preference panel, reset) needs to be shown.
+
+In step 4 the weights move because, seen from the player's side, the eight
+views disagree about this trade. In step 5 they would not: every view agrees
+from the player's side, so an answer carries no information there.
 
 Earlier sequence (still valid on `/classic`): confirm the ML model badge, select
 the similar-conditions preset, review the 8 persona views, choose the proposal
