@@ -4,6 +4,8 @@ ENSAPIA × 가천대학교 AI 해커톤 · 팀 위대한숲웨팟 · 비공식 �
 
 [![Release QA](https://github.com/gshark1348/Ensapia-Hakathon-AmazingSWTeam/actions/workflows/q6-release.yml/badge.svg?branch=main)](https://github.com/gshark1348/Ensapia-Hakathon-AmazingSWTeam/actions/workflows/q6-release.yml)
 
+**공개 데모**: https://livly-trade-helper.onrender.com ([기술 시연 모드](https://livly-trade-helper.onrender.com/tech)). 무료 서버라 한동안 접속이 없었다면 첫 화면이 뜨기까지 1분쯤 걸릴 수 있다.
+
 > **교환의 설렘은 유지하고, 교환의 부담은 줄인다.**
 
 리블리 아일랜드(Livly Island)의 아이템 교환을 곁에서 함께 살펴보는 도우미 캐릭터다. 이용자가 교환 상대와 아이템을 고르면, 화면 뒤에서 공식 교환 조건과 상대의 마이룰을 확인하고 서로 다른 교환 관점 8가지를 학습한 모델이 그 제안을 살펴본다. 캐릭터는 그 결과를 점수나 리포트로 보여 주지 않고 한두 문장으로 건넨다. 교환을 보낼지는 언제나 이용자가 정한다.
@@ -462,7 +464,7 @@ http://127.0.0.1:7860 에서 접속한다. 이미지 빌드와 컨테이너 기�
 
 ### 배포
 
-[render.yaml](render.yaml)을 Render의 Blueprint로 선택하면 같은 빌드·시작 명령으로 배포된다. 무료 플랜은 유휴 후 첫 요청이 느리고 재시작하면 세션이 초기화된다. **공개 배포 URL은 아직 확정되지 않았다.** 배포 절차, 시연 순서, 공개 시 주의할 경계는 [DEPLOYMENT.md](DEPLOYMENT.md)에 있다.
+[render.yaml](render.yaml)을 Render의 Blueprint로 선택하면 같은 빌드·시작 명령으로 배포된다. 무료 플랜은 유휴 후 첫 요청이 느리고 재시작하면 세션이 초기화된다. 공개 데모 https://livly-trade-helper.onrender.com 은 `main`을 이 설정으로 배포한 것이며, 2026-12-14에 배포된 주소에서 v2 모델 응답(`/api/health`, `/api/meta`)과 데스크톱·모바일 브라우저 회귀 테스트 통과를 확인했다. 배포 절차, 시연 순서, 공개 시 주의할 경계는 [DEPLOYMENT.md](DEPLOYMENT.md)에 있다.
 
 이전 모델(v1)로 되돌릴 때는 코드 변경 없이 환경 변수 `LIVLY_RELEASE_MODEL=v1`을 지정하고 다시 시작한다. 모델 파일이 없거나, 해시가 다르거나, 값이 잘못되면 서버가 기동을 중단한다(Mock으로 대체하지 않는다).
 

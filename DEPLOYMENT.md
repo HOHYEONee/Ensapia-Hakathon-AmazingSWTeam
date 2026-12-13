@@ -74,6 +74,18 @@ character frames (6.4 MB; they are served with a one-day cache lifetime). Check
 the actual deployed URL before submission. Never use a Mock demo in place of a real model
 without clearly labeling it.
 
+Public demo: https://livly-trade-helper.onrender.com (`/`, `/tech`, `/classic`),
+a Render free-plan web service built from `main` with the commands in
+render.yaml. Checked against that URL on 2026-12-14: /api/health is
+{"status":"ok","mode":"model"}; /api/meta reports logistic_interaction 2.0.0
+(release v2) with the same model SHA-256 as a local server; the served pages
+and scripts are byte-identical to `main` at `cab591d`;
+`tests/browser_release_smoke.py` passes against the URL (Edge, desktop and
+phone viewports); and the representative 1:N trade, walked on a desktop and a
+phone viewport, gives the same lines, 8-persona output and weights as a local
+server on the same day. The instance sleeps after 15 minutes without traffic
+and takes about a minute to wake.
+
 ## Demo sequence
 
 General mode (`/`), then the technical demo mode (`/tech`) in a second tab of
@@ -215,8 +227,9 @@ main, which had added the introduction report under report/ and made the same
 wording fix, there also in the contract note (contracts/eligibility.md) and in
 one source summary of agents/domain_knowledge.json (text listed as evidence;
 the frozen models do not read it). Both unit suites and the browser run were
-repeated on the merged tree. Not verified on that PC: `docker build` and the
-hosted URL.
+repeated on the merged tree. Not verified on that PC: `docker build` (the CI
+workflow builds the image). The hosted URL was checked on 2026-12-14; see
+Render above.
 
 No human validity or real acceptance probability is claimed. See
 ml/EVALUATION.md for evaluation details.
