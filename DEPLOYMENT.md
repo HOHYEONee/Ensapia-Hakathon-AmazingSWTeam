@@ -200,5 +200,19 @@ Not verified on that PC: `node --check` of the scripts (no Node there; the
 scripts ran in the browser), `docker build`, and the hosted URL. The model
 files, training code and contract schemas are unchanged.
 
+Final submission round (branch `fix/final-terminology`), verified on
+2026-12-13 with the real v2 model on a local server: both unit suites (88 + 125
+tests), `node --check` of the three page scripts, and
+`tests/browser_release_smoke.py` in Edge on desktop and phone viewports with no
+console error (screenshots under qa/final-submission/). The only change to the
+service is wording: wherever a player or a reader of the technical demo sees
+the avatar's name, it is now the Korean game term 홈. Internal names
+(`hom_level`, the `hom_*` category keys), the contract documents and schemas,
+the model files and the training inputs are unchanged. The demo video was
+recorded from this tree with the scripts in qa/final-submission/video/; the
+video file itself is not in the repository. Not verified on that PC:
+`docker build` and the hosted URL. The tree submitted to the hackathon is
+tagged `v2.0-final-submission`.
+
 No human validity or real acceptance probability is claimed. See
 ml/EVALUATION.md for evaluation details.
