@@ -27,6 +27,34 @@ def general_and_tech(browser,errors,name,options):
     game.goto(url+"/",wait_until="networkidle")
     expect(game.locator("#demo-pill")).to_contain_text("합성 프로필")
     expect(game.locator("[data-partner]")).to_have_count(9)
+    # The representative trade is a bundle: one SR for an R and two N. The buddy still says one
+    # short thing about it, and keeps the rest for "조금 더 알려 줘".
+    game.locator('[data-partner="demo-u03"]').click()
+    expect(game.locator("#myrule")).to_contain_text("위시템만 받아요")
+    tap(game,"mine","island_tree/00304")
+    for item in ("hom_acc_head/00095","hom_hair_set/00243","island_deco_left_front/00066"):
+        tap(game,"theirs",item)
+    expect(game.locator("#send")).to_be_enabled()
+    expect(game.locator("#tray-give .tray-item")).to_have_count(1)
+    expect(game.locator("#tray-receive .tray-item")).to_have_count(3)
+    expect(game.locator("#buddy")).to_have_attribute("data-tone","good")
+    expect(game.locator("#bubble-lines")).to_contain_text("하루치님")
+    expect(game.locator("#bubble-lines")).to_contain_text("아치에 피는 밤나팔꽃 나무")
+    assert game.locator("#bubble-lines p").count()<=2
+    bundle=game.locator("#bubble-lines p").first.inner_text()
+    game.locator("#more-chip").click()
+    expect(game.locator("#bubble-more")).to_contain_text("생각이 조금 갈릴 수")
+    assert not [w for w in HIDDEN if w in game.locator("body").inner_text()]
+    # The other way round, three N for one SR: quantities come from the tray stepper.
+    game.locator("#clear").click()
+    tap(game,"mine","hom_hair_set/00853")
+    game.locator('#tray-give [data-item="hom_hair_set/00853"] button[aria-label$="하나 늘리기"]').click()
+    tap(game,"mine","island_ceiling_deco/00486")
+    tap(game,"theirs","island_rumble/00044")
+    expect(game.locator('#tray-give [data-item="hom_hair_set/00853"] .qty')).to_have_text("2")
+    expect(game.locator("#bubble-lines")).to_contain_text("서로 갖고 싶었던 아이템이네요")
+    expect(game.locator("#send")).to_be_enabled()
+    game.locator("#back").click()
     # Choosing a partner loads their my-rule and wishlist: nothing is typed in.
     game.locator('[data-partner="demo-u01"]').click()
     expect(game.locator("#myrule")).to_contain_text("같은 레어도끼리 교환해요!")
@@ -36,7 +64,7 @@ def general_and_tech(browser,errors,name,options):
     tap(game,"mine","island_tree/00304")
     tap(game,"theirs","island_tree/00229")
     expect(game.locator("#send")).to_be_enabled()
-    expect(game.locator("#bubble-lines")).to_contain_text("위시템")
+    expect(game.locator("#bubble-lines")).to_contain_text("아이템")
     assert game.locator("#bubble-lines p").count()<=2
     # The preference question comes from the buddy, after the request is sent.
     game.locator("#send").click()
@@ -72,6 +100,15 @@ def general_and_tech(browser,errors,name,options):
     expect(tech.locator("#bayes .bar-row")).to_have_count(8)
     expect(tech.locator("#bayes")).to_contain_text("마음에 들어요!")
     expect(tech.locator("#contract")).to_contain_text("TradeRequest v1.1")
+    # The same bundle in the technical mode: its eight views and the personalization behind it.
+    expect(tech.locator("[data-scenario]").first).to_have_attribute("data-scenario","one_for_many")
+    tech.locator('[data-scenario="one_for_many"]').click()
+    expect(tech.locator("#flow-lead")).to_contain_text("하루치")
+    expect(tech.locator("#flow-lead")).to_contain_text("도토리 숲의 작은 나뭇가지")
+    expect(tech.locator(".said")).to_contain_text(bundle)
+    expect(tech.locator("#personal")).to_contain_text("통과")
+    expect(tech.locator("#model .seg")).to_have_count(8)
+    expect(tech.locator("#bayes .bar-row")).to_have_count(8)
     tech.locator('[data-scenario="tree_conflict"]').click()
     expect(tech.locator("#flow-lead")).to_contain_text("밤나무집사")
     expect(tech.locator("#myrule")).to_contain_text("나무끼리 교환")
