@@ -176,7 +176,8 @@ def register(app, service, preferences, recorder, set_cookie, provider=None):
         key = PreferenceSessions._proposal_key(trade_request)
         told = partner["user_id"] in session["told_unparsed"]
         spoken, trace = companion.advise(view, partner, viewer, service.items, seed=f"{partner['user_id']}|{key}",
-                                         personalization=personal, feedback=session["feedback"], told_unparsed=told)
+                                         personalization=personal, feedback=session["feedback"], told_unparsed=told,
+                                         personas=service.personas)
         if trace["said_unparsed"]:
             session["told_unparsed"].add(partner["user_id"])
         if personal:

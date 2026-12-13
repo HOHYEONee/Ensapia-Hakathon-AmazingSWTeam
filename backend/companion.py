@@ -1,9 +1,19 @@
 """The in-game buddy: what the helper character says in the general (player) mode.
 
 The pipeline thinks in checks, rules and model outputs; the buddy talks like a friend.
-For one proposal it says at most two short sentences about the single most important
-point, and stays light when nothing is wrong. Everything else waits until the player
-asks for more. Lines are situation templates: no LLM, no network.
+For one proposal it says at most two short sentences, and stays light when there is
+nothing to add. Everything else waits until the player asks for more. Lines are situation
+templates: no LLM, no network.
+
+What it chooses to say:
+  1. An official condition or a required my-rule that is not met comes before anything else.
+  2. Otherwise it does not stop at one fact the screen already shows (an item being on a
+     wishlist). It opens with that as a short reaction and adds what the analysis means:
+     where the two sides differ and that views may differ over it (`read()` below).
+  3. The partner's stated preferences and an unread my-rule sentence still come before
+     that, and the player's own earlier answers are woven in once there are enough.
+  4. Nothing is forced: with nothing grounded to add, it is a light reaction and no more.
+The analysis is kept simple in the telling, not replaced by a simpler fact.
 
 How the buddy sounds (enforced by tests over every template):
   - like a friend playing along, not a guide reading a report: it reacts ("앗! 서로 갖고
@@ -24,7 +34,8 @@ The trace is for the technical demo mode only and is never sent to the general s
 import hashlib
 
 from . import character
-from .catalog import ROUTE_LABEL, SALE_LABEL
+from .catalog import RARITY_ORDER, ROUTE_LABEL, SALE_LABEL
+from .comparison import WISH_FLAG_MULTIPLIER
 
 PLAYER = "집사님"
 FORBIDDEN = ("%", "확률", "점수", "적합도", "가중치", "페르소나", "모델", "성사 가능성", "손해", "이득",
@@ -131,8 +142,8 @@ PREFERRED_ASIDES = {
 TOPIC_LINES = {
     "mutual_wish": [["앗! 서로 갖고 싶었던 아이템이네요!", "이런 만남은 저도 반가워요."],
                     ["{nick}님도 {player}도 찾던 아이템이에요!", "서로 딱 맞는 걸 들고 만났네요."]],
-    "partner_wish": [["{item}{은는} {nick}님이 찾고 있던 아이템이에요!"],
-                     ["와, {nick}님 위시리스트에 {item}{이가} 있었어요!"]],
+    # Short on purpose: the item is on the screen, and a second sentence usually follows.
+    "partner_wish": [["{nick}님이 찾던 {kind}{이네요}!"], ["와, {nick}님이 찾던 {kind}{이에요}!"]],
     "partner_wish_some": [["이 중에 {item}{은는} {nick}님이 찾고 있던 아이템이에요!"]],
     "my_wish": [["{player}{이가} 찾던 {item}{이가} 여기 있었네요!", "저까지 두근두근해요."],
                 ["와, {item}{은는} {player} 위시템이잖아요!"]],
@@ -157,8 +168,72 @@ TOPIC_STYLE = {   # topic -> (tone, mood)
     "wishlist_ambiguous": ("care", "curious"), "preferred_mismatch": ("calm", "calm"),
     "unparsed_rule": ("care", "curious"), "rules_unknown": ("care", "curious"), "info_scarce": ("calm", "calm"),
     "give_higher_rarity": ("calm", "curious"), "give_higher_wish": ("calm", "curious"),
+    "balance": ("calm", "curious"),
     "styles_positive": ("good", "happy"), "styles_mixed": ("calm", "calm"),
     "styles_hesitant": ("calm", "curious"), "all_clear": ("calm", "calm"),
+}
+# Openers: a reaction to something the screen already shows (a wishlist match, an empty
+# profile). The first sentence stands alone, so a second one may take the place of the
+# variant's own when the analysis has something to add.
+OPENERS = ("mutual_wish", "partner_wish", "partner_wish_some", "my_wish", "info_scarce")
+KIND_WORDS = ("나무", "의상", "헤어", "배경", "액세서리")      # categories that read well as "…네요!"
+
+# ---- what the analysis means, in one sentence -------------------------------
+# A persona's first primary criterion (agents/personas.json) names the difference it looks
+# at first. Only three of them are spoken about, each from a fact in the dataset.
+DIMENSION = {"rarity": "rarity",
+             "wish_count": "demand", "wish_percentile_in_rarity": "demand", "wish_tier_in_rarity": "demand",
+             "acquisition_channel": "supply", "sale_status": "supply", "revival_possible": "supply",
+             "is_limited": "supply",
+             "wishlist": "wishlist", "personal_preference": "wishlist", "quantity": "quantity"}
+SPOKEN_DIMENSIONS = ("rarity", "supply", "demand")
+DIMENSION_LABEL = {"rarity": "희귀도", "supply": "한정·판매 상태", "demand": "위시 수"}
+LEAN_MARGIN = 0.2          # accept − reject beyond this counts as leaning one way
+MIN_EACH_WAY = 2           # views "differ" when at least this many lean each way
+DEMAND_MULTIPLIER = WISH_FLAG_MULTIPLIER      # "찾는 분이 훨씬 많은": the factor the comparison uses
+
+SIDE_WORDS = {"give": {"side": "보내는 쪽", "one": "보내는 건"}, "receive": {"side": "받는 쪽", "one": "받는 건"}}
+WHAT = {"limited_ended": "판매가 끝난 한정 아이템", "limited": "한정 아이템", "ended": "판매가 끝난 아이템",
+        "sought": "찾는 분이 훨씬 많은 아이템"}
+# The same difference conceded ("…지만"), given as a reason ("…서") and said on its own.
+# "some": that side holds several items and one of them is such an item; "one": it is the only item.
+SHAPES = {
+    "rarity": {"but": "레어도는 {side}이 높지만", "so": "레어도는 {side}이 높아서", "plain": "레어도는 {side}이 더 높아요."},
+    "some": {"but": "{side}엔 {what}이 있지만", "so": "{side}엔 {what}도 있어서", "plain": "{side}엔 {what}도 있어요."},
+    "one": {"but": "{one} {what}이지만", "so": "{one} {what}이라서", "plain": "{one} {what}이에요."},
+}
+SO_VIEWS_DIFFER = "그래서 무엇을 더 아끼느냐에 따라 생각이 갈릴 수 있겠어요."
+SPLIT_ASIDE = "다만 무엇을 더 아끼느냐에 따라 생각이 갈릴 수는 있겠어요."
+# kind -> (the second sentence after a wishlist reaction, the two sentences when nothing else leads).
+# `{but}` / `{so}` / `{plain}` are clauses from SHAPES; in "tension" the first is what the player
+# sends more of and the second what they receive more of.
+INSIGHT = {
+    "tension": ("{but}, {so} 생각이 갈릴 수 있겠어요.", ["{but}, {plain}", SO_VIEWS_DIFFER]),
+    "reason": ("다만 {so} 생각이 갈릴 수 있겠어요.", ["{plain}", SO_VIEWS_DIFFER]),
+    "differ": (SPLIT_ASIDE, ["딱히 걸리는 점은 없어요.", SPLIT_ASIDE]),
+    "hesitant_reason": ("다만 {so} 조금 망설이는 분도 있을 것 같아요.",
+                        ["{plain}", "그래서 조금 망설이는 분도 있을 것 같아요."]),
+    # Facts about the items only, with nothing claimed about views:
+    "heads_up": ("다만 {plain}", ["{plain}", "{player}{이가} 괜찮다면 저도 좋아요!"]),
+    "both_ways": ("{but}, {plain}", ["{but}, {plain}", "{player} 마음이 가는 쪽으로 골라 봐요!"]),
+    "welcome": ("여러모로 떠올려 봐도 걸리는 데가 없어요!", None),      # leading: TOPIC_LINES["styles_positive"]
+    "hesitant": (None, None),                                            # HESITANT_ASIDE / TOPIC_LINES["styles_hesitant"]
+}
+INSIGHT_TOPIC = {"tension": "styles_mixed", "reason": "styles_mixed", "differ": "styles_mixed",
+                 "hesitant_reason": "styles_hesitant", "hesitant": "styles_hesitant",
+                 "heads_up": "balance", "both_ways": "balance", "welcome": "styles_positive"}
+REASONED = ("tension", "reason", "hesitant_reason", "heads_up", "both_ways")      # they name a difference
+CAUTIOUS = REASONED + ("differ", "hesitant")                                      # not said in a cheering tone
+DETAIL = {     # the item behind a clause, for "조금 더 알려 줘"
+    "limited_ended": "{item}{은는} 판매가 끝난 한정 아이템인데, 다시 판매될지는 저도 몰라요.",
+    "ended": "{item}{은는} 판매가 끝난 아이템인데, 다시 판매될지는 저도 몰라요.",
+    "limited": "{item}{은는} 한정 아이템이에요.",
+    "sought": "{item}{은는} 찾는 분이 훨씬 많은 아이템이에요.",
+}
+# With enough of the player's own answers the same point is put to them, still as a question.
+TASTE_SPLIT_ASIDES = {
+    "like": "생각이 갈릴 만한 교환인데, 전에 마음에 든다고 하셨던 교환이랑 닮지 않았나요?",
+    "dislike": "생각이 갈릴 만한 교환인데, 전에 취향이 아니라고 하셨던 교환이랑 조금 닮지 않았나요?",
 }
 SHORT = {     # one-sentence form used when the player asks for more
     "mutual_wish": "서로 갖고 싶었던 아이템을 주고받아요.",
@@ -250,7 +325,8 @@ def render(template, **values):
     for part in parts:
         if part.startswith("{") and part.endswith("}"):
             key = part[1:-1]
-            pairs = {"은는": ("은", "는"), "이가": ("이", "가"), "을를": ("을", "를"), "과와": ("과", "와")}
+            pairs = {"은는": ("은", "는"), "이가": ("이", "가"), "을를": ("을", "를"), "과와": ("과", "와"),
+                     "이네요": ("이네요", "네요"), "이에요": ("이에요", "예요")}
             if key in pairs:
                 out += _josa(last, *pairs[key])
             else:
@@ -341,10 +417,181 @@ def _official_candidate(fails, nick):
             "extra": len(fails) - 1}
 
 
-def collect(view, partner, viewer, items):
-    """Every topic that applies to this proposal, most important first."""
+def camps(personas):
+    """persona id -> the difference it looks at first. Views that weigh three or more at once
+    (and so explain none of them) belong to no camp."""
+    out = {}
+    for persona in personas or ():
+        seen = [DIMENSION[c] for c in persona.get("primary_criteria", ()) if c in DIMENSION]
+        if seen and len(set(seen)) < 3:
+            out[persona["persona_id"]] = seen[0]
+    return out
+
+
+def _clause(dimension, side, what=None, single=False):
+    words = {**SIDE_WORDS[side], "what": WHAT.get(what, "")}
+    shape = SHAPES["rarity" if dimension == "rarity" else "one" if single else "some"]
+    return {form: render(template, **words) for form, template in shape.items()}
+
+
+def contrasts(give, receive):
+    """Where the two sides differ, from dataset facts only: rarity, a limited or sale-ended
+    item on one side only, and an item wished for at least twice as much as any on the other
+    side. Acquisition routes alone say nothing here, and wish counts are never added up."""
+    rows = {"give": give, "receive": receive}
+    other = {"give": "receive", "receive": "give"}
+    single = {side: len(lines) == 1 and lines[0].get("quantity", 1) == 1 for side, lines in rows.items()}
+    out = []
+
+    def add(dimension, side, fact, what=None, item=None):
+        out.append({"dimension": dimension, "side": side, "fact": fact, "what": what,
+                    "item": item and item["name"], "single": single[side],
+                    **_clause(dimension, side, what, single[side])})
+
+    if all(row.get("rarity") in RARITY_ORDER for row in give + receive):
+        top = {side: max(RARITY_ORDER.index(row["rarity"]) for row in lines) for side, lines in rows.items()}
+        if top["give"] != top["receive"]:
+            side = max(top, key=top.get)
+            add("rarity", side, f"가장 높은 희귀도: 보내는 쪽 {RARITY_ORDER[top['give']]}, 받는 쪽 {RARITY_ORDER[top['receive']]}")
+
+    limited = {side: [row for row in lines if row.get("is_limited") is True] for side, lines in rows.items()}
+    ended = {side: [row for row in lines if row.get("sale_state") == "ended"] for side, lines in rows.items()}
+    if bool(limited["give"]) != bool(limited["receive"]):
+        side = "give" if limited["give"] else "receive"
+        item = next((row for row in limited[side] if row.get("sale_state") == "ended"), limited[side][0])
+        over = item.get("sale_state") == "ended"
+        add("supply", side, f"확인된 한정 아이템이 {SIDE_WORDS[side]['side']}에만 있음 ({item['name']}, {item.get('sale_label')})",
+            "limited_ended" if over else "limited", item)
+    elif not limited["give"]:
+        # "Sale ended" is only set against items still on sale. An item without a sale period
+        # (야미 상점, 배포) is not comparable, and its route alone is never read as hard to get.
+        for side in rows:
+            if ended[side] and all(row.get("sale_state") == "on_sale" for row in rows[other[side]]):
+                add("supply", side, f"{SIDE_WORDS[side]['side']}에 판매가 끝난 아이템이 있고 반대쪽은 모두 판매 중 "
+                                    f"({ended[side][0]['name']})", "ended", ended[side][0])
+
+    wishes = [row.get("wish_count") for row in give + receive]
+    if all(isinstance(w, int) for w in wishes) and len({row.get("wish_observed_date") for row in give + receive}) == 1:
+        top = {side: max(lines, key=lambda row: row["wish_count"]) for side, lines in rows.items()}
+        for side in rows:
+            if top[side]["wish_count"] >= DEMAND_MULTIPLIER * max(top[other[side]]["wish_count"], 1):
+                add("demand", side, f"{top[side]['name']}의 위시 수가 반대쪽 어느 아이템보다 {DEMAND_MULTIPLIER}배 이상 많음 "
+                                    "(같은 날 관측, 묶음 합산 아님)", "sought", top[side])
+    return out
+
+
+def views(analysis):
+    """How the eight synthetic views lean on this proposal, seen from the partner's seat."""
+    leans = {}
+    for row in analysis.get("agent_results") or ():
+        chance = row.get("probabilities")
+        if chance:
+            leans[row["persona_id"]] = chance["accept"] - chance["reject"]
+        elif row.get("decision") in ("accept", "reject"):
+            leans[row["persona_id"]] = 1.0 if row["decision"] == "accept" else -1.0
+    yes = sorted(p for p, lean in leans.items() if lean >= LEAN_MARGIN)
+    no = sorted(p for p, lean in leans.items() if lean <= -LEAN_MARGIN)
+    overall = analysis.get("assessment")
+    if overall == "unfavorable":
+        state = "hesitant"                      # most lean away, even if a few do not
+    elif len(yes) >= MIN_EACH_WAY and len(no) >= MIN_EACH_WAY:
+        state = "differ"                        # never called a good trade while views are split
+    elif overall == "favorable":
+        state = "welcome"
+    else:
+        state = "unclear"
+    return {"state": state, "accept": yes, "reject": no, "leans": {p: round(v, 3) for p, v in leans.items()}}
+
+
+def read(view, personas=None, personalization=None):
+    """What the analysis means for this proposal, as one thing to say. None without a model.
+
+    A difference between the two sides is only given as a reason when it is a fact in the data
+    and the views that look at that difference first lean the way the fact points (the partner
+    receives what the player sends, so more on the sending side should read as "accept" there).
+    That is a consistency check between persona definitions and model outputs, not a feature
+    attribution of the model.
+    """
+    analysis = view["analysis"]
+    if view["mode"]["kind"] != "model" or analysis.get("rule_conflicts") or not analysis.get("agent_results"):
+        return None
+    seen = views(analysis)
+    camp = camps(personas)
+    found = contrasts(view["comparison"]["give"], view["comparison"]["receive"])
+    for contrast in found:
+        members = sorted(p for p, dimension in camp.items() if dimension == contrast["dimension"] and p in seen["leans"])
+        lean = sum(seen["leans"][p] for p in members) / len(members) if members else None
+        contrast.update(camp=members, camp_lean=None if lean is None else round(lean, 3),
+                        backed=lean is not None and (lean >= LEAN_MARGIN if contrast["side"] == "give"
+                                                     else lean <= -LEAN_MARGIN))
+    backed = sorted((c for c in found if c["backed"]), key=lambda c: -abs(c["camp_lean"]))
+    sent = next((c for c in backed if c["side"] == "give"), None)        # the player sends more of it
+    got = next((c for c in backed if c["side"] == "receive"), None)      # the player receives more of it
+    gives = [c for c in found if c["side"] == "give"]
+    gets = [c for c in found if c["side"] == "receive"]
+    player_side = (personalization or {}).get("assessment")             # the same views from the player's seat
+    state, used = seen["state"], []
+    if state == "differ":
+        kind, used = ("tension", [sent, got]) if sent and got else ("reason", [got or sent]) if got or sent else ("differ", [])
+    elif state == "hesitant":
+        kind, used = ("hesitant_reason", [got]) if got else ("hesitant", [])
+    elif gives and not gets:
+        # Nothing in the way, but every difference is on the side the player sends. That is a
+        # plain fact about the items and claims nothing about views, so it needs no backing.
+        kind, used = "heads_up", [sent or gives[0]]
+    elif state == "welcome" and player_side in (None, "favorable"):
+        kind = "welcome"                         # both seats, or it would be one-sided praise
+    elif gives and gets:
+        kind, used = "both_ways", [sent or gives[0], got or gets[0]]     # the two facts side by side, no more
+    else:
+        kind = None
+    for contrast in found:
+        contrast["spoken"] = any(contrast is c for c in used)
+
+    def fill(template):
+        first, last = (used + used)[:2] if used else ({}, {})
+        return (template.replace("{but}", first.get("but", "")).replace("{so}", last.get("so", ""))
+                .replace("{plain}", last.get("plain", "")))
+
+    def named(contrast):       # the item behind a difference, when naming it adds something
+        if contrast["what"] and (contrast["dimension"] == "supply" or not contrast["single"]):
+            return render(DETAIL[contrast["what"]], item=_quote(contrast["item"]))
+
+    aside = lines = None
+    if kind:
+        aside, lines = INSIGHT[kind]
+        aside = fill(aside) if aside else HESITANT_ASIDE
+        lines = [fill(line) for line in lines] if lines else None       # None: the topic's own variants
+    # For "조금 더 알려 줘": the items behind what was said and the differences left unsaid ("said"),
+    # or the whole point when the buddy talked about something else ("unsaid").
+    items_behind = [named(c) for c in used if named(c)]
+    others = [named(c) or c["plain"] for c in found if not c["spoken"]]
+    point = [lines[0]] if kind in ("tension", "both_ways") else [c["plain"] for c in used if not named(c)]
+    verdict = [SHORT[INSIGHT_TOPIC[kind]]] if INSIGHT_TOPIC.get(kind, "balance") != "balance" else []
+    more = {"said": items_behind + others, "unsaid": point + items_behind + verdict + others,
+            "split_said": point + items_behind + others}
+    names = {"differ": "엇갈림", "welcome": "대체로 수락 방향", "hesitant": "대체로 거절 방향", "unclear": "뚜렷하지 않음"}
+    reason = (f"가상 성향 8개 중 수락 쪽 {len(seen['accept'])}개, 거절 쪽 {len(seen['reject'])}개({names[state]}). "
+              + (" ".join(f"{DIMENSION_LABEL[c['dimension']]}: {c['fact']}." for c in used) + " " if used else "")
+              + "실제 상대의 응답 예측이 아니라 ‘생각이 다를 수 있다’는 정도로만 말합니다.")
+    return {"kind": kind, "topic": INSIGHT_TOPIC.get(kind), "aside": aside, "lines": lines, "more": more,
+            "reason": reason, "views": {**seen, "player_side": player_side, "margin": LEAN_MARGIN},
+            "contrasts": [{k: c[k] for k in ("dimension", "side", "fact", "camp", "camp_lean", "backed", "spoken")}
+                          for c in found]}
+
+
+def _kind_word(rows):
+    """"나무" for a tree and so on; "아이템" when the items differ or the category reads oddly."""
+    words = {(row.get("category") or "").split(" - ")[-1] for row in rows}
+    word = words.pop() if len(words) == 1 else ""
+    return word if word in KIND_WORDS else "아이템"
+
+
+def collect(view, partner, viewer, items, reading=None):
+    """Every topic that applies to this proposal, most important first. `reading` is `read()`'s
+    result; without one (no model) only the deterministic observations are listed."""
     nick = partner["nickname"]
-    official, personal, analysis = view["official"], view["personal"], view["analysis"]
+    official, personal = view["official"], view["personal"]
     give, receive = view["comparison"]["give"], view["comparison"]["receive"]
     name = {row["item_id"]: row["name"] for row in give + receive}
     out = []
@@ -386,7 +633,7 @@ def collect(view, partner, viewer, items):
     else:
         if wanted_by_them:
             out.append({"topic": "partner_wish" if all_theirs else "partner_wish_some",
-                        "values": {"nick": nick, "item": _quote(name[wanted_by_them[0]])},
+                        "values": {"nick": nick, "item": _quote(name[wanted_by_them[0]]), "kind": _kind_word(give)},
                         "evidence": ["wishlist.counterparty"],
                         "reason": f"보내는 아이템 {len(wanted_by_them)}/{len(give)}종이 상대 위시리스트에 있습니다."})
         if wanted_by_me:
@@ -427,18 +674,17 @@ def collect(view, partner, viewer, items):
         out.append({"topic": "info_scarce", "values": {"nick": nick}, "evidence": ["input.counterparty"],
                     "reason": "상대 위시리스트와 마이룰이 모두 비어 있습니다."})
 
-    for signal in view["comparison"]["signals"]:
-        if signal["level"] == "caution" and signal["code"] in ("give_higher_rarity", "give_higher_wish"):
-            out.append({"topic": signal["code"], "values": {"nick": nick}, "evidence": [signal["id"]],
-                        "reason": f"비교 관측 {signal['code']} (caution)."})
-
-    if view["mode"]["kind"] == "model" and not analysis["rule_conflicts"]:
-        lean = {"favorable": "styles_positive", "neutral": "styles_mixed", "unfavorable": "styles_hesitant"}
-        topic = lean.get(analysis["assessment"])
-        if topic:
-            out.append({"topic": topic, "values": {"nick": nick}, "evidence": ["model.analysis"],
-                        "reason": f"합성 교환 성향 집계가 {analysis['assessment']} 방향입니다. "
-                                  "실제 상대의 응답 예측이 아니라서 ‘집사님마다 생각이 다를 수 있다’는 정도로만 말합니다."})
+    if reading is None:      # no model: the comparison's own cautions, as plain observations
+        for signal in view["comparison"]["signals"]:
+            if signal["level"] == "caution" and signal["code"] in ("give_higher_rarity", "give_higher_wish"):
+                out.append({"topic": signal["code"], "values": {"nick": nick}, "evidence": [signal["id"]],
+                            "reason": f"비교 관측 {signal['code']} (caution)."})
+    elif reading["kind"] or reading["more"]["unsaid"]:
+        # The differences are read together with the eight views, for 1:1 and bundles alike.
+        # With nothing to say out loud ("side_facts") they only wait for "조금 더 알려 줘".
+        out.append({"topic": reading["topic"] or "side_facts", "values": {"nick": nick}, "reading": reading,
+                    "lines": reading["lines"], "silent": reading["kind"] is None,
+                    "evidence": ["model.analysis", "comparison"], "reason": reading["reason"]})
     out.append({"topic": "all_clear", "values": {"nick": nick}, "evidence": [],
                 "reason": "따로 짚을 점이 없을 때의 가벼운 반응입니다."})
     return out
@@ -463,38 +709,59 @@ def taste_hint(personalization, feedback):
     return result
 
 
-def advise(view, partner, viewer, items, *, seed, personalization=None, feedback=(), told_unparsed=False):
+def advise(view, partner, viewer, items, *, seed, personalization=None, feedback=(), told_unparsed=False,
+           personas=None):
     """-> (what the general screen gets, trace for the technical demo mode)."""
-    candidates = collect(view, partner, viewer, items)
+    reading = read(view, personas, personalization)
+    candidates = collect(view, partner, viewer, items, reading)
     nick = partner["nickname"]
+    sayable = [c for c in candidates if not c.get("silent")]
     if told_unparsed:           # already said once for this partner: keep it for "tell me more"
-        first = next((c for c in candidates if c["topic"] != "unparsed_rule"), candidates[0])
+        first = next((c for c in sayable if c["topic"] != "unparsed_rule"), sayable[0])
     else:
-        first = candidates[0]
+        first = sayable[0]
     topic = first["topic"]
     tone, mood = TOPIC_STYLE[topic]
-    variants = [first["lines"]] if "lines" in first else TOPIC_LINES[topic]
+    variants = [first["lines"]] if first.get("lines") else TOPIC_LINES[topic]
     lines, variant = _pick(variants, seed, topic)
     lines = list(lines)
-    aside, aside_source = None, None
     taste = taste_hint(personalization, feedback)
-    if len(lines) == 1:
-        rest = [c for c in candidates if c is not first]
-        mismatch = next((c for c in rest if c["topic"] == "preferred_mismatch"), None)
-        unparsed = next((c for c in rest if c["topic"] == "unparsed_rule"), None)
-        if "aside_pool" in first:
+    rest = [c for c in candidates if c is not first]
+    mismatch = next((c for c in rest if c["topic"] == "preferred_mismatch"), None)
+    unparsed = next((c for c in rest if c["topic"] == "unparsed_rule"), None)
+    insight = next((c for c in candidates if c.get("reading") and not c["silent"]), None)
+    kind = insight["reading"]["kind"] if insight else None
+    split = kind in ("tension", "reason", "differ")
+    hook = topic in OPENERS     # an opener gives up its own second sentence for something to add
+    room = hook or len(lines) == 1
+    aside, aside_source, told_insight = None, None, None      # told_insight: "all" / "split" (only that views differ)
+    if "aside_pool" in first:
+        if len(lines) == 1:
             aside, _ = _pick(first["aside_pool"], seed, "aside")
             aside_source = "required_conflict"
-        elif tone == "good" and mismatch:
-            aside, aside_source = mismatch["aside"], "preferred_mismatch"
-        elif tone in ("good", "calm") and unparsed and not told_unparsed:
-            aside, aside_source = UNPARSED_ASIDE, "unparsed_rule"
-        elif tone == "good" and any(c["topic"] == "styles_hesitant" for c in rest):
-            aside, aside_source = HESITANT_ASIDE, "styles_hesitant"
-        elif tone in ("good", "calm") and taste["hint"]:
-            aside, aside_source = TASTE_ASIDES[taste["hint"]], f"taste_{taste['hint']}"
-        if aside:
-            lines.append(aside)
+    elif room and tone == "good" and mismatch:
+        aside, aside_source = mismatch["aside"], "preferred_mismatch"
+    elif room and tone in ("good", "calm") and unparsed and not told_unparsed:
+        aside, aside_source = UNPARSED_ASIDE, "unparsed_rule"
+    elif split and taste["hint"] and (hook or insight is first):
+        # Views differ and the player has told us enough: put the point to them, as a question.
+        aside, aside_source, told_insight = TASTE_SPLIT_ASIDES[taste["hint"]], f"taste_{taste['hint']}", "split"
+    elif (hook and kind in (REASONED if topic == "info_scarce" else CAUTIOUS)
+          and not (kind in ("heads_up", "both_ways") and taste["hint"] == "like")):
+        # (a player who keeps liking such trades is asked about that instead of being reminded)
+        aside, aside_source, told_insight = insight["reading"]["aside"], insight["topic"], "all"
+        if topic == "info_scarce":                  # not a cheer to set a "다만" against
+            aside = aside.removeprefix("다만 ")
+    elif room and tone in ("good", "calm") and taste["hint"]:
+        aside, aside_source = TASTE_ASIDES[taste["hint"]], f"taste_{taste['hint']}"
+    elif hook and kind == "welcome" and len(lines) == 1:
+        aside, aside_source, told_insight = insight["reading"]["aside"], insight["topic"], "all"
+    if insight is first:
+        told_insight = "all"
+    if aside:
+        lines = lines[:1] + [aside]
+    if hook and kind in CAUTIOUS:
+        tone, mood = "calm", "curious"              # with a point to think over, the opener is not a cheer
     values = {"player": PLAYER, **first["values"]}
     spoken = [render(line, **values) for line in lines]
 
@@ -502,14 +769,18 @@ def advise(view, partner, viewer, items, *, seed, personalization=None, feedback
     if first.get("extra"):
         more.append(render(SHORT["more_official"], count=first["extra"], **values))
     for candidate in candidates:
-        if candidate is first or candidate["topic"] in ("all_clear", "official_fail"):
+        if candidate["topic"] in ("all_clear", "official_fail"):
             continue
-        if candidate["topic"] == aside_source and candidate["topic"] != "unparsed_rule":
+        if candidate.get("reading"):
+            templates = candidate["reading"]["more"][{"all": "said", "split": "split_said"}.get(told_insight, "unsaid")]
+        elif candidate is first or (candidate["topic"] == aside_source and candidate["topic"] != "unparsed_rule"):
             continue
-        template = candidate.get("short") or SHORT.get(candidate["topic"]) or candidate["lines"][0]
-        line = render(template, **{"player": PLAYER, **candidate["values"]})
-        if line not in more and line not in spoken:
-            more.append(line)
+        else:
+            templates = [candidate.get("short") or SHORT.get(candidate["topic"]) or candidate["lines"][0]]
+        for template in templates:
+            line = render(template, **{"player": PLAYER, **candidate["values"]})
+            if line not in more and line not in spoken:
+                more.append(line)
     for check in view["personal"]["checks"]:
         if check["details"].get("exception_applied"):
             more.append(render(SHORT["exception"], nick=nick))
@@ -524,12 +795,23 @@ def advise(view, partner, viewer, items, *, seed, personalization=None, feedback
     said_unparsed = topic == "unparsed_rule" or aside_source == "unparsed_rule"
     public = {"name": character.CONFIG["name"], "mood": mood, **MOODS[mood], "tone": tone, "topic": topic,
               "lines": spoken, "more": more, "highlight_rules": highlight_rules}
+    insight_trace = None
+    if reading:
+        insight_trace = {"kind": reading["kind"], "views": reading["views"], "contrasts": reading["contrasts"],
+                         "said": {"all": "대사에 담음", "split": "취향 질문과 함께 ‘생각이 갈릴 만하다’까지만 담음"}.get(
+                             told_insight, "요청 시에만(‘조금 더 알려 줘’)" if reading["kind"] or reading["more"]["unsaid"]
+                             else "따로 말할 것이 없음"),
+                         "note": "차이는 데이터의 사실이고, 그 차이를 가장 먼저 보는 성향의 모델 출력이 같은 방향일 때만 "
+                                 "이유로 말합니다. 성향 정의와 출력의 일치 확인이며 모델 내부 기여도 계산이 아닙니다."}
     trace = {"chosen": topic, "tone": tone, "mood": mood, "variant": variant, "variant_count": len(variants),
-             "aside": aside_source, "said_unparsed": said_unparsed, "taste": taste,
+             "aside": aside_source, "said_unparsed": said_unparsed, "taste": taste, "reading": insight_trace,
              "can_send": not any(c.get("blocks_send") for c in candidates),
-             "policy": "가장 중요한 한 가지만 최대 두 문장으로 말합니다. 나머지는 ‘더 알려 줘’를 눌렀을 때만 보여 줍니다.",
+             "policy": "공식 조건·필수 마이룰 위반을 가장 먼저 말합니다. 그 밖에는 위시리스트 같은 한 가지 사실에서 멈추지 않고, "
+                       "분석이 뜻하는 바(양쪽의 차이와 관점에 따른 엇갈림)를 한 문장으로 덧붙여 최대 두 문장으로 말합니다. "
+                       "덧붙일 근거가 없으면 가벼운 반응만 하고, 나머지는 ‘조금 더 알려 줘’를 눌렀을 때만 보여 줍니다.",
              "candidates": [{"rank": i + 1, "topic": c["topic"], "reason": c["reason"], "evidence": c["evidence"],
-                             "spoken": c is first, "skipped": told_unparsed and c["topic"] == "unparsed_rule" and c is not first}
+                             "spoken": c is first, "added": bool(aside) and c is not first and c["topic"] == aside_source,
+                             "skipped": told_unparsed and c["topic"] == "unparsed_rule" and c is not first}
                             for i, c in enumerate(candidates)]}
     return public, trace
 
@@ -614,4 +896,32 @@ def all_templates():
         lines += group
     lines += REQUIRED_ASIDES + [UNPARSED_ASIDE, HESITANT_ASIDE] + MORE_EMPTY + ASK_LINES
     lines += [label for _, label in ASK_OPTIONS]
-    return lines
+    return lines + insight_templates()
+
+
+def insight_templates():
+    """Every sentence `read()` can put together, written out."""
+    def clauses(side):
+        out = [("rarity", _clause("rarity", side))]
+        for what in WHAT:
+            dimension = "demand" if what == "sought" else "supply"
+            out += [(dimension, _clause(dimension, side, what, single)) for single in (False, True)]
+        return out
+
+    def fill(template, first, last):
+        return template.replace("{but}", first["but"]).replace("{so}", last["so"]).replace("{plain}", last["plain"])
+
+    lines = [SPLIT_ASIDE, SO_VIEWS_DIFFER, INSIGHT["welcome"][0], *INSIGHT["differ"][1],
+             *DETAIL.values(), *TASTE_SPLIT_ASIDES.values()]
+    for side in SIDE_WORDS:
+        for _, clause in clauses(side):
+            for kind in ("reason", "hesitant_reason", "heads_up"):
+                aside, lead = INSIGHT[kind]
+                lines += [fill(line, clause, clause) for line in [aside, aside.removeprefix("다만 "), *lead]]
+    for sent_dimension, sent in clauses("give"):
+        for got_dimension, got in clauses("receive"):
+            if sent_dimension != got_dimension:
+                for kind in ("tension", "both_ways"):
+                    aside, lead = INSIGHT[kind]
+                    lines += [fill(line, sent, got) for line in [aside, *lead]]
+    return sorted(set(lines))

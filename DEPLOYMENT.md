@@ -88,22 +88,31 @@ my-rule, the make-up of the bundle and the eight views all come into play.
    without typing anything.
 2. From 내 가방 pick 아치에 피는 밤나팔꽃 나무 (SR). From 하루치's bag pick 수상한
    해골 (R), 벽장에 잠든 히나 인형의 머리카락 (N) and 도토리 숲의 작은 나뭇가지 (N).
-   The buddy says one sentence: the tree is on 하루치's wishlist. Nothing is
-   blocked: the official conditions pass and the required my-rule is met.
-   "조금 더 알려 줘" adds that players may see this trade differently, and the
-   postage. No score, no ratio, no item-count arithmetic.
+   The buddy says two sentences: "와, 하루치님이 찾던 나무예요!", then what the
+   analysis means: "레어도는 보내는 쪽이 높지만, 받는 쪽엔 판매가 끝난 한정
+   아이템도 있어서 생각이 갈릴 수 있겠어요." It is in its thinking pose, not
+   cheering, because the eight views are split. Nothing is blocked: the
+   official conditions pass and the required my-rule is met. "조금 더 알려 줘"
+   names the item behind the sentence (도토리 숲의 작은 나뭇가지 is a limited
+   item whose sale has ended; whether it will be sold again is not known) and
+   the postage. No score, no ratio, no item-count arithmetic.
 3. Send the request. The buddy asks "집사님은 이번 교환이 마음에 드세요?"; answer
    "마음에 들어요!". Choose the partner's reply (demo only) and see the reaction.
-4. `/tech` (second tab): the same trade. The 8-persona table is split, four
-   leaning to accept and four to decline, and the Bayesian panel shows the
-   weights before and after the answer from step 3. Also shown: the line the
-   buddy said and why, the raw profile, wishlist matching, my-rule clauses and
-   structured rules, rule checks, the contract JSON and the recorded
-   TradeResult.
+4. `/tech` (second tab): the same trade. "캐릭터 대사와 선택 근거" shows why
+   that sentence was said: the two differences (rarity on the sending side, a
+   limited item whose sale has ended on the receiving side), the views that
+   look at each difference first (희귀도 우선형; 획득 난이도 중시형 and 한정판
+   수집형), which way those views lean, and that both directions match. The
+   8-persona table is split: three lean to accept, four to decline and one is
+   close to even. The Bayesian panel shows the weights before and after the
+   answer from step 3. Also shown: the raw profile, wishlist matching, my-rule
+   clauses and structured rules, rule checks, the contract JSON and the
+   recorded TradeResult.
 5. Back on `/`, "다른 교환 해 보기": the other direction. Send 바람에 흩날리는
    여행자의 숏헤어 ×2 (the + button) and 스트라이프 현수막·레드, receive 야미
    요요타마 (SR). Both sides are wishlist items: "앗! 서로 갖고 싶었던
-   아이템이네요!". A bundle is not good or bad because of its size.
+   아이템이네요!", followed by "다만 레어도는 받는 쪽이 높아서 생각이 갈릴 수
+   있겠어요." A bundle is not good or bad because of its size.
 6. Replace 스트라이프 현수막·레드 with 새 떼가 지나가는 낮 하늘. The buddy says
    plainly that 하루치 only takes wishlist items and that one of the chosen
    items is not on the wishlist, highlights that my-rule sentence, and leaves
@@ -123,6 +132,13 @@ my-rule, the make-up of the bundle and the eight views all come into play.
 In step 4 the weights move because, seen from the player's side, the eight
 views disagree about this trade. In step 5 they would not: every view agrees
 from the player's side, so an answer carries no information there.
+
+The sentences in steps 2 and 5 are the ones for the day of the demonstration:
+sale states are read on the day of the request, and the model's output follows
+them. The tree's gacha is on sale until 2027-01-29. From the day after, the
+eight views no longer split on the trade in step 2, and the buddy names the
+same two differences without saying that views may differ (covered by a test
+that fixes the date).
 
 Earlier sequence (still valid on `/classic`): confirm the ML model badge, select
 the similar-conditions preset, review the 8 persona views, choose the proposal
@@ -175,6 +191,14 @@ qa/ux-redesign/). Not verified on that PC: `node --check` of the new scripts
 (no Node there; the scripts ran in the browser), `docker build`, and the hosted
 URL. The 360-scenario run and the latency figures were measured before the
 redesign; the model files, training code and contract schemas are unchanged.
+
+Final presentation round (branch `fix/final-presentation-quality`), verified on
+2026-12-13 with the real v2 model on a local server: both unit suites (88 + 124
+tests) and `tests/browser_release_smoke.py` in Edge on desktop and phone
+viewports with no console error (screenshots under qa/final-presentation/).
+Not verified on that PC: `node --check` of the scripts (no Node there; the
+scripts ran in the browser), `docker build`, and the hosted URL. The model
+files, training code and contract schemas are unchanged.
 
 No human validity or real acceptance probability is claimed. See
 ml/EVALUATION.md for evaluation details.
