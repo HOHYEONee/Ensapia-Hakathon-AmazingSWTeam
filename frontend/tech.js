@@ -123,10 +123,12 @@
   }
 
   function renderReading(reading) {
-    if (!reading) return note('모델이 연결되지 않았거나 공식 조건·필수 마이룰 위반이 있어, 분석을 문장으로 옮기지 않았습니다.');
+    // Returns the blocks themselves, not a wrapper: each must be a direct child of the card's grid,
+    // so that on a phone the wide table scrolls inside its own frame instead of widening the card.
+    if (!reading) return [note('모델이 연결되지 않았거나 공식 조건·필수 마이룰 위반이 있어, 분석을 문장으로 옮기지 않았습니다.')];
     const names = ids => ids.length ? ids.map(id => (S.personas[id] || {name: id}).name).join(', ') : '없음';
     const views = reading.views;
-    return el('div', {},
+    return [
       facts([
         ['8개 성향의 방향', `${VIEW_STATE[views.state] || views.state} · 수락 쪽 ${views.accept.length}개(${names(views.accept)}) · 거절 쪽 ${views.reject.length}개(${names(views.reject)})`],
         ['내 입장에서 본 집계', views.player_side ? `${SEAT[views.player_side] || views.player_side} (방향을 뒤집은 외삽)` : '없음'],
@@ -140,7 +142,7 @@
           c.backed ? tag('방향 일치', 'on') : tag('불일치'),
           c.spoken ? tag('사용', 'on') : tag('요청 시에만')]),
         `방향이 ±${views.margin} 이상일 때만 기울었다고 봅니다. 상대는 내가 보내는 것을 받으므로, 보내는 쪽이 클 때는 수락(+), 받는 쪽이 클 때는 거절(−) 방향이어야 일치입니다.`),
-      note(reading.note));
+      note(reading.note)];
   }
 
   function renderVoice(t) {
@@ -159,7 +161,7 @@
       ]),
       note(trace.policy),
       el('h3', {text: '분석을 한 문장으로 옮긴 근거'}),
-      renderReading(trace.reading),
+      ...renderReading(trace.reading),
       el('h3', {text: '후보 주제와 우선순위'}),
       table(['순위', '주제', '근거', '처리'], trace.candidates.map(c => [
         String(c.rank), el('span', {}, TOPIC[c.topic] || c.topic, el('br'), code(c.topic)), c.reason,

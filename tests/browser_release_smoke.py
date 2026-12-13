@@ -127,6 +127,9 @@ def general_and_tech(browser,errors,name,options):
     # Once they agree, only the rarity one is: nobody leans away over the limited item any more.
     expect(tech.locator("#voice .tag.on",has_text="방향 일치")).to_have_count(2 if VIEWS_SPLIT else 1)
     expect(tech.locator("#voice")).to_contain_text("기여도 계산이 아닙니다")
+    # On a phone the wide tables scroll inside their own frames: the cards and the page stay as wide as the screen.
+    assert tech.evaluate("() => [...document.querySelectorAll('.card > div')].every(c => c.scrollWidth <= c.clientWidth + 1)"),f"{name}: a /tech card is wider than the screen"
+    assert tech.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"),f"{name}: /tech scrolls sideways"
     expect(tech.locator("#personal")).to_contain_text("통과")
     expect(tech.locator("#model .seg")).to_have_count(8)
     expect(tech.locator("#bayes .bar-row")).to_have_count(8)
