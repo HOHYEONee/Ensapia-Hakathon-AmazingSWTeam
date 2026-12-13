@@ -5,7 +5,15 @@ For one proposal it says at most two short sentences about the single most impor
 point, and stays light when nothing is wrong. Everything else waits until the player
 asks for more. Lines are situation templates: no LLM, no network.
 
-What the buddy never does (enforced by tests over every template):
+How the buddy sounds (enforced by tests over every template):
+  - like a friend playing along, not a guide reading a report: it reacts ("앗! 서로 갖고
+    싶었던 아이템이네요!") instead of describing ("…하는 구성이에요"), and it does not use
+    the words of the analysis (구성, 해당, 확인이 필요 …);
+  - short and calm: one or two sentences, at most one interjection, no baby talk;
+  - plain when it matters: an official condition or a required my-rule that is not met is
+    said outright, with the partner's name and what is off.
+
+What the buddy never does (also enforced by tests):
   - read out numbers of the analysis (score, weight, percentage) or name a persona,
   - tell the player to accept or reject, or call a trade a gain or a loss,
   - promise an outcome, or state the player's taste without their own answers behind it.
@@ -21,6 +29,9 @@ from .catalog import ROUTE_LABEL, SALE_LABEL
 PLAYER = "집사님"
 FORBIDDEN = ("%", "확률", "점수", "적합도", "가중치", "페르소나", "모델", "성사 가능성", "손해", "이득",
              "수락하세요", "거절하세요", "받아들이세요", "불공정", "분석 결과", "유리한", "불리한")
+# Words of a report, not of a friend. "구성" alone turned most lines into descriptions.
+STIFF = ("구성", "해당", "확인이 필요", "불러왔", "불러오", "충족", "판단", "분석", "교환 스타일", "프로필")
+INTERJECTIONS = ("앗", "와", "우와", "어라", "음", "참")     # at most one, and only in front
 
 # mood -> mascot kit animation (`base` loops, `play` runs once)
 MOODS = {
@@ -44,89 +55,100 @@ MIN_SAME_DIRECTION = 2    # ... and this many of them must point the same way
 EARLY_ANSWERS = 3         # until then ask every other request, later every third
 
 STATIC = {
-    "greeting": ("hello", ["안녕하세요, {player}! 오늘은 누구랑 교환해 볼까요?"]),
-    "pick_give": ("calm", ["보내고 싶은 아이템을 골라 주세요."]),
-    "pick_receive": ("calm", ["좋아요! 이제 받고 싶은 아이템도 골라 볼까요?"]),
+    "greeting": ("hello", ["안녕하세요, {player}!", "오늘은 누구랑 교환해 볼까요?"]),
+    "pick_give": ("calm", ["어떤 아이템을 보내 볼까요?"]),
+    "pick_receive": ("calm", ["좋아요, 이제 받고 싶은 아이템도 골라 봐요!"]),
     "thinking": ("curious", ["음, 잠깐만요…"]),
-    "error": ("oops", ["앗, 잠깐 문제가 생겼어요. 조금 뒤에 다시 해 볼까요?"]),
-    "cleared": ("calm", ["다시 골라 볼까요?"]),
+    "error": ("oops", ["앗, 잠깐 문제가 생겼어요.", "조금 뒤에 다시 해 볼까요?"]),
+    "cleared": ("calm", ["좋아요, 처음부터 다시 골라 봐요!"]),
 }
 
 OFFICIAL_ORDER = ("friends", "hom_level", "transfer_registered", "item_tradeability",
                   "duplicate_inventory", "quantity_limit", "postage", "request_expiry")
-OFFICIAL_LINES = {
-    ("friends", "trade"): ["{nick}님과는 아직 친구가 아니라서 교환을 신청할 수 없어요.", "먼저 친구가 되어 볼까요?"],
-    ("hom_level", "counterparty"): ["{nick}님은 아직 호무 레벨이 10이 안 돼서 교환을 할 수 없어요.", "조금만 기다려 봐요!"],
+OFFICIAL_LINES = {     # said plainly: the first sentence always states what cannot be done
+    ("friends", "trade"): ["아쉽지만 {nick}님과는 아직 친구가 아니라서 교환을 신청할 수 없어요.", "먼저 친구가 되어 볼까요?"],
+    ("hom_level", "counterparty"): ["아쉽지만 {nick}님은 호무 레벨이 아직 10이 안 돼서 교환할 수 없어요.",
+                                     "레벨이 오르면 그때 같이 해 봐요!"],
     ("hom_level", "user"): ["{player} 호무 레벨이 10이 되어야 교환할 수 있어요.", "조금만 더 힘내 봐요!"],
-    ("transfer_registered", "user"): ["인계 ID를 등록해야 교환할 수 있어요.", "게임 설정에서 확인해 봐요."],
-    ("transfer_registered", "counterparty"): ["{nick}님이 아직 인계 ID를 등록하지 않아서 교환할 수 없어요."],
-    ("item_tradeability", "user"): ["{item}{은는} 교환할 수 없는 아이템이에요.", "다른 아이템을 골라 볼까요?"],
-    ("item_tradeability", "counterparty"): ["{item}{은는} {nick}님이 교환으로 내줄 수 없는 아이템이에요."],
-    ("duplicate_inventory", "user"): ["{item}{은는} 하나뿐이라 보낼 수 없어요.", "두 개 이상 가진 아이템만 교환할 수 있거든요."],
-    ("duplicate_inventory", "counterparty"): ["{nick}님이 {item}{을를} 넉넉히 갖고 있지 않아서 받을 수 없어요.",
+    ("transfer_registered", "user"): ["인계 ID를 등록해야 교환할 수 있어요.", "게임 설정에서 먼저 등록해 볼까요?"],
+    ("transfer_registered", "counterparty"): ["아쉽지만 {nick}님이 아직 인계 ID를 등록하지 않아서 교환할 수 없어요."],
+    ("item_tradeability", "user"): ["앗, {item}{은는} 교환할 수 없는 아이템이에요.", "다른 아이템으로 골라 볼까요?"],
+    ("item_tradeability", "counterparty"): ["아쉽지만 {item}{은는} {nick}님이 교환으로 내줄 수 없는 아이템이에요."],
+    ("duplicate_inventory", "user"): ["앗, {item}{은는} 하나뿐이라 보낼 수 없어요.", "두 개 이상 가진 아이템만 교환할 수 있거든요."],
+    ("duplicate_inventory", "counterparty"): ["아쉽지만 {nick}님에게 {item}{이가} 하나뿐이라 받을 수 없어요.",
                                                "두 개 이상 가진 아이템만 교환할 수 있거든요."],
     ("quantity_limit", "trade"): ["한 번에 보낼 수 있는 건 8개까지예요.", "조금만 덜어 볼까요?"],
-    ("postage", "user"): ["보내는 데 필요한 GP가 모자라요.", "아이템 하나에 30 GP가 들어요."],
-    ("postage", "counterparty"): ["{nick}님 쪽에서 보내는 데 필요한 GP가 모자라요."],
+    ("postage", "user"): ["앗, 보내는 데 필요한 GP가 모자라요.", "아이템 하나에 30 GP가 들어요."],
+    ("postage", "counterparty"): ["아쉽지만 {nick}님 쪽에서 보내는 데 필요한 GP가 모자라요."],
     ("request_expiry", "trade"): ["보낸 지 24시간이 지나서 신청이 끝났어요."],
 }
 OFFICIAL_UNKNOWN = {
-    "quantity_limit": ["주고받는 걸 합치면 8개가 넘어요.", "게임에서 안 될 수도 있으니 확인이 필요해요."],
+    "quantity_limit": ["주고받는 걸 합치면 8개가 넘어요.", "게임에서 막힐 수도 있으니 한 번만 살펴봐요."],
 }
 
-REQUIRED_LINES = {     # one sentence each: a second sentence (what the player can do) follows
-    "same_rarity": "{nick}님은 같은 레어도끼리만 교환한다고 했는데, 지금 구성은 레어도가 달라요.",
-    "same_quantity": "{nick}님은 같은 수량으로만 교환한다고 했는데, 지금은 주고받는 개수가 달라요.",
-    "wishlist_only": "{nick}님은 위시템만 받는다고 했는데, 지금 보내려는 아이템은 위시리스트에 없어요.",
-    "max_wish_gap": "{nick}님은 위시 수 차이가 {value} 이내인 교환만 한다고 했는데, 지금은 차이가 그보다 커요.",
-    "received_acquisition_route": "{nick}님은 {value} 아이템만 받는다고 했는데, 보내려는 아이템은 거기에 해당하지 않아요.",
-    "received_sale_status": "{nick}님은 {value} 아이템만 받는다고 했는데, 보내려는 아이템은 거기에 해당하지 않아요.",
-    "forbid_received_item": "{nick}님은 {item}{은는} 받지 않는다고 적어 두셨어요.",
-    "group_match": "{nick}님은 {group}{은는} {group}끼리 교환하고 싶어 하는데, 지금 구성은 거기에 맞지 않아요.",
-    "only_group": "{nick}님은 {group}만 받는다고 했는데, 보내려는 아이템은 거기에 해당하지 않아요.",
-    "forbid_group": "{nick}님은 {group}{은는} 받지 않는다고 했는데, 보내려는 아이템 중에 해당하는 게 있어요.",
-    "other": "{nick}님이 꼭 지켜 달라고 적어 둔 조건과 지금 구성이 달라요.",
+# One sentence each: who asked for what, and what is off right now. A second sentence
+# (what the player can do) follows. Cute is fine here; vague is not.
+REQUIRED_LINES = {
+    "same_rarity": "앗, {nick}님은 같은 레어도끼리만 교환한다고 적어 두셨는데 지금은 레어도가 서로 달라요.",
+    "same_quantity": "앗, {nick}님은 같은 수량으로만 교환한다고 적어 두셨는데 지금은 주고받는 개수가 달라요.",
+    "wishlist_only": "앗, {nick}님은 위시템만 받는다고 적어 두셨는데 지금 고른 아이템은 위시리스트에 없어요.",
+    "max_wish_gap": "앗, {nick}님은 위시 수 차이가 {value} 이내일 때만 교환한다고 적어 두셨는데 지금은 그보다 차이가 커요.",
+    "received_acquisition_route": "앗, {nick}님은 {value} 아이템만 받는다고 적어 두셨는데 지금 고른 아이템은 아니에요.",
+    "received_sale_status": "앗, {nick}님은 {value} 아이템만 받는다고 적어 두셨는데 지금 고른 아이템은 아니에요.",
+    "forbid_received_item": "앗, {nick}님은 {item}{은는} 받지 않는다고 적어 두셨어요.",
+    "group_match": "앗, {nick}님은 {group}{은는} {group}끼리 교환한다고 적어 두셨는데 지금은 짝이 맞지 않아요.",
+    "only_group": "앗, {nick}님은 {group}만 받는다고 적어 두셨는데 지금 고른 아이템은 아니에요.",
+    "forbid_group": "앗, {nick}님은 {group}{은는} 받지 않는다고 적어 두셨는데 지금 고른 아이템 중에 있어요.",
+    "other": "앗, {nick}님이 꼭 지켜 달라고 적어 둔 것과 지금 교환이 달라요.",
+}
+# Sending several kinds of item: one of them is enough to break these, so do not blame them all.
+REQUIRED_SOME = {
+    "wishlist_only": "앗, {nick}님은 위시템만 받는다고 적어 두셨는데 지금 고른 아이템 중에 위시리스트에 없는 게 있어요.",
+    "received_acquisition_route": "앗, {nick}님은 {value} 아이템만 받는다고 적어 두셨는데 지금 고른 아이템 중에 아닌 게 있어요.",
+    "received_sale_status": "앗, {nick}님은 {value} 아이템만 받는다고 적어 두셨는데 지금 고른 아이템 중에 아닌 게 있어요.",
+    "only_group": "앗, {nick}님은 {group}만 받는다고 적어 두셨는데 지금 고른 아이템 중에 아닌 게 있어요.",
 }
 REQUIRED_EXCEPTION = {
-    "same_rarity": "{nick}님은 위시템이 아니면 같은 레어도끼리만 교환한다고 했는데, 지금 구성은 어느 쪽에도 해당하지 않아요.",
-    "other": "{nick}님이 적어 둔 조건에도, 예외에도 해당하지 않는 구성이에요.",
+    "same_rarity": "앗, {nick}님은 위시템이 아니면 같은 레어도끼리만 교환한다고 적어 두셨는데 지금은 둘 다 아니에요.",
+    "other": "앗, {nick}님이 꼭 지켜 달라고 적어 둔 것에도 예외에도 맞지 않아요.",
 }
-REQUIRED_ASIDES = ["구성을 바꿔 보거나 {nick}님께 먼저 물어봐도 좋아요.",
+REQUIRED_ASIDES = ["아이템을 바꿔 보거나 {nick}님께 먼저 물어봐도 좋아요.",
                    "그래도 보내 보고 싶다면, 결정은 {player} 몫이에요."]
 PREFERRED_LINES = {
-    "wishlist_only": ["{nick}님은 위시템을 우선으로 본다고 하셨어요.", "꼭은 아니니까 마음에 들면 보내 봐도 괜찮아요."],
+    "wishlist_only": ["{nick}님은 위시템을 먼저 본대요.", "꼭은 아니라서, 마음에 들면 보내 봐도 괜찮아요."],
     "same_rarity": ["{nick}님은 같은 레어도를 더 좋아하신대요.", "꼭 지켜야 하는 건 아니에요."],
     "same_quantity": ["{nick}님은 같은 수량 교환을 더 좋아하신대요.", "꼭 지켜야 하는 건 아니에요."],
-    "other": ["{nick}님이 선호한다고 적어 둔 것과는 조금 달라요.", "꼭 지켜야 하는 건 아니에요."],
+    "other": ["{nick}님이 더 좋아한다고 적어 둔 것과는 조금 달라요.", "꼭 지켜야 하는 건 아니에요."],
 }
 PREFERRED_ASIDES = {
-    "wishlist_only": "다만 {nick}님은 위시템을 우선으로 본다고 하셨어요.",
+    "wishlist_only": "다만 {nick}님은 위시템을 먼저 본대요.",
     "same_rarity": "다만 {nick}님은 같은 레어도를 더 좋아하신대요.",
     "same_quantity": "다만 {nick}님은 같은 수량 교환을 더 좋아하신대요.",
-    "other": "다만 {nick}님이 선호한다고 적어 둔 것과는 조금 달라요.",
+    "other": "다만 {nick}님이 더 좋아한다고 적어 둔 것과는 조금 달라요.",
 }
 
+# Reactions, not descriptions. A one-line reaction leaves room for one more thing to mention.
 TOPIC_LINES = {
-    "mutual_wish": [["서로의 위시템을 주고받는 구성이에요!", "둘 다 기분 좋은 교환이 될 수 있겠어요."],
-                    ["{nick}님도, {player}도 찾던 아이템을 주고받네요!", "이런 만남은 반갑죠."]],
-    "partner_wish": [["{item}{은는} {nick}님 위시리스트에 있는 아이템이에요!"],
-                     ["{nick}님이 찾고 있던 {item}{을를} 보내는 구성이네요!"]],
-    "partner_wish_some": [["보내는 아이템 중에 {item}{은는} {nick}님 위시리스트에 있어요!"]],
-    "my_wish": [["{player}{이가} 찾던 {item}{을를} 받는 구성이네요!", "두근두근해요."],
+    "mutual_wish": [["앗! 서로 갖고 싶었던 아이템이네요!", "이런 만남은 저도 반가워요."],
+                    ["{nick}님도 {player}도 찾던 아이템이에요!", "서로 딱 맞는 걸 들고 만났네요."]],
+    "partner_wish": [["{item}{은는} {nick}님이 찾고 있던 아이템이에요!"],
+                     ["와, {nick}님 위시리스트에 {item}{이가} 있었어요!"]],
+    "partner_wish_some": [["이 중에 {item}{은는} {nick}님이 찾고 있던 아이템이에요!"]],
+    "my_wish": [["{player}{이가} 찾던 {item}{이가} 여기 있었네요!", "저까지 두근두근해요."],
                 ["와, {item}{은는} {player} 위시템이잖아요!"]],
-    "wishlist_ambiguous": [["{nick}님 위시리스트의 ‘{entry}’{이가} 어떤 아이템인지 하나로 정하기 어려워요.",
-                            "이 아이템이 맞는지 먼저 물어보면 좋겠어요."]],
-    "unparsed_rule": [["{nick}님 마이룰에 제가 이해하지 못한 문장이 있어요.", "보내기 전에 한번 읽어 봐 주세요."]],
-    "rules_unknown": [["{nick}님 마이룰을 불러오지 못했어요.", "조건이 있는지 직접 확인해 보면 좋겠어요."]],
-    "info_scarce": [["{nick}님은 위시리스트랑 마이룰을 비워 두셨어요.", "그러니 {player} 마음에 드는 구성인지가 제일 중요해요!"]],
-    "give_higher_rarity": [["보내는 쪽 레어도가 더 높은 구성이에요.", "{player}{이가} 괜찮다면 문제없어요!"]],
-    "give_higher_wish": [["보내는 아이템을 찾는 사람이 훨씬 더 많은 편이에요.", "그래도 마음에 드는 교환이면 충분해요!"]],
-    "styles_positive": [["제가 아는 여러 교환 스타일로 떠올려 봐도 무난한 구성이에요."],
-                        ["걸리는 데 없이 깔끔한 구성이에요!"]],
-    "styles_mixed": [["딱히 걸리는 점은 없어요.", "교환 스타일에 따라 생각이 갈릴 수 있는 구성이에요."]],
-    "styles_hesitant": [["교환 스타일에 따라서는 망설일 수 있는 구성 같아요.",
+    "wishlist_ambiguous": [["{nick}님 위시리스트의 ‘{entry}’{이가} 이 아이템인지는 저도 잘 모르겠어요.",
+                            "{nick}님께 먼저 물어보면 좋겠어요."]],
+    "unparsed_rule": [["{nick}님 마이룰에 제가 잘 못 읽은 문장이 있어요.", "보내기 전에 한번 읽어 봐 주세요."]],
+    "rules_unknown": [["{nick}님 마이룰은 제가 아직 못 봤어요.", "따로 정해 둔 게 있는지 물어보면 좋겠어요."]],
+    "info_scarce": [["{nick}님은 위시리스트랑 마이룰을 비워 두셨네요.", "그럼 {player} 마음에 드는 걸로 골라 봐요!"]],
+    "give_higher_rarity": [["보내는 아이템이 레어도는 더 높네요.", "{player}{이가} 괜찮다면 저도 좋아요!"]],
+    "give_higher_wish": [["보내는 아이템은 찾는 분이 훨씬 많은 편이에요.", "그래도 {player} 마음에 드는 교환이면 충분해요!"]],
+    "styles_positive": [["여러 집사님 입장에서 떠올려 봐도 걸리는 데가 없어요!"],
+                        ["제가 보기엔 걸리는 데 없이 깔끔해요!"]],
+    "styles_mixed": [["딱히 걸리는 점은 없어요.", "다만 집사님마다 생각이 조금 갈릴 수는 있겠어요."]],
+    "styles_hesitant": [["음, 사람에 따라서는 조금 망설일 수도 있는 교환 같아요.",
                          "{nick}님 생각은 다를 수 있으니 참고만 해 주세요."]],
-    "all_clear": [["걸리는 점은 없어요!"], ["조건은 다 괜찮아요.", "마음에 들면 보내 봐요!"], ["좋아요, 문제없어요!"]],
+    "all_clear": [["걸리는 점은 없어요!"], ["제가 보기엔 다 괜찮아요.", "마음에 들면 보내 봐요!"], ["좋아요, 문제없어요!"]],
 }
 TOPIC_STYLE = {   # topic -> (tone, mood)
     "official_fail": ("stop", "sorry"), "required_conflict": ("care", "worried"),
@@ -139,65 +161,65 @@ TOPIC_STYLE = {   # topic -> (tone, mood)
     "styles_hesitant": ("calm", "curious"), "all_clear": ("calm", "calm"),
 }
 SHORT = {     # one-sentence form used when the player asks for more
-    "mutual_wish": "서로의 위시템을 주고받는 구성이에요.",
+    "mutual_wish": "서로 갖고 싶었던 아이템을 주고받아요.",
     "partner_wish": "{item}{은는} {nick}님 위시리스트에 있어요.",
     "partner_wish_some": "{item}{은는} {nick}님 위시리스트에 있어요.",
-    "my_wish": "{item}{은는} {player} 위시리스트에 있는 아이템이에요.",
-    "wishlist_ambiguous": "{nick}님 위시리스트의 ‘{entry}’{은는} 어떤 아이템인지 하나로 정하지 못했어요.",
-    "unparsed_rule": "{nick}님 마이룰 중 “{text}”{은는} 제가 이해하지 못했어요.",
-    "rules_unknown": "{nick}님 마이룰은 불러오지 못했어요.",
+    "my_wish": "{item}{은는} {player} 위시템이에요.",
+    "wishlist_ambiguous": "{nick}님 위시리스트의 ‘{entry}’{이가} 어떤 아이템인지는 저도 잘 모르겠어요.",
+    "unparsed_rule": "{nick}님 마이룰 중 “{text}”{은는} 제가 잘 못 읽었어요.",
+    "rules_unknown": "{nick}님 마이룰은 제가 아직 못 봤어요.",
     "info_scarce": "{nick}님은 위시리스트와 마이룰을 비워 두셨어요.",
-    "give_higher_rarity": "보내는 쪽 레어도가 더 높아요.",
-    "give_higher_wish": "보내는 아이템을 찾는 사람이 훨씬 더 많은 편이에요.",
-    "styles_positive": "여러 교환 스타일로 떠올려 봐도 무난한 구성이에요.",
-    "styles_mixed": "교환 스타일에 따라 생각이 갈릴 수 있는 구성이에요.",
-    "styles_hesitant": "교환 스타일에 따라서는 망설일 수 있는 구성이에요.",
-    "exception": "위시템이라서 {nick}님이 적어 둔 예외에 해당해요.",
-    "postage": "이 구성이면 보내는 데 {gp} GP가 들어요.",
+    "give_higher_rarity": "보내는 아이템이 레어도는 더 높아요.",
+    "give_higher_wish": "보내는 아이템은 찾는 분이 훨씬 많은 편이에요.",
+    "styles_positive": "여러 집사님 입장에서 떠올려 봐도 걸리는 데가 없어요.",
+    "styles_mixed": "집사님마다 생각이 조금 갈릴 수 있는 교환이에요.",
+    "styles_hesitant": "사람에 따라서는 조금 망설일 수도 있는 교환이에요.",
+    "exception": "위시템이라서 {nick}님이 적어 둔 예외에 들어가요.",
+    "postage": "이대로 보내면 {gp} GP가 들어요.",
     "more_official": "교환 조건 중에 걸리는 게 {count}가지 더 있어요.",
 }
 TASTE_ASIDES = {
-    "like": "지금까지 들려주신 취향이랑도 닮은 구성 같은데, 맞나요?",
-    "dislike": "다만 전에 취향이 아니라고 하셨던 구성이랑 조금 닮았는데, 이번엔 어떠세요?",
+    "like": "전에 마음에 든다고 하셨던 교환이랑 닮은 것 같은데, 맞나요?",
+    "dislike": "다만 전에 취향이 아니라고 하셨던 교환이랑 조금 닮았는데, 이번엔 어떠세요?",
 }
-UNPARSED_ASIDE = "참, {nick}님 마이룰에 제가 이해하지 못한 문장이 있으니 한번 읽어 봐 주세요."
-HESITANT_ASIDE = "다만 교환 스타일에 따라서는 망설일 수도 있는 구성이에요."
-MORE_EMPTY = ["지금은 더 알려 드릴 게 없어요. 마음 가는 대로 골라 봐요!"]
+UNPARSED_ASIDE = "그런데 {nick}님 마이룰에 제가 잘 못 읽은 문장이 있으니 한번 읽어 봐 주세요."
+HESITANT_ASIDE = "다만 사람에 따라서는 조금 망설일 수도 있는 교환이에요."
+MORE_EMPTY = ["지금은 더 알려 드릴 게 없어요.", "마음 가는 대로 골라 봐요!"]
 
-ASK_LINES = ["참, 이번 교환 구성은 마음에 드세요?", "그런데 이번 교환 구성은 마음에 드세요?"]
+ASK_LINES = ["{player}{은는} 이번 교환이 마음에 드세요?", "참, {player}{은는} 이번 교환이 마음에 드세요?"]
 ANSWER_LINES = {
-    ("like", True): ["알려 줘서 고마워요! {player} 취향을 조금 더 알게 됐어요."],
-    ("dislike", True): ["그렇군요, 기억해 둘게요.", "다음엔 더 마음에 드는 구성을 같이 찾아봐요."],
-    ("unsure", False): ["괜찮아요! 천천히 알아 가면 되죠."],
-    ("like", False): ["알려 줘서 고마워요! 이번 답은 따로 기록하지는 않았어요."],
-    ("dislike", False): ["알려 줘서 고마워요! 이번 답은 따로 기록하지는 않았어요."],
-    "stale": ["앗, 그사이 구성이 바뀌어서 이번 답은 기록하지 않았어요."],
+    ("like", True): ["알려 줘서 고마워요!", "{player} 취향을 조금 더 알게 됐어요."],
+    ("dislike", True): ["그렇군요, 기억해 둘게요.", "다음엔 더 마음에 드는 교환을 같이 찾아봐요."],
+    ("unsure", False): ["괜찮아요, 천천히 알아 가면 되죠."],
+    ("like", False): ["알려 줘서 고마워요!", "이번 답은 따로 기억해 두지는 않았어요."],
+    ("dislike", False): ["알려 줘서 고마워요!", "이번 답은 따로 기억해 두지는 않았어요."],
+    "stale": ["앗, 그사이 아이템이 바뀌어서 이번 답은 기억해 두지 않았어요."],
 }
 SEND_LINES = {
-    "plain": ["신청을 보냈어요!", "{nick}님 답을 기다려 봐요."],
-    "conflict": ["신청을 보냈어요!", "마이룰과는 달랐지만, {nick}님 답을 기다려 봐요."],
+    "plain": ["신청을 보냈어요!", "{nick}님 답을 같이 기다려 봐요."],
+    "conflict": ["신청을 보냈어요!", "마이룰이랑은 달랐지만, {nick}님 답을 같이 기다려 봐요."],
 }
 # (result, stance before the result) -> (mood, lines). `stance` is good / plain / care.
 RESULT_LINES = {
-    ("completed", "good"): ("cheer", ["와, 교환이 이루어졌어요!", "기대했던 만큼 기쁜걸요. 축하해요, {player}!"]),
+    ("completed", "good"): ("cheer", ["와, 교환이 이루어졌어요!", "저도 기뻐요, 축하해요 {player}!"]),
     ("completed", "plain"): ("cheer", ["교환이 이루어졌어요!", "잘됐네요, {player}!"]),
-    ("completed", "care"): ("cheer", ["어라, 교환이 이루어졌어요!", "제가 괜한 걱정을 했나 봐요. 잘됐어요!"]),
-    ("rejected", "good"): ("comfort", ["앗, 아쉬워요…", "{nick}님에게는 다른 사정이 있었나 봐요. 다음에 또 해 봐요."]),
-    ("rejected", "plain"): ("comfort", ["이번에는 인연이 아니었나 봐요.", "괜찮아요, 다른 구성으로 또 해 봐요!"]),
-    ("rejected", "care"): ("comfort", ["아쉽지만 이번에는 어려웠네요.", "구성을 조금 바꿔서 다시 해 볼까요?"]),
+    ("completed", "care"): ("cheer", ["어라, 교환이 이루어졌어요!", "제가 괜한 걱정을 했나 봐요, 잘됐어요!"]),
+    ("rejected", "good"): ("comfort", ["앗, 아쉬워요…", "{nick}님에게는 다른 사정이 있었나 봐요, 다음에 또 해 봐요."]),
+    ("rejected", "plain"): ("comfort", ["이번에는 인연이 아니었나 봐요.", "괜찮아요, 다른 아이템으로 또 해 봐요!"]),
+    ("rejected", "care"): ("comfort", ["아쉽지만 이번에는 어려웠네요.", "아이템을 조금 바꿔서 다시 해 볼까요?"]),
     ("rejected", "conflict"): ("comfort", ["아쉽지만 이번에는 어려웠네요.", "{nick}님 마이룰에 맞춰서 다시 골라 볼까요?"]),
-    ("completed", "conflict"): ("cheer", ["어라, 교환이 이루어졌어요!", "마이룰과 달라서 걱정했는데, 잘됐어요!"]),
-    ("expired", "any"): ("comfort", ["답이 없어서 신청이 만료됐어요.", "보낸 아이템과 GP는 선물함으로 돌아온대요."]),
-    ("cancelled", "any"): ("calm", ["신청을 취소했어요.", "다른 구성이 떠오르면 또 불러 주세요!"]),
+    ("completed", "conflict"): ("cheer", ["어라, 교환이 이루어졌어요!", "마이룰이랑 달라서 걱정했는데, 잘됐어요!"]),
+    ("expired", "any"): ("comfort", ["답이 오지 않아서 신청이 끝났어요.", "보낸 아이템과 GP는 선물함으로 돌아온대요."]),
+    ("cancelled", "any"): ("calm", ["신청을 취소했어요.", "다른 교환이 떠오르면 또 불러 주세요!"]),
     ("accepted", "any"): ("happy", ["{nick}님이 받아 줬어요!", "교환이 끝날 때까지 조금만 기다려 봐요."]),
     ("pending", "any"): ("waiting", ["아직 답을 기다리는 중이에요."]),
 }
 INTRO_LINES = {
     "not_friends": ("sorry", ["{nick}님과는 아직 친구가 아니에요.", "친구가 되어야 교환을 신청할 수 있어요."]),
     "low_level": ("sorry", ["{nick}님은 아직 호무 레벨이 10이 안 돼요.", "레벨 10부터 교환할 수 있어요."]),
-    "wish_hits": ("happy", ["{nick}님 프로필을 불러왔어요.", "{player} 아이템 중에 {nick}님 위시템이 {count}개 있어요!"]),
+    "wish_hits": ("happy", ["{nick}님을 만났어요!", "{player} 가방에 {nick}님이 찾던 아이템이 {count}개 있어요!"]),
     "empty": ("calm", ["{nick}님은 위시리스트랑 마이룰을 비워 두셨네요.", "편하게 골라 봐요!"]),
-    "default": ("hello", ["{nick}님 프로필을 불러왔어요.", "위시리스트랑 마이룰도 같이 읽어 뒀어요!"]),
+    "default": ("hello", ["{nick}님을 만났어요!", "위시리스트랑 마이룰은 제가 먼저 읽어 뒀어요."]),
 }
 
 
@@ -335,7 +357,10 @@ def collect(view, partner, viewer, items):
         kind, extension, values = _rule_values(check, items)
         excepted = bool(extension and extension.get("unless_wishlist"))
         table = REQUIRED_EXCEPTION if excepted else REQUIRED_LINES
-        out.append({"topic": "required_conflict", "lines": [table.get(kind, table["other"])],
+        line = table.get(kind, table["other"])
+        if not excepted and len(give) > 1:
+            line = REQUIRED_SOME.get(kind, line)
+        out.append({"topic": "required_conflict", "lines": [line],
                     "values": {"nick": nick, **values}, "evidence": [check["id"]], "kind": kind,
                     "rule_id": check["details"]["rule_id"], "aside_pool": REQUIRED_ASIDES,
                     "reason": f"필수 마이룰 {check['details']['rule_id']}({kind}) 위반: 규칙 검사기가 fail로 확정했습니다."})
@@ -413,7 +438,7 @@ def collect(view, partner, viewer, items):
         if topic:
             out.append({"topic": topic, "values": {"nick": nick}, "evidence": ["model.analysis"],
                         "reason": f"합성 교환 성향 집계가 {analysis['assessment']} 방향입니다. "
-                                  "실제 상대의 응답 예측이 아니라서 ‘교환 스타일’로만 말합니다."})
+                                  "실제 상대의 응답 예측이 아니라서 ‘집사님마다 생각이 다를 수 있다’는 정도로만 말합니다."})
     out.append({"topic": "all_clear", "values": {"nick": nick}, "evidence": [],
                 "reason": "따로 짚을 점이 없을 때의 가벼운 반응입니다."})
     return out
@@ -536,7 +561,7 @@ def result_line(result, view, nick):
 
 # ---- preference question --------------------------------------------------
 def ask_policy(*, eligible, enabled, already_answered, answers, sends_since_ask, asked_before):
-    """Whether to ask "이번 교환 구성은 마음에 드세요?" after this request was sent."""
+    """Whether to ask "집사님은 이번 교환이 마음에 드세요?" after this request was sent."""
     gap = 1 if answers < EARLY_ANSWERS else 2
     if not enabled:
         return False, "개인화 모델이 연결되지 않았습니다."
@@ -576,7 +601,7 @@ def all_templates():
     for table in (OFFICIAL_LINES, OFFICIAL_UNKNOWN, PREFERRED_LINES):
         for group in table.values():
             lines += group
-    for table in (REQUIRED_LINES, REQUIRED_EXCEPTION, PREFERRED_ASIDES, SHORT, TASTE_ASIDES):
+    for table in (REQUIRED_LINES, REQUIRED_SOME, REQUIRED_EXCEPTION, PREFERRED_ASIDES, SHORT, TASTE_ASIDES):
         lines += list(table.values())
     for variants in TOPIC_LINES.values():
         for group in variants:

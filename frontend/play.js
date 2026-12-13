@@ -70,7 +70,7 @@
   }
 
   function fail(error) {
-    const fallback = S.boot ? S.boot.character.lines.error : {mood: 'oops', base: 'error', play: 'surprise', lines: ['앗, 잠깐 문제가 생겼어요. 조금 뒤에 다시 해 볼까요?']};
+    const fallback = S.boot ? S.boot.character.lines.error : {mood: 'oops', base: 'error', play: 'surprise', lines: ['앗, 잠깐 문제가 생겼어요.', '조금 뒤에 다시 해 볼까요?']};
     say(error && error.message && error.status && error.status < 500 ? {...fallback, lines: [error.message]} : fallback);
   }
 
