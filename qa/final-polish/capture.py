@@ -105,6 +105,9 @@ def run(browser, view, options):
     tech.wait_for_selector("#model .seg")
     tech.keyboard.press("Home")
     shot(tech, f"{view}_11_tech_overview")
+    # A section taller than the window is scrolled while it is captured, and the sticky
+    # top bar would then cover part of it: let the bar scroll away for the section shots.
+    tech.locator(".top").evaluate("el => { el.style.position = 'static'; }")
     for number, section in (("12", "voice"), ("13", "myrule"), ("14", "personal"), ("15", "model"), ("16", "bayes")):
         tech.locator(f"#sec-{section}").screenshot(path=str(OUT / f"{view}_{number}_tech_{section}.png"))
         print("saved", f"{view}_{number}_tech_{section}")
