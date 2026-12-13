@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e6">
+<title>리블리 교환 도우미 · 위대한솦웨팟</title>
+<meta name="description" content="교환 상대와 아이템을 고르면 캐릭터가 가볍게 이야기해 주는 비공식 팬 프로젝트입니다. 최종 결정은 이용자가 합니다.">
+<link rel="icon" href="mascot/assets/frames/neutral.png">
+<link rel="stylesheet" href="mascot/mascot.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>교환 도우미</h1>
+      <p class="sub">리블리 아일랜드 · 비공식 팬 프로젝트</p>
+    </div>
+    <div class="top-side">
+      <button type="button" class="pill" id="demo-pill" aria-expanded="false" aria-controls="demo-note">시연용 합성 프로필</button>
+      <a class="tech-link" href="/tech">기술 데모</a>
+    </div>
+  </div>
+  <p class="demo-note" id="demo-note" hidden></p>
+</header>
+
+<main class="app" id="app" data-phase="loading">
+  <!-- 1. who to trade with -->
+  <section class="friends" id="friends" aria-labelledby="friends-title">
+    <div class="me" id="me"></div>
+    <h2 id="friends-title">누구와 교환할까요?</h2>
+    <div class="friend-grid" id="friend-grid"></div>
+  </section>
+
+  <!-- 2. the trade table -->
+  <section class="table" id="table" hidden aria-label="교환 테이블">
+    <div class="partner" id="partner">
+      <button type="button" class="back" id="back">‹ 친구 목록</button>
+      <div class="partner-head">
+        <span class="avatar" id="partner-avatar" aria-hidden="true"></span>
+        <div>
+          <h2 id="partner-name"></h2>
+          <p class="partner-meta" id="partner-meta"></p>
+        </div>
+      </div>
+      <div class="partner-info">
+        <div class="info-card" id="myrule-card">
+          <h3>마이룰</h3>
+          <p class="myrule" id="myrule"></p>
+        </div>
+        <div class="info-card" id="wishlist-card">
+          <h3>위시리스트</h3>
+          <div class="wish-chips" id="wish-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tray" id="tray" data-status="draft">
+      <div class="tray-side" data-side="give">
+        <h3>내가 보낼 것</h3>
+        <div class="tray-items" id="tray-give"></div>
+      </div>
+      <div class="tray-mark" aria-hidden="true">⇄</div>
+      <div class="tray-side" data-side="receive">
+        <h3 id="tray-receive-title">받을 것</h3>
+        <div class="tray-items" id="tray-receive"></div>
+      </div>
+    </div>
+
+    <div class="bags" id="bags">
+      <div class="bag-tabs" role="tablist" aria-label="가방">
+        <button type="button" role="tab" id="tab-mine" aria-controls="bag-mine" aria-selected="true">내 가방</button>
+        <button type="button" role="tab" id="tab-theirs" aria-controls="bag-theirs" aria-selected="false">상대 가방</button>
+      </div>
+      <div class="bag" id="bag-mine" role="tabpanel" aria-labelledby="tab-mine">
+        <h3 class="bag-title">내 가방</h3>
+        <div class="tiles" id="tiles-mine"></div>
+      </div>
+      <div class="bag" id="bag-theirs" role="tabpanel" aria-labelledby="tab-theirs">
+        <h3 class="bag-title" id="bag-theirs-title">상대 가방</h3>
+        <div class="tiles" id="tiles-theirs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- the buddy: always in view -->
+  <aside class="buddy" id="buddy" data-tone="calm" aria-label="도우미 캐릭터">
+    <div class="buddy-stage" id="stage"></div>
+    <div class="buddy-talk">
+      <div class="bubble" id="bubble" aria-live="polite">
+        <div class="bubble-name" id="bubble-name">도우미</div>
+        <div class="bubble-lines" id="bubble-lines"><p>불러오는 중이에요…</p></div>
+        <ul class="bubble-more" id="bubble-more" hidden></ul>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="outcome" id="outcome" hidden>
+        <p class="outcome-note"><b>시연용</b> 실제 상대가 없어서, <span id="outcome-nick"></span>님의 답을 직접 골라 주세요.</p>
+        <div class="outcome-buttons">
+          <button type="button" data-result="completed">교환 성사</button>
+          <button type="button" data-result="rejected">거절</button>
+          <button type="button" data-result="expired">응답 없음</button>
+          <button type="button" data-result="cancelled">신청 취소</button>
+        </div>
+      </div>
+      <div class="actions" id="actions" hidden>
+        <button type="button" class="ghost" id="clear">비우기</button>
+        <button type="button" class="primary" id="send" disabled>교환 신청하기</button>
+      </div>
+      <div class="actions" id="after" hidden>
+        <button type="button" class="ghost" id="to-friends">친구 목록으로</button>
+        <button type="button" class="primary" id="again">다른 교환 해 보기</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>ENSAPIA AI 해커톤 · 위대한솦웨팟 · 비공식 팬 프로젝트이며 공식 서비스와 연동되지 않습니다.</p>
+  <p>등장하는 친구와 가방은 모두 시연용으로 만든 합성 프로필입니다. 공식 로고와 아이템 이미지는 사용하지 않습니다. 최종 결정은 언제나 집사님의 몫이에요.</p>
+</footer>
+
+<script src="mascot/mascot.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

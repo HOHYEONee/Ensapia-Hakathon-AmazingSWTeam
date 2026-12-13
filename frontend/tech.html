@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e6">
+<title>기술 데모 모드 · 리블리 교환 도우미</title>
+<meta name="description" content="일반 모드에서 캐릭터가 한 말이 어떤 분석에서 나왔는지 단계별로 보여 주는 기술 데모 화면입니다.">
+<link rel="icon" href="mascot/assets/frames/neutral.png">
+<link rel="stylesheet" href="tech.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>기술 데모 모드</h1>
+      <p class="sub">교환 도우미가 한 말이 어떤 분석에서 나왔는지 보여 줍니다</p>
+    </div>
+    <nav class="top-nav" aria-label="화면 전환">
+      <a href="/">일반 모드</a>
+      <a href="/classic">이전 분석 화면</a>
+      <span class="badge" id="model-badge">확인 중</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="limits" id="limits" aria-label="이 화면을 읽을 때의 한계"></ul>
+
+  <section class="card" id="sec-run" aria-labelledby="run-title">
+    <h2 id="run-title">같은 파이프라인 실행하기</h2>
+    <p class="lead">일반 모드에서 고른 교환이 이 화면에 그대로 나타납니다. 아래 시나리오를 누르면 일반 모드와 같은 API로 바로 실행합니다.</p>
+    <div class="scenarios" id="scenarios"></div>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <section class="card" id="empty" hidden>
+    <h2>아직 살펴본 교환이 없습니다</h2>
+    <p class="lead">일반 모드에서 상대와 아이템을 고르거나, 위 시나리오 중 하나를 눌러 주세요.</p>
+  </section>
+
+  <div id="detail" hidden>
+    <section class="card" id="sec-flow" aria-labelledby="flow-title">
+      <h2 id="flow-title">한 번의 분석이 지나간 단계</h2>
+      <p class="lead" id="flow-lead"></p>
+      <ol class="flow" id="flow"></ol>
+    </section>
+
+    <section class="card" id="sec-voice" aria-labelledby="voice-title">
+      <h2 id="voice-title">캐릭터 대사와 선택 근거</h2>
+      <div id="voice"></div>
+    </section>
+
+    <section class="card" id="sec-profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">상대 프로필 원본</h2>
+      <div id="profile"></div>
+    </section>
+
+    <section class="card" id="sec-wishlist" aria-labelledby="wishlist-title">
+      <h2 id="wishlist-title">위시리스트 자동 로드 결과</h2>
+      <div id="wishlist"></div>
+    </section>
+
+    <section class="card" id="sec-myrule" aria-labelledby="myrule-title">
+      <h2 id="myrule-title">마이룰 원문과 구조화 결과</h2>
+      <div id="myrule"></div>
+    </section>
+
+    <section class="card" id="sec-official" aria-labelledby="official-title">
+      <h2 id="official-title">공식 규칙 검사</h2>
+      <div id="official"></div>
+    </section>
+
+    <section class="card" id="sec-personal" aria-labelledby="personal-title">
+      <h2 id="personal-title">상대 마이룰 검사</h2>
+      <div id="personal"></div>
+    </section>
+
+    <section class="card" id="sec-model" aria-labelledby="model-title">
+      <h2 id="model-title">8개 교환 성향 모델 판단</h2>
+      <div id="model"></div>
+    </section>
+
+    <section class="card" id="sec-bayes" aria-labelledby="bayes-title">
+      <h2 id="bayes-title">Bayesian 성향 가중치와 변화</h2>
+      <div id="bayes"></div>
+    </section>
+
+    <section class="card" id="sec-contract" aria-labelledby="contract-title">
+      <h2 id="contract-title">공통 계약과 JSON</h2>
+      <div id="contract"></div>
+    </section>
+
+    <section class="card" id="sec-results" aria-labelledby="results-title">
+      <h2 id="results-title">교환 결과 기록</h2>
+      <div id="results"></div>
+    </section>
+  </div>
+
+  <section class="card" id="sec-playground" aria-labelledby="playground-title">
+    <h2 id="playground-title">마이룰 해석기 직접 써 보기</h2>
+    <p class="lead">규칙 기반 해석기입니다. 외부 LLM을 호출하지 않고, 확실하게 읽지 못한 문장은 ‘미확인’으로 남깁니다.</p>
+    <div class="examples" id="examples"></div>
+    <label class="field" for="rule-text">마이룰 문장</label>
+    <textarea id="rule-text" rows="3" maxlength="2000" placeholder="예: 같은 레어도끼리 교환해요! 단, 위시템이면 레어도 상관없어요"></textarea>
+    <button type="button" class="primary" id="rule-run">해석하기</button>
+    <div id="rule-out"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>ENSAPIA AI 해커톤 · 위대한솦웨팟 · 비공식 팬 프로젝트이며 공식 서비스와 연동되지 않습니다.</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="tech.js"></script>
+</body>
+</html>
