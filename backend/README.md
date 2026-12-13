@@ -7,6 +7,19 @@
            → 캐릭터 상태·대사 → 화면          교환 결과 입력 → TradeResult → 개인화 연동 지점
 ```
 
+일반 모드(`/`)에서는 TradeRequest를 이용자가 채우지 않는다. 고른 상대의 프로필에서 서버가 만든다.
+
+```
+상대·아이템 선택 → 프로필 로드(profiles.py) → 위시리스트 매칭 + 마이룰 해석(myrules.py) → TradeRequest v1.1 + 확장 규칙
+              → 위와 같은 파이프라인(service.py) → 캐릭터 대사 선택(companion.py) → 일반 모드 응답(대사만) / 기술 데모 모드(전체 기록)
+```
+
+| 화면 | 주소 | 파일 |
+| --- | --- | --- |
+| 일반 모드 | `/` | `frontend/play.html`, `play.js`, `play.css` |
+| 기술 데모 모드 | `/tech` | `frontend/tech.html`, `tech.js`, `tech.css` |
+| 이전 분석 화면 | `/classic` | `frontend/index.html`, `app.js`, `styles.css` |
+
 ## 실행 (Windows PowerShell, 저장소 루트)
 
 ```powershell
@@ -33,6 +46,10 @@ py -m venv .venv                      # py가 없으면 python -m venv .venv
 | `backend/presets.py` | 시연용 프리셋 6종 (실제 아이템 + 합성 프로필) |
 | `backend/results.py` | TradeResult 기록, 개인화 모듈 전달 지점 |
 | `backend/sources.py` | 근거 분류: 공식 규칙/커뮤니티 관행/개인 의견/관측 데이터/입력/프로젝트 해석 |
+| `backend/profiles.py`, `demo_profiles.json` | 프로필 출처(시연용 합성 프로필 10개, `LIVLY_PROFILE_PROVIDER`로 교체), 위시리스트 매칭, 프로필 → TradeRequest 조립 |
+| `backend/myrules.py` | 자연어 마이룰 → 구조화 규칙. 규칙 기반(LLM·네트워크 없음), 필수/선호·부정·복수 규칙·예외 처리, 읽지 못한 문장은 `unparsed` |
+| `backend/companion.py` | 일반 모드 캐릭터 대사: 상황별 템플릿, 우선순위에 따른 주제 선택, 취향 질문 빈도, 결과 반응 |
+| `backend/game.py` | 일반 모드 API(`/api/game/*`)와 기술 데모 모드 API(`/api/tech/*`), 세션별 교환 기록 |
 | `frontend/` | 빌드 없는 HTML·CSS·JS, `frontend/mascot/`은 팀 캐릭터 키트(HD) |
 
 `checks.py`·`comparison.py`는 기존 Baseline 엔진(`engine/exchange_engine/rules.py`, `comparison.py` @ 커밋 `3c05a23`)에서 필요한 부분만 옮겼다. `baseline-engine-v1` 태그는 원격에 아직 없어 커밋 해시로 참조했다.
@@ -50,6 +67,32 @@ py -m venv .venv                      # py가 없으면 python -m venv .venv
 | POST | `/api/results` | 본문: `{trade_result, trade_analysis, trade_request?}` → 기록·캐릭터 반응. 이력은 브라우저 세션별로 분리 |
 
 화면 전용 정보(확인 목록, 근거, 캐릭터 대사 등)는 `/api/analyze` 응답의 별도 키에 담고 계약 객체(`trade_request`, `analysis`)는 원형 그대로 둔다. 계약 위반 입력은 422, 분석기 실패·계약 밖 출력은 502로 응답하며 결과를 지어내지 않는다.
+
+위 API는 이전 분석 화면(`/classic`)이 쓰며 그대로 유지한다. 일반 모드와 기술 데모 모드는 아래 API를 쓴다.
+
+| 메서드 | 경로 | 내용 |
+| --- | --- | --- |
+| GET | `/api/game/bootstrap` | 내 프로필(가방, 위시리스트), 교환 상대 목록, 캐릭터 기본 대사, 프로필 출처 표시(`source.connected_to_game: false`) |
+| GET | `/api/game/partners/{id}` | 상대의 마이룰 원문(문장별 이해 여부), 위시리스트, 가방, 내 가방의 상대 위시 표시 |
+| POST | `/api/game/advice` | 본문: `{partner_id, give, receive}` → 프로필에서 TradeRequest를 만들어 분석하고 캐릭터 대사만 돌려준다 (`companion.lines` 1–2문장, `more`, `can_send`) |
+| POST | `/api/game/send` | 본문: `{trade_id}` → 신청 기록(TradeResult `pending`), 조건이 맞으면 취향 질문(`ask`) 포함 |
+| POST | `/api/game/preference` | 본문: `{trade_id, answer}` (`like` / `dislike` / `unsure`) → `like`·`dislike`만 `/api/preferences`와 같은 경로로 가중치 갱신 |
+| POST | `/api/game/result` | 본문: `{trade_id, result}` → TradeResult 기록과 캐릭터 반응 |
+| GET | `/api/tech/trace` | 이 브라우저 세션에서 살펴본 교환의 전체 기록: 프로필 원본, 위시리스트 매칭, 마이룰 해석, 확장 규칙, TradeRequest·TradeAnalysis, 규칙 검사, 8종 판단, 가중치와 변화, 대사 후보와 선택 근거, 결과 기록 |
+| POST | `/api/tech/myrule` | 본문: `{text}` → 마이룰 해석 결과 (문장별 판정, 구조화 규칙, 확장 규칙) |
+| GET | `/api/tech/profiles` | 합성 프로필 원본과 시연 시나리오 15종 |
+
+`/api/game/*` 응답은 허용 목록으로 조립한다. 적합도, 가중치, 확률, 페르소나 판단은 이 경로로 나가지 않으며(`backend/tests/test_game_native.py`가 확인) `/api/tech/*`에서만 볼 수 있다.
+
+### 계약에 없는 마이룰의 처리
+
+공통 계약 v1.1의 `personal_rule.kind`는 8종이다(`same_rarity`, `same_quantity`, `wishlist_only`, `max_wish_gap`, `received_sale_status`, `received_acquisition_route`, `forbid_received_item`, `unparsed`). "나무는 나무끼리", "야미템은 안 받아요", "단, 위시템이면 레어도 상관없어요"처럼 여기에 없는 표현은 스키마를 바꾸지 않고 다음과 같이 다룬다.
+
+1. 계약에는 `unparsed` 규칙으로 싣는다. ML 특징 추출은 학습 때와 같은 형태의 입력을 받는다.
+2. 같은 규칙 ID로 확장 규칙(`group_match`, `only_group`, `forbid_group`, 계약 규칙 + `unless_wishlist`)을 만들어 `TradeService.analyze(trade_request, extensions)`에 함께 넘긴다.
+3. `backend/checks.py`의 기존 마이룰 검사가 확장 규칙을 판정한다. 필수 규칙이 어긋나면 기존과 같은 `rule_conflicts` 경로로 0점·부정 처리된다.
+
+`extensions`를 넘기지 않으면(이전 화면, `/api/analyze`) 동작은 이전과 같다. 위시리스트 이름이 여러 아이템과 겹칠 때 그 후보를 보내는 제안은 "위시템만" 규칙을 위반이 아니라 미확인으로 판정한다.
 
 ## 실제 ML 모델 연결 (Q5 → Q6)
 
@@ -77,8 +120,10 @@ $env:LIVLY_ANALYZER = "패키지.모듈:analyze"     # 함수, 또는 .analyze()
 ```powershell
 .venv\Scripts\python -m pip install -r backend/requirements-dev.txt
 .venv\Scripts\python -m unittest discover -s tests -v                  # 계약·ML 88개 (ML 의존성이 없으면 일부 건너뜀)
-.venv\Scripts\python -m unittest discover -s backend/tests -t . -v     # 웹 서비스 40개
+.venv\Scripts\python -m unittest discover -s backend/tests -t . -v     # 웹 서비스 85개 (기존 40 + 일반·기술 모드 45)
 ```
+
+`backend/tests/test_game_native.py`의 일부는 번들 v2 모델을 직접 불러 확인하며, ML 의존성이나 모델 파일이 없으면 건너뛴다.
 
 ## 배포
 
@@ -88,7 +133,10 @@ $env:LIVLY_ANALYZER = "패키지.모듈:analyze"     # 함수, 또는 .analyze()
 ## 알려진 한계
 
 - 교환 결과 기록은 프로세스 메모리(최근 500건)에 있고 재시작하면 사라진다.
-- 상대의 과거 교환 이력(`counterparty_history`)과 내 위시리스트는 입력 화면이 없어 항상 `null`(미확인)로 보낸다.
+- 상대의 과거 교환 이력(`counterparty_history`)은 출처가 없어 항상 `null`(미확인)로 보낸다. 내 위시리스트는 일반 모드에서는 내 프로필에서 읽고, 이전 분석 화면에서는 입력 화면이 없어 `null`이다.
+- 프로필은 시연용 합성 프로필이다. 게임과 연동하지 않으므로 신청은 실제로 전송되지 않고, 상대의 응답은 시연자가 고르며, 교환이 성사돼도 가방 수량은 바뀌지 않는다.
+- 마이룰 해석은 준비한 표현 범위에서만 동작한다. 범위 밖 문장은 `unparsed`(미확인)로 남기고 적용하지 않는다.
+- 일반 모드의 교환 기록은 브라우저 세션별로 최근 6건만 메모리에 둔다(기술 데모 모드가 읽는 범위).
 - 공통 계약에 교환 방식(지정/자유) 필드가 없어 "아이템을 정한 제안"만 다룬다.
 - 캐릭터 이름·말투 설정을 전달받지 못해 이름은 `도우미`, 말투는 존댓말 템플릿으로 두었다.
 - 아이템 한국어 이름은 데이터셋의 번역명이며 공식 한국어명이 아니다. 공식 아이템 이미지는 쓰지 않는다.

@@ -64,10 +64,13 @@ class TradeService:
         return [item_view(item) for item in self.items.values()]
 
     # ---- analysis ---------------------------------------------------------
-    def analyze(self, trade_request):
+    def analyze(self, trade_request, extensions=None):
+        """`extensions` carries my-rule readings the contract cannot express (see
+        backend/myrules.py). They only affect the deterministic checks; the contract
+        objects and the analyzer input are unchanged."""
         self.validator.validate("trade_request", trade_request)
         request = trade_request["engine_request"]
-        checks = run_checks(request, self.items)
+        checks = run_checks(request, self.items, extensions)
         official, personal = checks["official"], checks["personal"]
         comparison = compare(checks["give"], checks["receive"], checks["moment"])
 

@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from contracts import ContractError
 
-from . import character
+from . import character, game
 from .presets import preset_list
 from .results import ResultRecorder
 from .preferences import PreferenceSessions, COOKIE, TTL
@@ -130,9 +130,23 @@ def create_app(analyzer=None, recorder=None):
                 # Only this browser session's records: a trade ID alone must not expose another visitor's history.
                 "history": recorder.history(result["trade_id"], owner=owner)}
 
+    # Game-native flow (/api/game/*) and its inspector (/api/tech/*). Same service, same sessions.
+    game.register(app, service, preferences, recorder, cookie)
+
+    def page(name):
+        return FileResponse(FRONTEND / name, headers={"Cache-Control": "no-cache"})
+
     @app.get("/")
-    def index():
-        return FileResponse(FRONTEND / "index.html", headers={"Cache-Control": "no-cache"})
+    def index():            # general mode: partner, items and the buddy
+        return page("play.html")
+
+    @app.get("/tech")
+    def tech():             # technical demo mode: the same analysis, opened up
+        return page("tech.html")
+
+    @app.get("/classic")
+    def classic():          # the earlier analysis dashboard, kept as part of the technical mode
+        return page("index.html")
 
     app.mount("/", StaticFiles(directory=FRONTEND), name="frontend")
     return app
